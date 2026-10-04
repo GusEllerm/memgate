@@ -9,7 +9,7 @@ venv=${SMBENCH_VENV:-$system}
 mkdir -p results/logs
 for i in $(seq 0 $((n - 1))); do
   ( if .venvs/"$venv"/bin/python -m smbench.longmemeval.run --system "$system" --run-id "$prefix-$system-s$i" \
-         --subset "$subset" --shard "$i" --shards "$n" ${SMBENCH_EXTRA_ARGS:-} > "results/logs/$prefix-$system-s$i.log" 2>&1
+         --subset "$subset" --shard "$i" --shards "$n" ${SMBENCH_EXTRA_ARGS:-} >> "results/logs/$prefix-$system-s$i.log" 2>&1
     then echo "done $system shard $i"; else echo "FAILED $system shard $i"; exit 1; fi ) &
 done
 fail=0

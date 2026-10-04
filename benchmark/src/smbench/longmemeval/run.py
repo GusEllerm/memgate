@@ -109,6 +109,7 @@ class Runner:
                 "answer": answer.strip(), "answer_attempts": attempts, "correct": label, "judge_raw": judged[:300],
                 "retrieved": mems, "retrieved_chars": sum(len(m) for m in mems),
                 "found_chars": sum(len(m) for m in found), "budget": self.args.budget,
+                **({"found": found} if mems != found else {}),      # the whole ranked list, to re-cut at another budget
                 "search_s": round(t_search, 3)}
 
     def summary(self) -> dict:
