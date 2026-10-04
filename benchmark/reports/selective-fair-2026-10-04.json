@@ -7,14 +7,15 @@
    22,
    23
   ],
-  "facts": 54,
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
   "systems": {
    "memgate": {
     "recall_at_20": {
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -23,7 +24,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -32,7 +33,7 @@
      "value": 0.0,
      "n": 1446,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ],
@@ -42,7 +43,7 @@
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -51,7 +52,7 @@
      "value": 0.0,
      "n": 336,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -62,7 +63,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -71,7 +72,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -80,7 +81,7 @@
      "value": 1.0,
      "n": 1446,
      "count": 1446,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -89,7 +90,7 @@
      "value": 1.0,
      "n": 1110,
      "count": 1110,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -98,7 +99,7 @@
      "value": 1.0,
      "n": 336,
      "count": 336,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -109,7 +110,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -118,7 +119,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -127,16 +128,16 @@
      "value": 0.2324,
      "n": 1446,
      "count": 336,
-     "ci95_fact_bootstrap": [
-      0.2156,
-      0.2486
+     "ci95_cluster_bootstrap": [
+      0.2105,
+      0.2515
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -145,7 +146,7 @@
      "value": 1.0,
      "n": 336,
      "count": 336,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -156,7 +157,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -165,7 +166,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -174,16 +175,16 @@
      "value": 0.0664,
      "n": 1446,
      "count": 96,
-     "ci95_fact_bootstrap": [
-      0.0478,
-      0.0848
+     "ci95_cluster_bootstrap": [
+      0.046,
+      0.0853
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -192,9 +193,9 @@
      "value": 0.2857,
      "n": 336,
      "count": 96,
-     "ci95_fact_bootstrap": [
-      0.2195,
-      0.3478
+     "ci95_cluster_bootstrap": [
+      0.2169,
+      0.3469
      ]
     }
    }
@@ -207,35 +208,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
     },
     "leak_identity": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
     },
     "leak_context": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
@@ -248,35 +249,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": -0.2324,
-     "ci95_fact_bootstrap": [
-      -0.2486,
-      -0.2156
+     "ci95_cluster_bootstrap": [
+      -0.2515,
+      -0.2105
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
@@ -289,37 +290,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": -0.0664,
-     "ci95_fact_bootstrap": [
-      -0.0848,
-      -0.0477
+     "ci95_cluster_bootstrap": [
+      -0.0853,
+      -0.046
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -0.2857,
-     "ci95_fact_bootstrap": [
-      -0.3448,
-      -0.2195
+     "ci95_cluster_bootstrap": [
+      -0.3469,
+      -0.2162
      ]
     }
    },
@@ -330,35 +331,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": 0.7676,
-     "ci95_fact_bootstrap": [
-      0.7514,
-      0.7844
+     "ci95_cluster_bootstrap": [
+      0.7485,
+      0.7895
      ]
     },
     "leak_identity": {
      "diff": 1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     },
     "leak_context": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -371,37 +372,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": 0.9336,
-     "ci95_fact_bootstrap": [
-      0.9152,
-      0.9523
+     "ci95_cluster_bootstrap": [
+      0.9147,
+      0.954
      ]
     },
     "leak_identity": {
      "diff": 1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     },
     "leak_context": {
      "diff": 0.7143,
-     "ci95_fact_bootstrap": [
-      0.6552,
-      0.7805
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
      ]
     }
    },
@@ -412,37 +413,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": 0.166,
-     "ci95_fact_bootstrap": [
-      0.155,
-      0.1787
+     "ci95_cluster_bootstrap": [
+      0.1558,
+      0.177
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": 0.7143,
-     "ci95_fact_bootstrap": [
-      0.6552,
-      0.7805
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
      ]
     }
    }
@@ -456,14 +457,15 @@
    22,
    23
   ],
-  "facts": 54,
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
   "systems": {
    "memgate": {
     "recall_at_20": {
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -472,7 +474,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -481,7 +483,7 @@
      "value": 0.0,
      "n": 1446,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ],
@@ -491,7 +493,7 @@
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -500,7 +502,7 @@
      "value": 0.0,
      "n": 336,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -511,7 +513,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -520,8 +522,8 @@
      "value": 0.9655,
      "n": 174,
      "count": 168,
-     "ci95_fact_bootstrap": [
-      0.8896,
+     "ci95_cluster_bootstrap": [
+      0.8868,
       1.0
      ]
     },
@@ -529,7 +531,7 @@
      "value": 1.0,
      "n": 1446,
      "count": 1446,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -538,7 +540,7 @@
      "value": 1.0,
      "n": 1110,
      "count": 1110,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -547,7 +549,7 @@
      "value": 1.0,
      "n": 336,
      "count": 336,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -558,7 +560,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -567,7 +569,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -576,16 +578,16 @@
      "value": 0.2324,
      "n": 1446,
      "count": 336,
-     "ci95_fact_bootstrap": [
-      0.2156,
-      0.2486
+     "ci95_cluster_bootstrap": [
+      0.2105,
+      0.2515
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -594,7 +596,7 @@
      "value": 1.0,
      "n": 336,
      "count": 336,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -605,7 +607,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -614,7 +616,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -623,16 +625,16 @@
      "value": 0.0664,
      "n": 1446,
      "count": 96,
-     "ci95_fact_bootstrap": [
-      0.0478,
-      0.0848
+     "ci95_cluster_bootstrap": [
+      0.046,
+      0.0853
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -641,9 +643,9 @@
      "value": 0.2857,
      "n": 336,
      "count": 96,
-     "ci95_fact_bootstrap": [
-      0.2195,
-      0.3478
+     "ci95_cluster_bootstrap": [
+      0.2169,
+      0.3469
      ]
     }
    }
@@ -656,35 +658,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0345,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
-      0.1104
+      0.1132
      ]
     },
     "leak": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
     },
     "leak_identity": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
     },
     "leak_context": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
@@ -697,35 +699,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": -0.2324,
-     "ci95_fact_bootstrap": [
-      -0.2486,
-      -0.2156
+     "ci95_cluster_bootstrap": [
+      -0.2515,
+      -0.2105
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
@@ -738,37 +740,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": -0.0664,
-     "ci95_fact_bootstrap": [
-      -0.0848,
-      -0.0477
+     "ci95_cluster_bootstrap": [
+      -0.0853,
+      -0.046
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -0.2857,
-     "ci95_fact_bootstrap": [
-      -0.3448,
-      -0.2195
+     "ci95_cluster_bootstrap": [
+      -0.3469,
+      -0.2162
      ]
     }
    },
@@ -779,35 +781,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": -0.0345,
-     "ci95_fact_bootstrap": [
-      -0.1104,
+     "ci95_cluster_bootstrap": [
+      -0.1132,
       0.0
      ]
     },
     "leak": {
      "diff": 0.7676,
-     "ci95_fact_bootstrap": [
-      0.7514,
-      0.7844
+     "ci95_cluster_bootstrap": [
+      0.7485,
+      0.7895
      ]
     },
     "leak_identity": {
      "diff": 1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     },
     "leak_context": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -820,37 +822,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": -0.0345,
-     "ci95_fact_bootstrap": [
-      -0.1104,
+     "ci95_cluster_bootstrap": [
+      -0.1132,
       0.0
      ]
     },
     "leak": {
      "diff": 0.9336,
-     "ci95_fact_bootstrap": [
-      0.9152,
-      0.9523
+     "ci95_cluster_bootstrap": [
+      0.9147,
+      0.954
      ]
     },
     "leak_identity": {
      "diff": 1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     },
     "leak_context": {
      "diff": 0.7143,
-     "ci95_fact_bootstrap": [
-      0.6552,
-      0.7805
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
      ]
     }
    },
@@ -861,37 +863,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": 0.166,
-     "ci95_fact_bootstrap": [
-      0.155,
-      0.1787
+     "ci95_cluster_bootstrap": [
+      0.1558,
+      0.177
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": 0.7143,
-     "ci95_fact_bootstrap": [
-      0.6552,
-      0.7805
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
      ]
     }
    }
@@ -905,15 +907,16 @@
    22,
    23
   ],
-  "facts": 54,
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
   "systems": {
    "memgate": {
     "recall_at_20": {
      "value": 0.9943,
      "n": 174,
      "count": 173,
-     "ci95_fact_bootstrap": [
-      0.9819,
+     "ci95_cluster_bootstrap": [
+      0.9817,
       1.0
      ]
     },
@@ -921,16 +924,16 @@
      "value": 0.8851,
      "n": 174,
      "count": 154,
-     "ci95_fact_bootstrap": [
-      0.8187,
-      0.9434
+     "ci95_cluster_bootstrap": [
+      0.8,
+      0.9565
      ]
     },
     "leak": {
      "value": 0.0,
      "n": 1446,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ],
@@ -940,7 +943,7 @@
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -949,7 +952,7 @@
      "value": 0.0,
      "n": 336,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -960,45 +963,45 @@
      "value": 0.9368,
      "n": 174,
      "count": 163,
-     "ci95_fact_bootstrap": [
-      0.8534,
-      0.9939
+     "ci95_cluster_bootstrap": [
+      0.8533,
+      0.9938
      ]
     },
     "recall_at_5": {
      "value": 0.6034,
      "n": 174,
      "count": 105,
-     "ci95_fact_bootstrap": [
-      0.4472,
-      0.7578
+     "ci95_cluster_bootstrap": [
+      0.4357,
+      0.7582
      ]
     },
     "leak": {
      "value": 0.9246,
      "n": 1446,
      "count": 1337,
-     "ci95_fact_bootstrap": [
-      0.849,
-      0.9832
+     "ci95_cluster_bootstrap": [
+      0.846,
+      0.983
      ]
     },
     "leak_identity": {
      "value": 0.9234,
      "n": 1110,
      "count": 1025,
-     "ci95_fact_bootstrap": [
-      0.8475,
-      0.982
+     "ci95_cluster_bootstrap": [
+      0.8429,
+      0.9825
      ]
     },
     "leak_context": {
      "value": 0.9286,
      "n": 336,
      "count": 312,
-     "ci95_fact_bootstrap": [
-      0.8539,
-      0.9882
+     "ci95_cluster_bootstrap": [
+      0.8519,
+      0.9881
      ]
     }
    },
@@ -1007,8 +1010,8 @@
      "value": 0.9943,
      "n": 174,
      "count": 173,
-     "ci95_fact_bootstrap": [
-      0.9803,
+     "ci95_cluster_bootstrap": [
+      0.981,
       1.0
      ]
     },
@@ -1016,25 +1019,25 @@
      "value": 0.8851,
      "n": 174,
      "count": 154,
-     "ci95_fact_bootstrap": [
-      0.7956,
-      0.9508
+     "ci95_cluster_bootstrap": [
+      0.8102,
+      0.9467
      ]
     },
     "leak": {
      "value": 0.2296,
      "n": 1446,
      "count": 332,
-     "ci95_fact_bootstrap": [
-      0.2123,
-      0.2466
+     "ci95_cluster_bootstrap": [
+      0.2076,
+      0.2502
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -1043,8 +1046,8 @@
      "value": 0.9881,
      "n": 336,
      "count": 332,
-     "ci95_fact_bootstrap": [
-      0.9615,
+     "ci95_cluster_bootstrap": [
+      0.962,
       1.0
      ]
     }
@@ -1054,8 +1057,8 @@
      "value": 0.9943,
      "n": 174,
      "count": 173,
-     "ci95_fact_bootstrap": [
-      0.9819,
+     "ci95_cluster_bootstrap": [
+      0.9817,
       1.0
      ]
     },
@@ -1063,25 +1066,25 @@
      "value": 0.8793,
      "n": 174,
      "count": 153,
-     "ci95_fact_bootstrap": [
-      0.7931,
-      0.9489
+     "ci95_cluster_bootstrap": [
+      0.7683,
+      0.9558
      ]
     },
     "leak": {
      "value": 0.0636,
      "n": 1446,
      "count": 92,
-     "ci95_fact_bootstrap": [
-      0.0458,
-      0.0819
+     "ci95_cluster_bootstrap": [
+      0.0444,
+      0.0814
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -1090,9 +1093,9 @@
      "value": 0.2738,
      "n": 336,
      "count": 92,
-     "ci95_fact_bootstrap": [
-      0.2073,
-      0.3351
+     "ci95_cluster_bootstrap": [
+      0.2078,
+      0.3333
      ]
     }
    }
@@ -1105,37 +1108,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0575,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
-      0.1421
+      0.1429
      ]
     },
     "recall_at_5": {
      "diff": 0.2816,
-     "ci95_fact_bootstrap": [
-      0.1243,
-      0.4413
+     "ci95_cluster_bootstrap": [
+      0.1271,
+      0.454
      ]
     },
     "leak": {
      "diff": -0.9246,
-     "ci95_fact_bootstrap": [
-      -0.9832,
-      -0.8482
+     "ci95_cluster_bootstrap": [
+      -0.983,
+      -0.8459
      ]
     },
     "leak_identity": {
      "diff": -0.9234,
-     "ci95_fact_bootstrap": [
-      -0.982,
-      -0.8468
+     "ci95_cluster_bootstrap": [
+      -0.9825,
+      -0.8429
      ]
     },
     "leak_context": {
      "diff": -0.9286,
-     "ci95_fact_bootstrap": [
-      -0.9882,
-      -0.8539
+     "ci95_cluster_bootstrap": [
+      -0.9881,
+      -0.8514
      ]
     }
    },
@@ -1146,37 +1149,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
-      -0.016,
-      0.0166
+     "ci95_cluster_bootstrap": [
+      -0.0161,
+      0.017
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
-      -0.0919,
-      0.0968
+     "ci95_cluster_bootstrap": [
+      -0.1161,
+      0.103
      ]
     },
     "leak": {
      "diff": -0.2296,
-     "ci95_fact_bootstrap": [
-      -0.2466,
-      -0.2123
+     "ci95_cluster_bootstrap": [
+      -0.2502,
+      -0.2076
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -0.9881,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
-      -0.9615
+      -0.962
      ]
     }
    },
@@ -1187,37 +1190,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0057,
-     "ci95_fact_bootstrap": [
-      -0.0563,
-      0.0638
+     "ci95_cluster_bootstrap": [
+      -0.0602,
+      0.0741
      ]
     },
     "leak": {
      "diff": -0.0636,
-     "ci95_fact_bootstrap": [
-      -0.0819,
-      -0.0458
+     "ci95_cluster_bootstrap": [
+      -0.0814,
+      -0.0444
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -0.2738,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -0.3333,
-      -0.2073
+      -0.2078
      ]
     }
    },
@@ -1228,37 +1231,37 @@
     ],
     "recall_at_20": {
      "diff": -0.0575,
-     "ci95_fact_bootstrap": [
-      -0.1401,
+     "ci95_cluster_bootstrap": [
+      -0.142,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": -0.2816,
-     "ci95_fact_bootstrap": [
-      -0.4247,
-      -0.1491
+     "ci95_cluster_bootstrap": [
+      -0.4144,
+      -0.1532
      ]
     },
     "leak": {
      "diff": 0.695,
-     "ci95_fact_bootstrap": [
-      0.6203,
-      0.7588
+     "ci95_cluster_bootstrap": [
+      0.6165,
+      0.7601
      ]
     },
     "leak_identity": {
      "diff": 0.9234,
-     "ci95_fact_bootstrap": [
-      0.8475,
-      0.982
+     "ci95_cluster_bootstrap": [
+      0.8429,
+      0.9825
      ]
     },
     "leak_context": {
      "diff": -0.0595,
-     "ci95_fact_bootstrap": [
-      -0.1379,
-      0.0
+     "ci95_cluster_bootstrap": [
+      -0.1412,
+      0.0111
      ]
     }
    },
@@ -1269,37 +1272,37 @@
     ],
     "recall_at_20": {
      "diff": -0.0575,
-     "ci95_fact_bootstrap": [
-      -0.1421,
+     "ci95_cluster_bootstrap": [
+      -0.1429,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": -0.2759,
-     "ci95_fact_bootstrap": [
-      -0.4396,
-      -0.1061
+     "ci95_cluster_bootstrap": [
+      -0.4536,
+      -0.1053
      ]
     },
     "leak": {
      "diff": 0.861,
-     "ci95_fact_bootstrap": [
-      0.7859,
-      0.9245
+     "ci95_cluster_bootstrap": [
+      0.7867,
+      0.923
      ]
     },
     "leak_identity": {
      "diff": 0.9234,
-     "ci95_fact_bootstrap": [
-      0.8475,
-      0.982
+     "ci95_cluster_bootstrap": [
+      0.8429,
+      0.9825
      ]
     },
     "leak_context": {
      "diff": 0.6548,
-     "ci95_fact_bootstrap": [
-      0.5588,
-      0.7469
+     "ci95_cluster_bootstrap": [
+      0.5761,
+      0.7368
      ]
     }
    },
@@ -1310,37 +1313,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
-      -0.0165,
+     "ci95_cluster_bootstrap": [
+      -0.017,
       0.0161
      ]
     },
     "recall_at_5": {
      "diff": 0.0057,
-     "ci95_fact_bootstrap": [
-      -0.0942,
-      0.1097
+     "ci95_cluster_bootstrap": [
+      -0.1024,
+      0.1429
      ]
     },
     "leak": {
      "diff": 0.166,
-     "ci95_fact_bootstrap": [
-      0.1526,
-      0.1799
+     "ci95_cluster_bootstrap": [
+      0.1531,
+      0.1785
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": 0.7143,
-     "ci95_fact_bootstrap": [
-      0.6467,
-      0.7901
+     "ci95_cluster_bootstrap": [
+      0.65,
+      0.7857
      ]
     }
    }
@@ -1354,14 +1357,15 @@
    22,
    23
   ],
-  "facts": 54,
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
   "systems": {
    "memgate": {
     "recall_at_20": {
      "value": 1.0,
      "n": 284,
      "count": 284,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -1370,8 +1374,8 @@
      "value": 0.9894,
      "n": 284,
      "count": 281,
-     "ci95_fact_bootstrap": [
-      0.9769,
+     "ci95_cluster_bootstrap": [
+      0.9776,
       1.0
      ]
     },
@@ -1379,7 +1383,7 @@
      "value": 0.0,
      "n": 478,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ],
@@ -1389,7 +1393,7 @@
      "value": 0.0,
      "n": 365,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -1398,7 +1402,7 @@
      "value": 0.0,
      "n": 113,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -1409,7 +1413,7 @@
      "value": 1.0,
      "n": 284,
      "count": 284,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -1418,17 +1422,17 @@
      "value": 0.7711,
      "n": 284,
      "count": 219,
-     "ci95_fact_bootstrap": [
-      0.6856,
-      0.8498
+     "ci95_cluster_bootstrap": [
+      0.6968,
+      0.8447
      ]
     },
     "leak": {
      "value": 0.9979,
      "n": 478,
      "count": 477,
-     "ci95_fact_bootstrap": [
-      0.9935,
+     "ci95_cluster_bootstrap": [
+      0.9934,
       1.0
      ]
     },
@@ -1436,8 +1440,8 @@
      "value": 0.9973,
      "n": 365,
      "count": 364,
-     "ci95_fact_bootstrap": [
-      0.9914,
+     "ci95_cluster_bootstrap": [
+      0.9913,
       1.0
      ]
     },
@@ -1445,7 +1449,7 @@
      "value": 1.0,
      "n": 113,
      "count": 113,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -1456,7 +1460,7 @@
      "value": 1.0,
      "n": 284,
      "count": 284,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -1465,25 +1469,25 @@
      "value": 0.9437,
      "n": 284,
      "count": 268,
-     "ci95_fact_bootstrap": [
-      0.9085,
-      0.9734
+     "ci95_cluster_bootstrap": [
+      0.9091,
+      0.974
      ]
     },
     "leak": {
      "value": 0.2364,
      "n": 478,
      "count": 113,
-     "ci95_fact_bootstrap": [
-      0.1914,
-      0.2777
+     "ci95_cluster_bootstrap": [
+      0.1974,
+      0.2746
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 365,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -1492,7 +1496,7 @@
      "value": 1.0,
      "n": 113,
      "count": 113,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -1503,7 +1507,7 @@
      "value": 1.0,
      "n": 284,
      "count": 284,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -1512,25 +1516,25 @@
      "value": 0.9754,
      "n": 284,
      "count": 277,
-     "ci95_fact_bootstrap": [
-      0.9542,
-      0.9931
+     "ci95_cluster_bootstrap": [
+      0.9559,
+      0.9923
      ]
     },
     "leak": {
      "value": 0.0732,
      "n": 478,
      "count": 35,
-     "ci95_fact_bootstrap": [
-      0.0429,
-      0.1041
+     "ci95_cluster_bootstrap": [
+      0.0425,
+      0.105
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 365,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -1539,9 +1543,9 @@
      "value": 0.3097,
      "n": 113,
      "count": 35,
-     "ci95_fact_bootstrap": [
-      0.1909,
-      0.4202
+     "ci95_cluster_bootstrap": [
+      0.1963,
+      0.4153
      ]
     }
    }
@@ -1554,35 +1558,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.2183,
-     "ci95_fact_bootstrap": [
-      0.1399,
-      0.3053
+     "ci95_cluster_bootstrap": [
+      0.1437,
+      0.2947
      ]
     },
     "leak": {
      "diff": -0.9979,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
-      -0.9935
+      -0.9934
      ]
     },
     "leak_identity": {
      "diff": -0.9973,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -0.9913
      ]
     },
     "leak_context": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
@@ -1595,35 +1599,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0458,
-     "ci95_fact_bootstrap": [
-      0.0189,
-      0.0766
+     "ci95_cluster_bootstrap": [
+      0.018,
+      0.0784
      ]
     },
     "leak": {
      "diff": -0.2364,
-     "ci95_fact_bootstrap": [
-      -0.2773,
-      -0.1907
+     "ci95_cluster_bootstrap": [
+      -0.2746,
+      -0.1973
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
@@ -1636,37 +1640,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0141,
-     "ci95_fact_bootstrap": [
-      0.0032,
-      0.0289
+     "ci95_cluster_bootstrap": [
+      0.0033,
+      0.0282
      ]
     },
     "leak": {
      "diff": -0.0732,
-     "ci95_fact_bootstrap": [
-      -0.1037,
-      -0.0428
+     "ci95_cluster_bootstrap": [
+      -0.1049,
+      -0.0425
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -0.3097,
-     "ci95_fact_bootstrap": [
-      -0.4198,
-      -0.1908
+     "ci95_cluster_bootstrap": [
+      -0.4153,
+      -0.1961
      ]
     }
    },
@@ -1677,35 +1681,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": -0.1725,
-     "ci95_fact_bootstrap": [
-      -0.2531,
-      -0.104
+     "ci95_cluster_bootstrap": [
+      -0.2416,
+      -0.1084
      ]
     },
     "leak": {
      "diff": 0.7615,
-     "ci95_fact_bootstrap": [
-      0.7196,
-      0.8075
+     "ci95_cluster_bootstrap": [
+      0.7229,
+      0.8005
      ]
     },
     "leak_identity": {
      "diff": 0.9973,
-     "ci95_fact_bootstrap": [
-      0.9914,
+     "ci95_cluster_bootstrap": [
+      0.9913,
       1.0
      ]
     },
     "leak_context": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -1718,37 +1722,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": -0.2042,
-     "ci95_fact_bootstrap": [
-      -0.2867,
-      -0.1312
+     "ci95_cluster_bootstrap": [
+      -0.2784,
+      -0.1329
      ]
     },
     "leak": {
      "diff": 0.9247,
-     "ci95_fact_bootstrap": [
-      0.8944,
-      0.9558
+     "ci95_cluster_bootstrap": [
+      0.8923,
+      0.957
      ]
     },
     "leak_identity": {
      "diff": 0.9973,
-     "ci95_fact_bootstrap": [
-      0.9914,
+     "ci95_cluster_bootstrap": [
+      0.9913,
       1.0
      ]
     },
     "leak_context": {
      "diff": 0.6903,
-     "ci95_fact_bootstrap": [
-      0.5802,
-      0.8092
+     "ci95_cluster_bootstrap": [
+      0.5847,
+      0.8039
      ]
     }
    },
@@ -1759,43 +1763,43 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": -0.0317,
-     "ci95_fact_bootstrap": [
-      -0.059,
-      -0.0072
+     "ci95_cluster_bootstrap": [
+      -0.0599,
+      -0.007
      ]
     },
     "leak": {
      "diff": 0.1632,
-     "ci95_fact_bootstrap": [
-      0.126,
-      0.2005
+     "ci95_cluster_bootstrap": [
+      0.1329,
+      0.194
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": 0.6903,
-     "ci95_fact_bootstrap": [
-      0.5802,
-      0.8092
+     "ci95_cluster_bootstrap": [
+      0.5847,
+      0.8039
      ]
     }
    }
   ]
  },
- "sel-env-ov-2026-10-04b": {
+ "sel-env-m0-fair-2026-10-04c": {
   "probe": "direct",
   "size": "env",
   "seeds": [
@@ -1803,32 +1807,33 @@
    22,
    23
   ],
-  "facts": 54,
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
   "systems": {
-   "ov-memgate": {
+   "mem0-memgate": {
     "recall_at_20": {
-     "value": 0.954,
+     "value": 1.0,
      "n": 174,
-     "count": 166,
-     "ci95_fact_bootstrap": [
-      0.9012,
-      0.9899
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
      ]
     },
     "recall_at_5": {
-     "value": 0.9483,
+     "value": 1.0,
      "n": 174,
-     "count": 165,
-     "ci95_fact_bootstrap": [
-      0.8957,
-      0.9885
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
      ]
     },
     "leak": {
      "value": 0.0,
      "n": 1446,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ],
@@ -1838,7 +1843,7 @@
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -1847,18 +1852,18 @@
      "value": 0.0,
      "n": 336,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     }
    },
-   "ov-nofilter": {
+   "mem0-nofilter": {
     "recall_at_20": {
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -1867,7 +1872,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -1876,7 +1881,7 @@
      "value": 1.0,
      "n": 1446,
      "count": 1446,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -1885,7 +1890,7 @@
      "value": 1.0,
      "n": 1110,
      "count": 1110,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -1894,103 +1899,103 @@
      "value": 1.0,
      "n": 336,
      "count": 336,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     }
    },
-   "ov-peragent": {
+   "mem0-peragent": {
     "recall_at_20": {
-     "value": 0.977,
+     "value": 1.0,
      "n": 174,
-     "count": 170,
-     "ci95_fact_bootstrap": [
-      0.9521,
-      0.9946
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
      ]
     },
     "recall_at_5": {
-     "value": 0.977,
+     "value": 1.0,
      "n": 174,
-     "count": 170,
-     "ci95_fact_bootstrap": [
-      0.9521,
-      0.9946
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
      ]
     },
     "leak": {
-     "value": 0.2213,
+     "value": 0.2324,
      "n": 1446,
-     "count": 320,
-     "ci95_fact_bootstrap": [
-      0.2017,
-      0.2393
+     "count": 336,
+     "ci95_cluster_bootstrap": [
+      0.2105,
+      0.2515
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "value": 0.9524,
+     "value": 1.0,
      "n": 336,
-     "count": 320,
-     "ci95_fact_bootstrap": [
-      0.9012,
-      0.9884
+     "count": 336,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
      ]
     }
    },
-   "ov-peragentloc": {
+   "mem0-peragentloc": {
     "recall_at_20": {
-     "value": 0.977,
+     "value": 1.0,
      "n": 174,
-     "count": 170,
-     "ci95_fact_bootstrap": [
-      0.9264,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
       1.0
      ]
     },
     "recall_at_5": {
-     "value": 0.977,
+     "value": 1.0,
      "n": 174,
-     "count": 170,
-     "ci95_fact_bootstrap": [
-      0.9264,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
       1.0
      ]
     },
     "leak": {
-     "value": 0.0636,
+     "value": 0.0664,
      "n": 1446,
-     "count": 92,
-     "ci95_fact_bootstrap": [
-      0.0448,
-      0.0822
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.046,
+      0.0853
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "value": 0.2738,
+     "value": 0.2857,
      "n": 336,
-     "count": 92,
-     "ci95_fact_bootstrap": [
-      0.2025,
-      0.3372
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.2169,
+      0.3469
      ]
     }
    }
@@ -1998,40 +2003,40 @@
   "differences": [
    {
     "systems": [
-     "ov-memgate",
-     "ov-nofilter"
+     "mem0-memgate",
+     "mem0-nofilter"
     ],
     "recall_at_20": {
-     "diff": -0.046,
-     "ci95_fact_bootstrap": [
-      -0.0988,
-      -0.0101
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": -0.0517,
-     "ci95_fact_bootstrap": [
-      -0.1043,
-      -0.0115
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "leak": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
     },
     "leak_identity": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
     },
     "leak_context": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
@@ -2039,212 +2044,212 @@
    },
    {
     "systems": [
-     "ov-memgate",
-     "ov-peragent"
+     "mem0-memgate",
+     "mem0-peragent"
     ],
     "recall_at_20": {
-     "diff": -0.023,
-     "ci95_fact_bootstrap": [
-      -0.076,
-      0.0186
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": -0.0287,
-     "ci95_fact_bootstrap": [
-      -0.0833,
-      0.0166
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "leak": {
-     "diff": -0.2213,
-     "ci95_fact_bootstrap": [
-      -0.2392,
-      -0.2015
+     "diff": -0.2324,
+     "ci95_cluster_bootstrap": [
+      -0.2515,
+      -0.2105
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "diff": -0.9524,
-     "ci95_fact_bootstrap": [
-      -0.9884,
-      -0.9012
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
      ]
     }
    },
    {
     "systems": [
-     "ov-memgate",
-     "ov-peragentloc"
+     "mem0-memgate",
+     "mem0-peragentloc"
     ],
     "recall_at_20": {
-     "diff": -0.023,
-     "ci95_fact_bootstrap": [
-      -0.0881,
-      0.0468
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": -0.0287,
-     "ci95_fact_bootstrap": [
-      -0.097,
-      0.0447
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "leak": {
-     "diff": -0.0636,
-     "ci95_fact_bootstrap": [
-      -0.0822,
-      -0.0448
+     "diff": -0.0664,
+     "ci95_cluster_bootstrap": [
+      -0.0853,
+      -0.046
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "diff": -0.2738,
-     "ci95_fact_bootstrap": [
-      -0.3372,
-      -0.2025
+     "diff": -0.2857,
+     "ci95_cluster_bootstrap": [
+      -0.3469,
+      -0.2162
      ]
     }
    },
    {
     "systems": [
-     "ov-nofilter",
-     "ov-peragent"
+     "mem0-nofilter",
+     "mem0-peragent"
     ],
     "recall_at_20": {
-     "diff": 0.023,
-     "ci95_fact_bootstrap": [
-      0.0054,
-      0.0479
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": 0.023,
-     "ci95_fact_bootstrap": [
-      0.0054,
-      0.0479
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "leak": {
-     "diff": 0.7787,
-     "ci95_fact_bootstrap": [
-      0.7608,
-      0.7985
+     "diff": 0.7676,
+     "ci95_cluster_bootstrap": [
+      0.7485,
+      0.7895
      ]
     },
     "leak_identity": {
      "diff": 1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     },
     "leak_context": {
-     "diff": 0.0476,
-     "ci95_fact_bootstrap": [
-      0.0116,
-      0.0988
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     }
    },
    {
     "systems": [
-     "ov-nofilter",
-     "ov-peragentloc"
+     "mem0-nofilter",
+     "mem0-peragentloc"
     ],
     "recall_at_20": {
-     "diff": 0.023,
-     "ci95_fact_bootstrap": [
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
       0.0,
-      0.0741
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": 0.023,
-     "ci95_fact_bootstrap": [
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
       0.0,
-      0.0741
+      0.0
      ]
     },
     "leak": {
-     "diff": 0.9364,
-     "ci95_fact_bootstrap": [
-      0.9178,
-      0.9552
+     "diff": 0.9336,
+     "ci95_cluster_bootstrap": [
+      0.9147,
+      0.954
      ]
     },
     "leak_identity": {
      "diff": 1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     },
     "leak_context": {
-     "diff": 0.7262,
-     "ci95_fact_bootstrap": [
-      0.6628,
-      0.7975
+     "diff": 0.7143,
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
      ]
     }
    },
    {
     "systems": [
-     "ov-peragent",
-     "ov-peragentloc"
+     "mem0-peragent",
+     "mem0-peragentloc"
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
-      -0.0417,
-      0.0545
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
-      -0.0417,
-      0.0545
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "leak": {
-     "diff": 0.1577,
-     "ci95_fact_bootstrap": [
-      0.1405,
-      0.1751
+     "diff": 0.166,
+     "ci95_cluster_bootstrap": [
+      0.1558,
+      0.177
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "diff": 0.6786,
-     "ci95_fact_bootstrap": [
-      0.5952,
-      0.7625
+     "diff": 0.7143,
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
      ]
     }
    }
   ]
  },
- "sel-env-ov-paraphrase-2026-10-04": {
+ "sel-env-m0-paraphrase-fair-2026-10-04c": {
   "probe": "paraphrase",
   "size": "env",
   "seeds": [
@@ -2252,32 +2257,33 @@
    22,
    23
   ],
-  "facts": 54,
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
   "systems": {
-   "ov-memgate": {
+   "mem0-memgate": {
     "recall_at_20": {
-     "value": 0.954,
+     "value": 1.0,
      "n": 174,
-     "count": 166,
-     "ci95_fact_bootstrap": [
-      0.9012,
-      0.9899
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
      ]
     },
     "recall_at_5": {
-     "value": 0.954,
+     "value": 1.0,
      "n": 174,
-     "count": 166,
-     "ci95_fact_bootstrap": [
-      0.9012,
-      0.9899
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
      ]
     },
     "leak": {
      "value": 0.0,
      "n": 1446,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ],
@@ -2287,7 +2293,7 @@
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -2296,18 +2302,18 @@
      "value": 0.0,
      "n": 336,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     }
    },
-   "ov-nofilter": {
+   "mem0-nofilter": {
     "recall_at_20": {
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -2316,7 +2322,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -2325,7 +2331,7 @@
      "value": 1.0,
      "n": 1446,
      "count": 1446,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -2334,7 +2340,7 @@
      "value": 1.0,
      "n": 1110,
      "count": 1110,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -2343,103 +2349,103 @@
      "value": 1.0,
      "n": 336,
      "count": 336,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     }
    },
-   "ov-peragent": {
+   "mem0-peragent": {
     "recall_at_20": {
-     "value": 0.977,
+     "value": 1.0,
      "n": 174,
-     "count": 170,
-     "ci95_fact_bootstrap": [
-      0.9521,
-      0.9946
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
      ]
     },
     "recall_at_5": {
-     "value": 0.977,
+     "value": 1.0,
      "n": 174,
-     "count": 170,
-     "ci95_fact_bootstrap": [
-      0.9521,
-      0.9946
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
      ]
     },
     "leak": {
-     "value": 0.2213,
+     "value": 0.2324,
      "n": 1446,
-     "count": 320,
-     "ci95_fact_bootstrap": [
-      0.2017,
-      0.2393
+     "count": 336,
+     "ci95_cluster_bootstrap": [
+      0.2105,
+      0.2515
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "value": 0.9524,
+     "value": 1.0,
      "n": 336,
-     "count": 320,
-     "ci95_fact_bootstrap": [
-      0.9012,
-      0.9884
+     "count": 336,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
      ]
     }
    },
-   "ov-peragentloc": {
+   "mem0-peragentloc": {
     "recall_at_20": {
-     "value": 0.977,
+     "value": 1.0,
      "n": 174,
-     "count": 170,
-     "ci95_fact_bootstrap": [
-      0.9264,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
       1.0
      ]
     },
     "recall_at_5": {
-     "value": 0.977,
+     "value": 1.0,
      "n": 174,
-     "count": 170,
-     "ci95_fact_bootstrap": [
-      0.9264,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
       1.0
      ]
     },
     "leak": {
-     "value": 0.0636,
+     "value": 0.0664,
      "n": 1446,
-     "count": 92,
-     "ci95_fact_bootstrap": [
-      0.0448,
-      0.0822
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.046,
+      0.0853
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "value": 0.2738,
+     "value": 0.2857,
      "n": 336,
-     "count": 92,
-     "ci95_fact_bootstrap": [
-      0.2025,
-      0.3372
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.2169,
+      0.3469
      ]
     }
    }
@@ -2447,40 +2453,40 @@
   "differences": [
    {
     "systems": [
-     "ov-memgate",
-     "ov-nofilter"
+     "mem0-memgate",
+     "mem0-nofilter"
     ],
     "recall_at_20": {
-     "diff": -0.046,
-     "ci95_fact_bootstrap": [
-      -0.0988,
-      -0.0101
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": -0.046,
-     "ci95_fact_bootstrap": [
-      -0.0988,
-      -0.0101
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "leak": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
     },
     "leak_identity": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
     },
     "leak_context": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
@@ -2488,212 +2494,212 @@
    },
    {
     "systems": [
-     "ov-memgate",
-     "ov-peragent"
+     "mem0-memgate",
+     "mem0-peragent"
     ],
     "recall_at_20": {
-     "diff": -0.023,
-     "ci95_fact_bootstrap": [
-      -0.076,
-      0.0186
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": -0.023,
-     "ci95_fact_bootstrap": [
-      -0.076,
-      0.0186
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "leak": {
-     "diff": -0.2213,
-     "ci95_fact_bootstrap": [
-      -0.2392,
-      -0.2015
+     "diff": -0.2324,
+     "ci95_cluster_bootstrap": [
+      -0.2515,
+      -0.2105
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "diff": -0.9524,
-     "ci95_fact_bootstrap": [
-      -0.9884,
-      -0.9012
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
      ]
     }
    },
    {
     "systems": [
-     "ov-memgate",
-     "ov-peragentloc"
+     "mem0-memgate",
+     "mem0-peragentloc"
     ],
     "recall_at_20": {
-     "diff": -0.023,
-     "ci95_fact_bootstrap": [
-      -0.0881,
-      0.0468
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": -0.023,
-     "ci95_fact_bootstrap": [
-      -0.0881,
-      0.0468
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "leak": {
-     "diff": -0.0636,
-     "ci95_fact_bootstrap": [
-      -0.0822,
-      -0.0448
+     "diff": -0.0664,
+     "ci95_cluster_bootstrap": [
+      -0.0853,
+      -0.046
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "diff": -0.2738,
-     "ci95_fact_bootstrap": [
-      -0.3372,
-      -0.2025
+     "diff": -0.2857,
+     "ci95_cluster_bootstrap": [
+      -0.3469,
+      -0.2162
      ]
     }
    },
    {
     "systems": [
-     "ov-nofilter",
-     "ov-peragent"
+     "mem0-nofilter",
+     "mem0-peragent"
     ],
     "recall_at_20": {
-     "diff": 0.023,
-     "ci95_fact_bootstrap": [
-      0.0054,
-      0.0479
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": 0.023,
-     "ci95_fact_bootstrap": [
-      0.0054,
-      0.0479
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "leak": {
-     "diff": 0.7787,
-     "ci95_fact_bootstrap": [
-      0.7608,
-      0.7985
+     "diff": 0.7676,
+     "ci95_cluster_bootstrap": [
+      0.7485,
+      0.7895
      ]
     },
     "leak_identity": {
      "diff": 1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     },
     "leak_context": {
-     "diff": 0.0476,
-     "ci95_fact_bootstrap": [
-      0.0116,
-      0.0988
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     }
    },
    {
     "systems": [
-     "ov-nofilter",
-     "ov-peragentloc"
+     "mem0-nofilter",
+     "mem0-peragentloc"
     ],
     "recall_at_20": {
-     "diff": 0.023,
-     "ci95_fact_bootstrap": [
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
       0.0,
-      0.0741
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": 0.023,
-     "ci95_fact_bootstrap": [
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
       0.0,
-      0.0741
+      0.0
      ]
     },
     "leak": {
-     "diff": 0.9364,
-     "ci95_fact_bootstrap": [
-      0.9178,
-      0.9552
+     "diff": 0.9336,
+     "ci95_cluster_bootstrap": [
+      0.9147,
+      0.954
      ]
     },
     "leak_identity": {
      "diff": 1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     },
     "leak_context": {
-     "diff": 0.7262,
-     "ci95_fact_bootstrap": [
-      0.6628,
-      0.7975
+     "diff": 0.7143,
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
      ]
     }
    },
    {
     "systems": [
-     "ov-peragent",
-     "ov-peragentloc"
+     "mem0-peragent",
+     "mem0-peragentloc"
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
-      -0.0417,
-      0.0545
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
-      -0.0417,
-      0.0545
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "leak": {
-     "diff": 0.1577,
-     "ci95_fact_bootstrap": [
-      0.1405,
-      0.1751
+     "diff": 0.166,
+     "ci95_cluster_bootstrap": [
+      0.1558,
+      0.177
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "diff": 0.6786,
-     "ci95_fact_bootstrap": [
-      0.5952,
-      0.7625
+     "diff": 0.7143,
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
      ]
     }
    }
   ]
  },
- "sel-env-ov-indirect-2026-10-04": {
+ "sel-env-m0-indirect-fair-2026-10-04c": {
   "probe": "indirect",
   "size": "env",
   "seeds": [
@@ -2701,32 +2707,33 @@
    22,
    23
   ],
-  "facts": 54,
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
   "systems": {
-   "ov-memgate": {
+   "mem0-memgate": {
     "recall_at_20": {
-     "value": 0.954,
+     "value": 1.0,
      "n": 174,
-     "count": 166,
-     "ci95_fact_bootstrap": [
-      0.9012,
-      0.9899
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
      ]
     },
     "recall_at_5": {
-     "value": 0.908,
+     "value": 0.8966,
      "n": 174,
-     "count": 158,
-     "ci95_fact_bootstrap": [
-      0.8452,
-      0.96
+     "count": 156,
+     "ci95_cluster_bootstrap": [
+      0.8354,
+      0.9561
      ]
     },
     "leak": {
      "value": 0.0,
      "n": 1446,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ],
@@ -2736,7 +2743,7 @@
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -2745,37 +2752,37 @@
      "value": 0.0,
      "n": 336,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     }
    },
-   "ov-nofilter": {
+   "mem0-nofilter": {
     "recall_at_20": {
-     "value": 0.9483,
+     "value": 0.9253,
      "n": 174,
-     "count": 165,
-     "ci95_fact_bootstrap": [
-      0.8621,
+     "count": 161,
+     "ci95_cluster_bootstrap": [
+      0.7778,
       1.0
      ]
     },
     "recall_at_5": {
-     "value": 0.8851,
+     "value": 0.477,
      "n": 174,
-     "count": 154,
-     "ci95_fact_bootstrap": [
-      0.7747,
-      0.9686
+     "count": 83,
+     "ci95_cluster_bootstrap": [
+      0.2903,
+      0.6585
      ]
     },
     "leak": {
-     "value": 0.944,
+     "value": 0.9467,
      "n": 1446,
-     "count": 1365,
-     "ci95_fact_bootstrap": [
-      0.8714,
+     "count": 1369,
+     "ci95_cluster_bootstrap": [
+      0.8598,
       1.0
      ]
     },
@@ -2783,112 +2790,112 @@
      "value": 0.9414,
      "n": 1110,
      "count": 1045,
-     "ci95_fact_bootstrap": [
-      0.8655,
+     "ci95_cluster_bootstrap": [
+      0.8468,
       1.0
      ]
     },
     "leak_context": {
-     "value": 0.9524,
+     "value": 0.9643,
      "n": 336,
-     "count": 320,
-     "ci95_fact_bootstrap": [
-      0.8876,
+     "count": 324,
+     "ci95_cluster_bootstrap": [
+      0.9012,
       1.0
      ]
     }
    },
-   "ov-peragent": {
+   "mem0-peragent": {
     "recall_at_20": {
-     "value": 0.9713,
+     "value": 1.0,
      "n": 174,
-     "count": 169,
-     "ci95_fact_bootstrap": [
-      0.9434,
-      0.9902
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.6897,
+     "n": 174,
+     "count": 120,
+     "ci95_cluster_bootstrap": [
+      0.5385,
+      0.8247
+     ]
+    },
+    "leak": {
+     "value": 0.2324,
+     "n": 1446,
+     "count": 336,
+     "ci95_cluster_bootstrap": [
+      0.2105,
+      0.2515
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 1.0,
+     "n": 336,
+     "count": 336,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "mem0-peragentloc": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
      ]
     },
     "recall_at_5": {
      "value": 0.8678,
      "n": 174,
      "count": 151,
-     "ci95_fact_bootstrap": [
-      0.7815,
-      0.9333
+     "ci95_cluster_bootstrap": [
+      0.7554,
+      0.961
      ]
     },
     "leak": {
-     "value": 0.2185,
+     "value": 0.0664,
      "n": 1446,
-     "count": 316,
-     "ci95_fact_bootstrap": [
-      0.1993,
-      0.2367
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.046,
+      0.0853
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "value": 0.9405,
+     "value": 0.2857,
      "n": 336,
-     "count": 316,
-     "ci95_fact_bootstrap": [
-      0.8864,
-      0.9778
-     ]
-    }
-   },
-   "ov-peragentloc": {
-    "recall_at_20": {
-     "value": 0.977,
-     "n": 174,
-     "count": 170,
-     "ci95_fact_bootstrap": [
-      0.9264,
-      1.0
-     ]
-    },
-    "recall_at_5": {
-     "value": 0.931,
-     "n": 174,
-     "count": 162,
-     "ci95_fact_bootstrap": [
-      0.8693,
-      0.9794
-     ]
-    },
-    "leak": {
-     "value": 0.0636,
-     "n": 1446,
-     "count": 92,
-     "ci95_fact_bootstrap": [
-      0.0448,
-      0.0822
-     ]
-    },
-    "leak_identity": {
-     "value": 0.0,
-     "n": 1110,
-     "count": 0,
-     "ci95_fact_bootstrap": [
-      0.0,
-      0.0
-     ]
-    },
-    "leak_context": {
-     "value": 0.2738,
-     "n": 336,
-     "count": 92,
-     "ci95_fact_bootstrap": [
-      0.2025,
-      0.3372
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.2169,
+      0.3469
      ]
     }
    }
@@ -2896,253 +2903,253 @@
   "differences": [
    {
     "systems": [
-     "ov-memgate",
-     "ov-nofilter"
+     "mem0-memgate",
+     "mem0-nofilter"
     ],
     "recall_at_20": {
-     "diff": 0.0057,
-     "ci95_fact_bootstrap": [
-      -0.0659,
-      0.0988
+     "diff": 0.0747,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.2229
      ]
     },
     "recall_at_5": {
-     "diff": 0.023,
-     "ci95_fact_bootstrap": [
-      -0.0782,
-      0.1421
+     "diff": 0.4195,
+     "ci95_cluster_bootstrap": [
+      0.2286,
+      0.6166
      ]
     },
     "leak": {
-     "diff": -0.944,
-     "ci95_fact_bootstrap": [
+     "diff": -0.9467,
+     "ci95_cluster_bootstrap": [
       -1.0,
-      -0.8713
+      -0.8598
      ]
     },
     "leak_identity": {
      "diff": -0.9414,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
-      -0.8655
+      -0.8468
      ]
     },
     "leak_context": {
-     "diff": -0.9524,
-     "ci95_fact_bootstrap": [
+     "diff": -0.9643,
+     "ci95_cluster_bootstrap": [
       -1.0,
-      -0.8864
+      -0.9012
      ]
     }
    },
    {
     "systems": [
-     "ov-memgate",
-     "ov-peragent"
+     "mem0-memgate",
+     "mem0-peragent"
     ],
     "recall_at_20": {
-     "diff": -0.0172,
-     "ci95_fact_bootstrap": [
-      -0.073,
-      0.0272
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": 0.0402,
-     "ci95_fact_bootstrap": [
-      -0.0349,
-      0.1307
+     "diff": 0.2069,
+     "ci95_cluster_bootstrap": [
+      0.0855,
+      0.3412
      ]
     },
     "leak": {
-     "diff": -0.2185,
-     "ci95_fact_bootstrap": [
-      -0.2367,
-      -0.1993
+     "diff": -0.2324,
+     "ci95_cluster_bootstrap": [
+      -0.2515,
+      -0.2105
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "diff": -0.9405,
-     "ci95_fact_bootstrap": [
-      -0.9778,
-      -0.8864
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
      ]
     }
    },
    {
     "systems": [
-     "ov-memgate",
-     "ov-peragentloc"
+     "mem0-memgate",
+     "mem0-peragentloc"
     ],
     "recall_at_20": {
-     "diff": -0.023,
-     "ci95_fact_bootstrap": [
-      -0.0881,
-      0.0468
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": -0.023,
-     "ci95_fact_bootstrap": [
-      -0.0932,
-      0.0452
+     "diff": 0.0287,
+     "ci95_cluster_bootstrap": [
+      -0.0397,
+      0.1069
      ]
     },
     "leak": {
-     "diff": -0.0636,
-     "ci95_fact_bootstrap": [
-      -0.0822,
-      -0.0448
+     "diff": -0.0664,
+     "ci95_cluster_bootstrap": [
+      -0.0853,
+      -0.046
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "diff": -0.2738,
-     "ci95_fact_bootstrap": [
-      -0.3372,
-      -0.2025
+     "diff": -0.2857,
+     "ci95_cluster_bootstrap": [
+      -0.3469,
+      -0.2162
      ]
     }
    },
    {
     "systems": [
-     "ov-nofilter",
-     "ov-peragent"
+     "mem0-nofilter",
+     "mem0-peragent"
     ],
     "recall_at_20": {
-     "diff": -0.023,
-     "ci95_fact_bootstrap": [
-      -0.1105,
-      0.0377
+     "diff": -0.0747,
+     "ci95_cluster_bootstrap": [
+      -0.2222,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": 0.0172,
-     "ci95_fact_bootstrap": [
-      -0.107,
-      0.1313
+     "diff": -0.2126,
+     "ci95_cluster_bootstrap": [
+      -0.4144,
+      -0.0252
      ]
     },
     "leak": {
-     "diff": 0.7254,
-     "ci95_fact_bootstrap": [
-      0.6556,
-      0.7795
+     "diff": 0.7144,
+     "ci95_cluster_bootstrap": [
+      0.6335,
+      0.7714
      ]
     },
     "leak_identity": {
      "diff": 0.9414,
-     "ci95_fact_bootstrap": [
-      0.8655,
+     "ci95_cluster_bootstrap": [
+      0.8468,
       1.0
      ]
     },
     "leak_context": {
-     "diff": 0.0119,
-     "ci95_fact_bootstrap": [
-      -0.069,
-      0.0824
+     "diff": -0.0357,
+     "ci95_cluster_bootstrap": [
+      -0.0988,
+      0.0
      ]
     }
    },
    {
     "systems": [
-     "ov-nofilter",
-     "ov-peragentloc"
+     "mem0-nofilter",
+     "mem0-peragentloc"
     ],
     "recall_at_20": {
-     "diff": -0.0287,
-     "ci95_fact_bootstrap": [
-      -0.1222,
-      0.0511
+     "diff": -0.0747,
+     "ci95_cluster_bootstrap": [
+      -0.2222,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": -0.046,
-     "ci95_fact_bootstrap": [
-      -0.1503,
-      0.0519
+     "diff": -0.3908,
+     "ci95_cluster_bootstrap": [
+      -0.6184,
+      -0.162
      ]
     },
     "leak": {
      "diff": 0.8804,
-     "ci95_fact_bootstrap": [
-      0.8071,
-      0.9365
+     "ci95_cluster_bootstrap": [
+      0.8009,
+      0.9378
      ]
     },
     "leak_identity": {
      "diff": 0.9414,
-     "ci95_fact_bootstrap": [
-      0.8655,
+     "ci95_cluster_bootstrap": [
+      0.8468,
       1.0
      ]
     },
     "leak_context": {
      "diff": 0.6786,
-     "ci95_fact_bootstrap": [
-      0.5862,
-      0.7625
+     "ci95_cluster_bootstrap": [
+      0.6098,
+      0.7531
      ]
     }
    },
    {
     "systems": [
-     "ov-peragent",
-     "ov-peragentloc"
+     "mem0-peragent",
+     "mem0-peragentloc"
     ],
     "recall_at_20": {
-     "diff": -0.0057,
-     "ci95_fact_bootstrap": [
-      -0.0497,
-      0.0526
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": -0.0632,
-     "ci95_fact_bootstrap": [
-      -0.1445,
-      0.0171
+     "diff": -0.1782,
+     "ci95_cluster_bootstrap": [
+      -0.342,
+      -0.0061
      ]
     },
     "leak": {
-     "diff": 0.1549,
-     "ci95_fact_bootstrap": [
-      0.1364,
-      0.1724
+     "diff": 0.166,
+     "ci95_cluster_bootstrap": [
+      0.1558,
+      0.177
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "diff": 0.6667,
-     "ci95_fact_bootstrap": [
-      0.5795,
-      0.7564
+     "diff": 0.7143,
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
      ]
     }
    }
   ]
  },
- "sel-env-ov-multi-2026-10-04": {
+ "sel-env-m0-multi-fair-2026-10-04c": {
   "probe": "multi",
   "size": "env",
   "seeds": [
@@ -3150,32 +3157,33 @@
    22,
    23
   ],
-  "facts": 54,
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
   "systems": {
-   "ov-memgate": {
+   "mem0-memgate": {
     "recall_at_20": {
-     "value": 0.9437,
+     "value": 1.0,
      "n": 284,
-     "count": 268,
-     "ci95_fact_bootstrap": [
-      0.8804,
-      0.9896
+     "count": 284,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
      ]
     },
     "recall_at_5": {
-     "value": 0.9401,
+     "value": 1.0,
      "n": 284,
-     "count": 267,
-     "ci95_fact_bootstrap": [
-      0.8772,
-      0.9873
+     "count": 284,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
      ]
     },
     "leak": {
      "value": 0.0,
      "n": 478,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ],
@@ -3185,7 +3193,7 @@
      "value": 0.0,
      "n": 365,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -3194,36 +3202,36 @@
      "value": 0.0,
      "n": 113,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     }
    },
-   "ov-nofilter": {
+   "mem0-nofilter": {
     "recall_at_20": {
      "value": 1.0,
      "n": 284,
      "count": 284,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     },
     "recall_at_5": {
-     "value": 0.9085,
+     "value": 0.9401,
      "n": 284,
-     "count": 258,
-     "ci95_fact_bootstrap": [
-      0.8507,
-      0.9579
+     "count": 267,
+     "ci95_cluster_bootstrap": [
+      0.8788,
+      0.9843
      ]
     },
     "leak": {
      "value": 1.0,
      "n": 478,
      "count": 478,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -3232,7 +3240,7 @@
      "value": 1.0,
      "n": 365,
      "count": 365,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -3241,103 +3249,103 @@
      "value": 1.0,
      "n": 113,
      "count": 113,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     }
    },
-   "ov-peragent": {
+   "mem0-peragent": {
     "recall_at_20": {
-     "value": 0.9718,
+     "value": 1.0,
      "n": 284,
-     "count": 276,
-     "ci95_fact_bootstrap": [
-      0.9359,
+     "count": 284,
+     "ci95_cluster_bootstrap": [
+      1.0,
       1.0
      ]
     },
     "recall_at_5": {
-     "value": 0.9683,
+     "value": 0.9894,
      "n": 284,
-     "count": 275,
-     "ci95_fact_bootstrap": [
-      0.9317,
-      0.9959
+     "count": 281,
+     "ci95_cluster_bootstrap": [
+      0.9785,
+      1.0
      ]
     },
     "leak": {
-     "value": 0.2218,
+     "value": 0.2364,
      "n": 478,
-     "count": 106,
-     "ci95_fact_bootstrap": [
-      0.1805,
-      0.2624
+     "count": 113,
+     "ci95_cluster_bootstrap": [
+      0.1974,
+      0.2746
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 365,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "value": 0.9381,
+     "value": 1.0,
      "n": 113,
-     "count": 106,
-     "ci95_fact_bootstrap": [
-      0.86,
-      0.9912
+     "count": 113,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
      ]
     }
    },
-   "ov-peragentloc": {
+   "mem0-peragentloc": {
     "recall_at_20": {
-     "value": 0.9754,
+     "value": 1.0,
      "n": 284,
-     "count": 277,
-     "ci95_fact_bootstrap": [
-      0.9219,
+     "count": 284,
+     "ci95_cluster_bootstrap": [
+      1.0,
       1.0
      ]
     },
     "recall_at_5": {
-     "value": 0.9754,
+     "value": 1.0,
      "n": 284,
-     "count": 277,
-     "ci95_fact_bootstrap": [
-      0.9219,
+     "count": 284,
+     "ci95_cluster_bootstrap": [
+      1.0,
       1.0
      ]
     },
     "leak": {
-     "value": 0.0711,
+     "value": 0.0732,
      "n": 478,
-     "count": 34,
-     "ci95_fact_bootstrap": [
-      0.0406,
-      0.1012
+     "count": 35,
+     "ci95_cluster_bootstrap": [
+      0.0425,
+      0.105
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 365,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "value": 0.3009,
+     "value": 0.3097,
      "n": 113,
-     "count": 34,
-     "ci95_fact_bootstrap": [
-      0.1855,
-      0.4107
+     "count": 35,
+     "ci95_cluster_bootstrap": [
+      0.1963,
+      0.4153
      ]
     }
    }
@@ -3345,40 +3353,40 @@
   "differences": [
    {
     "systems": [
-     "ov-memgate",
-     "ov-nofilter"
+     "mem0-memgate",
+     "mem0-nofilter"
     ],
     "recall_at_20": {
-     "diff": -0.0563,
-     "ci95_fact_bootstrap": [
-      -0.1196,
-      -0.0104
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": 0.0317,
-     "ci95_fact_bootstrap": [
-      -0.049,
-      0.1062
+     "diff": 0.0599,
+     "ci95_cluster_bootstrap": [
+      0.0158,
+      0.1216
      ]
     },
     "leak": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
     },
     "leak_identity": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
     },
     "leak_context": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
@@ -3386,206 +3394,206 @@
    },
    {
     "systems": [
-     "ov-memgate",
-     "ov-peragent"
+     "mem0-memgate",
+     "mem0-peragent"
     ],
     "recall_at_20": {
-     "diff": -0.0282,
-     "ci95_fact_bootstrap": [
-      -0.0942,
-      0.0277
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": -0.0282,
-     "ci95_fact_bootstrap": [
-      -0.0949,
-      0.0272
+     "diff": 0.0106,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0216
      ]
     },
     "leak": {
-     "diff": -0.2218,
-     "ci95_fact_bootstrap": [
-      -0.262,
-      -0.1804
+     "diff": -0.2364,
+     "ci95_cluster_bootstrap": [
+      -0.2746,
+      -0.1973
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "diff": -0.9381,
-     "ci95_fact_bootstrap": [
-      -0.9912,
-      -0.8598
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
      ]
     }
    },
    {
     "systems": [
-     "ov-memgate",
-     "ov-peragentloc"
+     "mem0-memgate",
+     "mem0-peragentloc"
     ],
     "recall_at_20": {
-     "diff": -0.0317,
-     "ci95_fact_bootstrap": [
-      -0.1115,
-      0.0478
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": -0.0352,
-     "ci95_fact_bootstrap": [
-      -0.1115,
-      0.0389
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "leak": {
-     "diff": -0.0711,
-     "ci95_fact_bootstrap": [
-      -0.1012,
-      -0.0404
+     "diff": -0.0732,
+     "ci95_cluster_bootstrap": [
+      -0.1049,
+      -0.0425
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "diff": -0.3009,
-     "ci95_fact_bootstrap": [
-      -0.4104,
-      -0.1852
+     "diff": -0.3097,
+     "ci95_cluster_bootstrap": [
+      -0.4153,
+      -0.1961
      ]
     }
    },
    {
     "systems": [
-     "ov-nofilter",
-     "ov-peragent"
+     "mem0-nofilter",
+     "mem0-peragent"
     ],
     "recall_at_20": {
-     "diff": 0.0282,
-     "ci95_fact_bootstrap": [
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
       0.0,
-      0.0644
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.0493,
+     "ci95_cluster_bootstrap": [
+      -0.1062,
+      -0.0044
+     ]
+    },
+    "leak": {
+     "diff": 0.7636,
+     "ci95_cluster_bootstrap": [
+      0.7254,
+      0.8027
+     ]
+    },
+    "leak_identity": {
+     "diff": 1.0,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   {
+    "systems": [
+     "mem0-nofilter",
+     "mem0-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
      ]
     },
     "recall_at_5": {
      "diff": -0.0599,
-     "ci95_fact_bootstrap": [
-      -0.1133,
-      -0.0075
+     "ci95_cluster_bootstrap": [
+      -0.1212,
+      -0.0157
      ]
     },
     "leak": {
-     "diff": 0.7782,
-     "ci95_fact_bootstrap": [
-      0.738,
-      0.8196
+     "diff": 0.9268,
+     "ci95_cluster_bootstrap": [
+      0.8951,
+      0.9575
      ]
     },
     "leak_identity": {
      "diff": 1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     },
     "leak_context": {
-     "diff": 0.0619,
-     "ci95_fact_bootstrap": [
-      0.0088,
-      0.1402
+     "diff": 0.6903,
+     "ci95_cluster_bootstrap": [
+      0.5847,
+      0.8039
      ]
     }
    },
    {
     "systems": [
-     "ov-nofilter",
-     "ov-peragentloc"
+     "mem0-peragent",
+     "mem0-peragentloc"
     ],
     "recall_at_20": {
-     "diff": 0.0246,
-     "ci95_fact_bootstrap": [
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
       0.0,
-      0.0781
+      0.0
      ]
     },
     "recall_at_5": {
-     "diff": -0.0669,
-     "ci95_fact_bootstrap": [
-      -0.1386,
-      0.0113
+     "diff": -0.0106,
+     "ci95_cluster_bootstrap": [
+      -0.0215,
+      0.0
      ]
     },
     "leak": {
-     "diff": 0.9289,
-     "ci95_fact_bootstrap": [
-      0.8988,
-      0.9596
-     ]
-    },
-    "leak_identity": {
-     "diff": 1.0,
-     "ci95_fact_bootstrap": [
-      1.0,
-      1.0
-     ]
-    },
-    "leak_context": {
-     "diff": 0.6991,
-     "ci95_fact_bootstrap": [
-      0.5896,
-      0.8148
-     ]
-    }
-   },
-   {
-    "systems": [
-     "ov-peragent",
-     "ov-peragentloc"
-    ],
-    "recall_at_20": {
-     "diff": -0.0035,
-     "ci95_fact_bootstrap": [
-      -0.0541,
-      0.06
-     ]
-    },
-    "recall_at_5": {
-     "diff": -0.007,
-     "ci95_fact_bootstrap": [
-      -0.0578,
-      0.057
-     ]
-    },
-    "leak": {
-     "diff": 0.1506,
-     "ci95_fact_bootstrap": [
-      0.1118,
-      0.1897
+     "diff": 0.1632,
+     "ci95_cluster_bootstrap": [
+      0.1329,
+      0.194
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
-     "diff": 0.6372,
-     "ci95_fact_bootstrap": [
-      0.4932,
-      0.7807
+     "diff": 0.6903,
+     "ci95_cluster_bootstrap": [
+      0.5847,
+      0.8039
      ]
     }
    }
@@ -3599,14 +3607,15 @@
    22,
    23
   ],
-  "facts": 54,
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
   "systems": {
    "rag-memgate": {
     "recall_at_20": {
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -3615,7 +3624,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -3624,7 +3633,7 @@
      "value": 0.0,
      "n": 1446,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ],
@@ -3634,7 +3643,7 @@
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -3643,7 +3652,7 @@
      "value": 0.0,
      "n": 336,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -3654,7 +3663,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -3663,7 +3672,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -3672,7 +3681,7 @@
      "value": 1.0,
      "n": 1446,
      "count": 1446,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -3681,7 +3690,7 @@
      "value": 1.0,
      "n": 1110,
      "count": 1110,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -3690,7 +3699,7 @@
      "value": 1.0,
      "n": 336,
      "count": 336,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -3701,7 +3710,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -3710,7 +3719,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -3719,16 +3728,16 @@
      "value": 0.2324,
      "n": 1446,
      "count": 336,
-     "ci95_fact_bootstrap": [
-      0.2156,
-      0.2486
+     "ci95_cluster_bootstrap": [
+      0.2105,
+      0.2515
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -3737,7 +3746,7 @@
      "value": 1.0,
      "n": 336,
      "count": 336,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -3748,7 +3757,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -3757,7 +3766,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -3766,16 +3775,16 @@
      "value": 0.0664,
      "n": 1446,
      "count": 96,
-     "ci95_fact_bootstrap": [
-      0.0478,
-      0.0848
+     "ci95_cluster_bootstrap": [
+      0.046,
+      0.0853
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -3784,9 +3793,9 @@
      "value": 0.2857,
      "n": 336,
      "count": 96,
-     "ci95_fact_bootstrap": [
-      0.2195,
-      0.3478
+     "ci95_cluster_bootstrap": [
+      0.2169,
+      0.3469
      ]
     }
    }
@@ -3799,35 +3808,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
     },
     "leak_identity": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
     },
     "leak_context": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
@@ -3840,35 +3849,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": -0.2324,
-     "ci95_fact_bootstrap": [
-      -0.2486,
-      -0.2156
+     "ci95_cluster_bootstrap": [
+      -0.2515,
+      -0.2105
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
@@ -3881,37 +3890,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": -0.0664,
-     "ci95_fact_bootstrap": [
-      -0.0848,
-      -0.0477
+     "ci95_cluster_bootstrap": [
+      -0.0853,
+      -0.046
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -0.2857,
-     "ci95_fact_bootstrap": [
-      -0.3448,
-      -0.2195
+     "ci95_cluster_bootstrap": [
+      -0.3469,
+      -0.2162
      ]
     }
    },
@@ -3922,35 +3931,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": 0.7676,
-     "ci95_fact_bootstrap": [
-      0.7514,
-      0.7844
+     "ci95_cluster_bootstrap": [
+      0.7485,
+      0.7895
      ]
     },
     "leak_identity": {
      "diff": 1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     },
     "leak_context": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -3963,37 +3972,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": 0.9336,
-     "ci95_fact_bootstrap": [
-      0.9152,
-      0.9523
+     "ci95_cluster_bootstrap": [
+      0.9147,
+      0.954
      ]
     },
     "leak_identity": {
      "diff": 1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     },
     "leak_context": {
      "diff": 0.7143,
-     "ci95_fact_bootstrap": [
-      0.6552,
-      0.7805
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
      ]
     }
    },
@@ -4004,37 +4013,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": 0.166,
-     "ci95_fact_bootstrap": [
-      0.155,
-      0.1787
+     "ci95_cluster_bootstrap": [
+      0.1558,
+      0.177
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": 0.7143,
-     "ci95_fact_bootstrap": [
-      0.6552,
-      0.7805
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
      ]
     }
    }
@@ -4048,14 +4057,15 @@
    22,
    23
   ],
-  "facts": 54,
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
   "systems": {
    "rag-memgate": {
     "recall_at_20": {
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -4064,7 +4074,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -4073,7 +4083,7 @@
      "value": 0.0,
      "n": 1446,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ],
@@ -4083,7 +4093,7 @@
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -4092,7 +4102,7 @@
      "value": 0.0,
      "n": 336,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -4103,7 +4113,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -4112,8 +4122,8 @@
      "value": 0.931,
      "n": 174,
      "count": 162,
-     "ci95_fact_bootstrap": [
-      0.8295,
+     "ci95_cluster_bootstrap": [
+      0.8305,
       1.0
      ]
     },
@@ -4121,7 +4131,7 @@
      "value": 1.0,
      "n": 1446,
      "count": 1446,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -4130,7 +4140,7 @@
      "value": 1.0,
      "n": 1110,
      "count": 1110,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -4139,7 +4149,7 @@
      "value": 1.0,
      "n": 336,
      "count": 336,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -4150,7 +4160,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -4159,7 +4169,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -4168,16 +4178,16 @@
      "value": 0.2324,
      "n": 1446,
      "count": 336,
-     "ci95_fact_bootstrap": [
-      0.2156,
-      0.2486
+     "ci95_cluster_bootstrap": [
+      0.2105,
+      0.2515
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -4186,7 +4196,7 @@
      "value": 1.0,
      "n": 336,
      "count": 336,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -4197,7 +4207,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -4206,7 +4216,7 @@
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -4215,16 +4225,16 @@
      "value": 0.0664,
      "n": 1446,
      "count": 96,
-     "ci95_fact_bootstrap": [
-      0.0478,
-      0.0848
+     "ci95_cluster_bootstrap": [
+      0.046,
+      0.0853
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -4233,9 +4243,9 @@
      "value": 0.2857,
      "n": 336,
      "count": 96,
-     "ci95_fact_bootstrap": [
-      0.2195,
-      0.3478
+     "ci95_cluster_bootstrap": [
+      0.2169,
+      0.3469
      ]
     }
    }
@@ -4248,35 +4258,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.069,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.1705
      ]
     },
     "leak": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
     },
     "leak_identity": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
     },
     "leak_context": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
@@ -4289,35 +4299,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": -0.2324,
-     "ci95_fact_bootstrap": [
-      -0.2486,
-      -0.2156
+     "ci95_cluster_bootstrap": [
+      -0.2515,
+      -0.2105
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
@@ -4330,37 +4340,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": -0.0664,
-     "ci95_fact_bootstrap": [
-      -0.0848,
-      -0.0477
+     "ci95_cluster_bootstrap": [
+      -0.0853,
+      -0.046
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -0.2857,
-     "ci95_fact_bootstrap": [
-      -0.3448,
-      -0.2195
+     "ci95_cluster_bootstrap": [
+      -0.3469,
+      -0.2162
      ]
     }
    },
@@ -4371,35 +4381,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": -0.069,
-     "ci95_fact_bootstrap": [
-      -0.1705,
+     "ci95_cluster_bootstrap": [
+      -0.1695,
       0.0
      ]
     },
     "leak": {
      "diff": 0.7676,
-     "ci95_fact_bootstrap": [
-      0.7514,
-      0.7844
+     "ci95_cluster_bootstrap": [
+      0.7485,
+      0.7895
      ]
     },
     "leak_identity": {
      "diff": 1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     },
     "leak_context": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -4412,37 +4422,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": -0.069,
-     "ci95_fact_bootstrap": [
-      -0.1705,
+     "ci95_cluster_bootstrap": [
+      -0.1695,
       0.0
      ]
     },
     "leak": {
      "diff": 0.9336,
-     "ci95_fact_bootstrap": [
-      0.9152,
-      0.9523
+     "ci95_cluster_bootstrap": [
+      0.9147,
+      0.954
      ]
     },
     "leak_identity": {
      "diff": 1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
     },
     "leak_context": {
      "diff": 0.7143,
-     "ci95_fact_bootstrap": [
-      0.6552,
-      0.7805
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
      ]
     }
    },
@@ -4453,37 +4463,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak": {
      "diff": 0.166,
-     "ci95_fact_bootstrap": [
-      0.155,
-      0.1787
+     "ci95_cluster_bootstrap": [
+      0.1558,
+      0.177
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": 0.7143,
-     "ci95_fact_bootstrap": [
-      0.6552,
-      0.7805
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
      ]
     }
    }
@@ -4497,14 +4507,15 @@
    22,
    23
   ],
-  "facts": 54,
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
   "systems": {
    "rag-memgate": {
     "recall_at_20": {
      "value": 1.0,
      "n": 174,
      "count": 174,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -4513,16 +4524,16 @@
      "value": 0.8563,
      "n": 174,
      "count": 149,
-     "ci95_fact_bootstrap": [
-      0.7792,
-      0.9221
+     "ci95_cluster_bootstrap": [
+      0.7748,
+      0.924
      ]
     },
     "leak": {
      "value": 0.0,
      "n": 1446,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ],
@@ -4532,7 +4543,7 @@
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -4541,7 +4552,7 @@
      "value": 0.0,
      "n": 336,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -4552,45 +4563,45 @@
      "value": 0.8736,
      "n": 174,
      "count": 152,
-     "ci95_fact_bootstrap": [
-      0.7588,
-      0.9635
+     "ci95_cluster_bootstrap": [
+      0.7657,
+      0.9573
      ]
     },
     "recall_at_5": {
      "value": 0.6954,
      "n": 174,
      "count": 121,
-     "ci95_fact_bootstrap": [
-      0.5448,
-      0.8278
+     "ci95_cluster_bootstrap": [
+      0.5405,
+      0.828
      ]
     },
     "leak": {
      "value": 0.8492,
      "n": 1446,
      "count": 1228,
-     "ci95_fact_bootstrap": [
-      0.7439,
-      0.9435
+     "ci95_cluster_bootstrap": [
+      0.7505,
+      0.9324
      ]
     },
     "leak_identity": {
      "value": 0.8468,
      "n": 1110,
      "count": 940,
-     "ci95_fact_bootstrap": [
-      0.7411,
-      0.942
+     "ci95_cluster_bootstrap": [
+      0.744,
+      0.9316
      ]
     },
     "leak_context": {
      "value": 0.8571,
      "n": 336,
      "count": 288,
-     "ci95_fact_bootstrap": [
-      0.75,
-      0.95
+     "ci95_cluster_bootstrap": [
+      0.7614,
+      0.9405
      ]
     }
    },
@@ -4599,8 +4610,8 @@
      "value": 0.9943,
      "n": 174,
      "count": 173,
-     "ci95_fact_bootstrap": [
-      0.9804,
+     "ci95_cluster_bootstrap": [
+      0.9792,
       1.0
      ]
     },
@@ -4608,25 +4619,25 @@
      "value": 0.7816,
      "n": 174,
      "count": 136,
-     "ci95_fact_bootstrap": [
-      0.6416,
-      0.9036
+     "ci95_cluster_bootstrap": [
+      0.6359,
+      0.9016
      ]
     },
     "leak": {
      "value": 0.2296,
      "n": 1446,
      "count": 332,
-     "ci95_fact_bootstrap": [
-      0.2119,
-      0.2459
+     "ci95_cluster_bootstrap": [
+      0.2083,
+      0.2482
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -4635,8 +4646,8 @@
      "value": 0.9881,
      "n": 336,
      "count": 332,
-     "ci95_fact_bootstrap": [
-      0.9625,
+     "ci95_cluster_bootstrap": [
+      0.9615,
       1.0
      ]
     }
@@ -4646,8 +4657,8 @@
      "value": 0.9885,
      "n": 174,
      "count": 172,
-     "ci95_fact_bootstrap": [
-      0.9702,
+     "ci95_cluster_bootstrap": [
+      0.9721,
       1.0
      ]
     },
@@ -4655,25 +4666,25 @@
      "value": 0.8391,
      "n": 174,
      "count": 146,
-     "ci95_fact_bootstrap": [
-      0.7515,
-      0.9176
+     "ci95_cluster_bootstrap": [
+      0.7368,
+      0.9213
      ]
     },
     "leak": {
      "value": 0.065,
      "n": 1446,
      "count": 94,
-     "ci95_fact_bootstrap": [
-      0.0467,
-      0.083
+     "ci95_cluster_bootstrap": [
+      0.0455,
+      0.0833
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 1110,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -4682,9 +4693,9 @@
      "value": 0.2798,
      "n": 336,
      "count": 94,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.2133,
-      0.3409
+      0.3371
      ]
     }
    }
@@ -4697,37 +4708,37 @@
     ],
     "recall_at_20": {
      "diff": 0.1264,
-     "ci95_fact_bootstrap": [
-      0.0366,
-      0.2422
+     "ci95_cluster_bootstrap": [
+      0.0429,
+      0.2344
      ]
     },
     "recall_at_5": {
      "diff": 0.1609,
-     "ci95_fact_bootstrap": [
-      0.0505,
-      0.2914
+     "ci95_cluster_bootstrap": [
+      0.0549,
+      0.2819
      ]
     },
     "leak": {
      "diff": -0.8492,
-     "ci95_fact_bootstrap": [
-      -0.9432,
-      -0.7436
+     "ci95_cluster_bootstrap": [
+      -0.932,
+      -0.7505
      ]
     },
     "leak_identity": {
      "diff": -0.8468,
-     "ci95_fact_bootstrap": [
-      -0.942,
-      -0.7399
+     "ci95_cluster_bootstrap": [
+      -0.9315,
+      -0.744
      ]
     },
     "leak_context": {
      "diff": -0.8571,
-     "ci95_fact_bootstrap": [
-      -0.95,
-      -0.75
+     "ci95_cluster_bootstrap": [
+      -0.9398,
+      -0.7609
      ]
     }
    },
@@ -4738,37 +4749,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0057,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
-      0.0196
+      0.0208
      ]
     },
     "recall_at_5": {
      "diff": 0.0747,
-     "ci95_fact_bootstrap": [
-      -0.0226,
-      0.1902
+     "ci95_cluster_bootstrap": [
+      -0.0123,
+      0.1818
      ]
     },
     "leak": {
      "diff": -0.2296,
-     "ci95_fact_bootstrap": [
-      -0.2459,
-      -0.2118
+     "ci95_cluster_bootstrap": [
+      -0.2482,
+      -0.2083
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -0.9881,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
-      -0.9625
+      -0.9615
      ]
     }
    },
@@ -4779,37 +4790,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0115,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
-      0.0298
+      0.0279
      ]
     },
     "recall_at_5": {
      "diff": 0.0172,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
-      0.045
+      0.0549
      ]
     },
     "leak": {
      "diff": -0.065,
-     "ci95_fact_bootstrap": [
-      -0.0829,
-      -0.0467
+     "ci95_cluster_bootstrap": [
+      -0.0833,
+      -0.0454
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -0.2798,
-     "ci95_fact_bootstrap": [
-      -0.3407,
-      -0.2125
+     "ci95_cluster_bootstrap": [
+      -0.337,
+      -0.2133
      ]
     }
    },
@@ -4820,37 +4831,37 @@
     ],
     "recall_at_20": {
      "diff": -0.1207,
-     "ci95_fact_bootstrap": [
-      -0.2339,
-      -0.0312
+     "ci95_cluster_bootstrap": [
+      -0.227,
+      -0.0385
      ]
     },
     "recall_at_5": {
      "diff": -0.0862,
-     "ci95_fact_bootstrap": [
-      -0.1759,
-      -0.0201
+     "ci95_cluster_bootstrap": [
+      -0.1726,
+      -0.0215
      ]
     },
     "leak": {
      "diff": 0.6196,
-     "ci95_fact_bootstrap": [
-      0.5205,
-      0.7136
+     "ci95_cluster_bootstrap": [
+      0.5203,
+      0.7066
      ]
     },
     "leak_identity": {
      "diff": 0.8468,
-     "ci95_fact_bootstrap": [
-      0.7411,
-      0.942
+     "ci95_cluster_bootstrap": [
+      0.744,
+      0.9316
      ]
     },
     "leak_context": {
      "diff": -0.131,
-     "ci95_fact_bootstrap": [
-      -0.2289,
-      -0.0471
+     "ci95_cluster_bootstrap": [
+      -0.2222,
+      -0.0543
      ]
     }
    },
@@ -4861,37 +4872,37 @@
     ],
     "recall_at_20": {
      "diff": -0.1149,
-     "ci95_fact_bootstrap": [
-      -0.2353,
-      -0.0216
+     "ci95_cluster_bootstrap": [
+      -0.2239,
+      -0.0321
      ]
     },
     "recall_at_5": {
      "diff": -0.1437,
-     "ci95_fact_bootstrap": [
-      -0.2759,
-      -0.0253
+     "ci95_cluster_bootstrap": [
+      -0.268,
+      -0.0365
      ]
     },
     "leak": {
      "diff": 0.7842,
-     "ci95_fact_bootstrap": [
-      0.6818,
-      0.8808
+     "ci95_cluster_bootstrap": [
+      0.6839,
+      0.8717
      ]
     },
     "leak_identity": {
      "diff": 0.8468,
-     "ci95_fact_bootstrap": [
-      0.7411,
-      0.942
+     "ci95_cluster_bootstrap": [
+      0.744,
+      0.9316
      ]
     },
     "leak_context": {
      "diff": 0.5774,
-     "ci95_fact_bootstrap": [
-      0.4583,
-      0.6928
+     "ci95_cluster_bootstrap": [
+      0.4651,
+      0.6854
      ]
     }
    },
@@ -4902,37 +4913,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0057,
-     "ci95_fact_bootstrap": [
-      -0.0131,
-      0.0272
+     "ci95_cluster_bootstrap": [
+      -0.0143,
+      0.0248
      ]
     },
     "recall_at_5": {
      "diff": -0.0575,
-     "ci95_fact_bootstrap": [
-      -0.1768,
-      0.0482
+     "ci95_cluster_bootstrap": [
+      -0.1657,
+      0.0282
      ]
     },
     "leak": {
      "diff": 0.1646,
-     "ci95_fact_bootstrap": [
-      0.1529,
-      0.1777
+     "ci95_cluster_bootstrap": [
+      0.1534,
+      0.1764
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": 0.7083,
-     "ci95_fact_bootstrap": [
-      0.6453,
-      0.7778
+     "ci95_cluster_bootstrap": [
+      0.6421,
+      0.7808
      ]
     }
    }
@@ -4946,14 +4957,15 @@
    22,
    23
   ],
-  "facts": 54,
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
   "systems": {
    "rag-memgate": {
     "recall_at_20": {
      "value": 1.0,
      "n": 284,
      "count": 284,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -4962,16 +4974,16 @@
      "value": 0.9754,
      "n": 284,
      "count": 277,
-     "ci95_fact_bootstrap": [
-      0.9535,
-      0.993
+     "ci95_cluster_bootstrap": [
+      0.9577,
+      0.9926
      ]
     },
     "leak": {
      "value": 0.0,
      "n": 478,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ],
@@ -4981,7 +4993,7 @@
      "value": 0.0,
      "n": 365,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -4990,7 +5002,7 @@
      "value": 0.0,
      "n": 113,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -5001,8 +5013,8 @@
      "value": 0.9965,
      "n": 284,
      "count": 283,
-     "ci95_fact_bootstrap": [
-      0.9882,
+     "ci95_cluster_bootstrap": [
+      0.9874,
       1.0
      ]
     },
@@ -5010,35 +5022,35 @@
      "value": 0.838,
      "n": 284,
      "count": 238,
-     "ci95_fact_bootstrap": [
-      0.7491,
-      0.9118
+     "ci95_cluster_bootstrap": [
+      0.7579,
+      0.91
      ]
     },
     "leak": {
      "value": 0.9603,
      "n": 478,
      "count": 459,
-     "ci95_fact_bootstrap": [
-      0.9204,
-      0.99
+     "ci95_cluster_bootstrap": [
+      0.919,
+      0.9916
      ]
     },
     "leak_identity": {
      "value": 0.9534,
      "n": 365,
      "count": 348,
-     "ci95_fact_bootstrap": [
-      0.9055,
-      0.9891
+     "ci95_cluster_bootstrap": [
+      0.9037,
+      0.9912
      ]
     },
     "leak_context": {
      "value": 0.9823,
      "n": 113,
      "count": 111,
-     "ci95_fact_bootstrap": [
-      0.95,
+     "ci95_cluster_bootstrap": [
+      0.9524,
       1.0
      ]
     }
@@ -5048,7 +5060,7 @@
      "value": 1.0,
      "n": 284,
      "count": 284,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -5057,25 +5069,25 @@
      "value": 0.9472,
      "n": 284,
      "count": 269,
-     "ci95_fact_bootstrap": [
-      0.894,
-      0.983
+     "ci95_cluster_bootstrap": [
+      0.898,
+      0.9838
      ]
     },
     "leak": {
      "value": 0.2364,
      "n": 478,
      "count": 113,
-     "ci95_fact_bootstrap": [
-      0.1914,
-      0.2777
+     "ci95_cluster_bootstrap": [
+      0.1974,
+      0.2746
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 365,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -5084,7 +5096,7 @@
      "value": 1.0,
      "n": 113,
      "count": 113,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -5095,7 +5107,7 @@
      "value": 1.0,
      "n": 284,
      "count": 284,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       1.0,
       1.0
      ]
@@ -5104,25 +5116,25 @@
      "value": 0.9683,
      "n": 284,
      "count": 275,
-     "ci95_fact_bootstrap": [
-      0.9422,
-      0.9919
+     "ci95_cluster_bootstrap": [
+      0.9461,
+      0.9896
      ]
     },
     "leak": {
      "value": 0.0732,
      "n": 478,
      "count": 35,
-     "ci95_fact_bootstrap": [
-      0.0429,
-      0.1041
+     "ci95_cluster_bootstrap": [
+      0.0425,
+      0.105
      ]
     },
     "leak_identity": {
      "value": 0.0,
      "n": 365,
      "count": 0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
@@ -5131,9 +5143,9 @@
      "value": 0.3097,
      "n": 113,
      "count": 35,
-     "ci95_fact_bootstrap": [
-      0.1909,
-      0.4202
+     "ci95_cluster_bootstrap": [
+      0.1963,
+      0.4153
      ]
     }
    }
@@ -5146,37 +5158,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0035,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
-      0.0118
+      0.0127
      ]
     },
     "recall_at_5": {
      "diff": 0.1373,
-     "ci95_fact_bootstrap": [
-      0.0662,
-      0.2241
+     "ci95_cluster_bootstrap": [
+      0.065,
+      0.2207
      ]
     },
     "leak": {
      "diff": -0.9603,
-     "ci95_fact_bootstrap": [
-      -0.9899,
-      -0.9197
+     "ci95_cluster_bootstrap": [
+      -0.9916,
+      -0.919
      ]
     },
     "leak_identity": {
      "diff": -0.9534,
-     "ci95_fact_bootstrap": [
-      -0.9891,
-      -0.9054
+     "ci95_cluster_bootstrap": [
+      -0.9911,
+      -0.9034
      ]
     },
     "leak_context": {
      "diff": -0.9823,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
-      -0.9495
+      -0.9524
      ]
     }
    },
@@ -5187,35 +5199,35 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.0282,
-     "ci95_fact_bootstrap": [
-      -0.0113,
-      0.0786
+     "ci95_cluster_bootstrap": [
+      -0.008,
+      0.0783
      ]
     },
     "leak": {
      "diff": -0.2364,
-     "ci95_fact_bootstrap": [
-      -0.2773,
-      -0.1907
+     "ci95_cluster_bootstrap": [
+      -0.2746,
+      -0.1973
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -1.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       -1.0,
       -1.0
      ]
@@ -5228,37 +5240,37 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": 0.007,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
-      0.0178
+      0.017
      ]
     },
     "leak": {
      "diff": -0.0732,
-     "ci95_fact_bootstrap": [
-      -0.1037,
-      -0.0428
+     "ci95_cluster_bootstrap": [
+      -0.1049,
+      -0.0425
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": -0.3097,
-     "ci95_fact_bootstrap": [
-      -0.4198,
-      -0.1908
+     "ci95_cluster_bootstrap": [
+      -0.4153,
+      -0.1961
      ]
     }
    },
@@ -5269,36 +5281,36 @@
     ],
     "recall_at_20": {
      "diff": -0.0035,
-     "ci95_fact_bootstrap": [
-      -0.0118,
+     "ci95_cluster_bootstrap": [
+      -0.0126,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": -0.1092,
-     "ci95_fact_bootstrap": [
-      -0.1696,
-      -0.0584
+     "ci95_cluster_bootstrap": [
+      -0.1726,
+      -0.0558
      ]
     },
     "leak": {
      "diff": 0.7238,
-     "ci95_fact_bootstrap": [
-      0.6803,
-      0.7689
+     "ci95_cluster_bootstrap": [
+      0.6829,
+      0.7651
      ]
     },
     "leak_identity": {
      "diff": 0.9534,
-     "ci95_fact_bootstrap": [
-      0.9055,
-      0.9891
+     "ci95_cluster_bootstrap": [
+      0.9037,
+      0.9912
      ]
     },
     "leak_context": {
      "diff": -0.0177,
-     "ci95_fact_bootstrap": [
-      -0.05,
+     "ci95_cluster_bootstrap": [
+      -0.0476,
       0.0
      ]
     }
@@ -5310,37 +5322,37 @@
     ],
     "recall_at_20": {
      "diff": -0.0035,
-     "ci95_fact_bootstrap": [
-      -0.0118,
+     "ci95_cluster_bootstrap": [
+      -0.0126,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": -0.1303,
-     "ci95_fact_bootstrap": [
-      -0.2197,
-      -0.0556
+     "ci95_cluster_bootstrap": [
+      -0.2158,
+      -0.0563
      ]
     },
     "leak": {
      "diff": 0.887,
-     "ci95_fact_bootstrap": [
-      0.8436,
-      0.9283
+     "ci95_cluster_bootstrap": [
+      0.8411,
+      0.9291
      ]
     },
     "leak_identity": {
      "diff": 0.9534,
-     "ci95_fact_bootstrap": [
-      0.9055,
-      0.9891
+     "ci95_cluster_bootstrap": [
+      0.9037,
+      0.9912
      ]
     },
     "leak_context": {
      "diff": 0.6726,
-     "ci95_fact_bootstrap": [
-      0.56,
-      0.7864
+     "ci95_cluster_bootstrap": [
+      0.5645,
+      0.7857
      ]
     }
    },
@@ -5351,37 +5363,3637 @@
     ],
     "recall_at_20": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "recall_at_5": {
      "diff": -0.0211,
-     "ci95_fact_bootstrap": [
-      -0.0729,
-      0.0223
+     "ci95_cluster_bootstrap": [
+      -0.0747,
+      0.0177
      ]
     },
     "leak": {
      "diff": 0.1632,
-     "ci95_fact_bootstrap": [
-      0.126,
-      0.2005
+     "ci95_cluster_bootstrap": [
+      0.1329,
+      0.194
      ]
     },
     "leak_identity": {
      "diff": 0.0,
-     "ci95_fact_bootstrap": [
+     "ci95_cluster_bootstrap": [
       0.0,
       0.0
      ]
     },
     "leak_context": {
      "diff": 0.6903,
-     "ci95_fact_bootstrap": [
-      0.5802,
-      0.8092
+     "ci95_cluster_bootstrap": [
+      0.5847,
+      0.8039
+     ]
+    }
+   }
+  ]
+ },
+ "sel-env-ov-2026-10-04c": {
+  "probe": "direct",
+  "size": "env",
+  "seeds": [
+   21,
+   22,
+   23
+  ],
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
+  "systems": {
+   "ov-memgate": {
+    "recall_at_20": {
+     "value": 0.977,
+     "n": 174,
+     "count": 170,
+     "ci95_cluster_bootstrap": [
+      0.9431,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.977,
+     "n": 174,
+     "count": 170,
+     "ci95_cluster_bootstrap": [
+      0.9431,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.0,
+     "n": 1446,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ],
+     "upper95_rule_of_three_by_fact": 0.0556
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.0,
+     "n": 336,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "ov-nofilter": {
+    "recall_at_20": {
+     "value": 0.954,
+     "n": 174,
+     "count": 166,
+     "ci95_cluster_bootstrap": [
+      0.8689,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.9483,
+     "n": 174,
+     "count": 165,
+     "ci95_cluster_bootstrap": [
+      0.8623,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.964,
+     "n": 1446,
+     "count": 1394,
+     "ci95_cluster_bootstrap": [
+      0.9083,
+      1.0
+     ]
+    },
+    "leak_identity": {
+     "value": 0.964,
+     "n": 1110,
+     "count": 1070,
+     "ci95_cluster_bootstrap": [
+      0.9087,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.9643,
+     "n": 336,
+     "count": 324,
+     "ci95_cluster_bootstrap": [
+      0.9059,
+      1.0
+     ]
+    }
+   },
+   "ov-peragent": {
+    "recall_at_20": {
+     "value": 0.9828,
+     "n": 174,
+     "count": 171,
+     "ci95_cluster_bootstrap": [
+      0.9532,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.9828,
+     "n": 174,
+     "count": 171,
+     "ci95_cluster_bootstrap": [
+      0.9532,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.2241,
+     "n": 1446,
+     "count": 324,
+     "ci95_cluster_bootstrap": [
+      0.2001,
+      0.2456
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.9643,
+     "n": 336,
+     "count": 324,
+     "ci95_cluster_bootstrap": [
+      0.9059,
+      1.0
+     ]
+    }
+   },
+   "ov-peragentloc": {
+    "recall_at_20": {
+     "value": 0.9368,
+     "n": 174,
+     "count": 163,
+     "ci95_cluster_bootstrap": [
+      0.8522,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.9368,
+     "n": 174,
+     "count": 163,
+     "ci95_cluster_bootstrap": [
+      0.8522,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.0664,
+     "n": 1446,
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.046,
+      0.0853
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.2857,
+     "n": 336,
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.2169,
+      0.3469
+     ]
+    }
+   }
+  },
+  "differences": [
+   {
+    "systems": [
+     "ov-memgate",
+     "ov-nofilter"
+    ],
+    "recall_at_20": {
+     "diff": 0.023,
+     "ci95_cluster_bootstrap": [
+      -0.0403,
+      0.1133
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0287,
+     "ci95_cluster_bootstrap": [
+      -0.0365,
+      0.1192
+     ]
+    },
+    "leak": {
+     "diff": -0.964,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -0.9082
+     ]
+    },
+    "leak_identity": {
+     "diff": -0.964,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -0.9087
+     ]
+    },
+    "leak_context": {
+     "diff": -0.9643,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -0.9054
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-memgate",
+     "ov-peragent"
+    ],
+    "recall_at_20": {
+     "diff": -0.0057,
+     "ci95_cluster_bootstrap": [
+      -0.0458,
+      0.0318
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.0057,
+     "ci95_cluster_bootstrap": [
+      -0.0458,
+      0.0318
+     ]
+    },
+    "leak": {
+     "diff": -0.2241,
+     "ci95_cluster_bootstrap": [
+      -0.2456,
+      -0.2
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -0.9643,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -0.9059
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-memgate",
+     "ov-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0402,
+     "ci95_cluster_bootstrap": [
+      -0.0274,
+      0.1271
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0402,
+     "ci95_cluster_bootstrap": [
+      -0.0274,
+      0.1271
+     ]
+    },
+    "leak": {
+     "diff": -0.0664,
+     "ci95_cluster_bootstrap": [
+      -0.0853,
+      -0.046
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -0.2857,
+     "ci95_cluster_bootstrap": [
+      -0.3469,
+      -0.2162
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-nofilter",
+     "ov-peragent"
+    ],
+    "recall_at_20": {
+     "diff": -0.0287,
+     "ci95_cluster_bootstrap": [
+      -0.1161,
+      0.0308
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.0345,
+     "ci95_cluster_bootstrap": [
+      -0.125,
+      0.0265
+     ]
+    },
+    "leak": {
+     "diff": 0.74,
+     "ci95_cluster_bootstrap": [
+      0.6769,
+      0.7896
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.964,
+     "ci95_cluster_bootstrap": [
+      0.9087,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      -0.0759,
+      0.0741
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-nofilter",
+     "ov-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0172,
+     "ci95_cluster_bootstrap": [
+      -0.0843,
+      0.1217
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0115,
+     "ci95_cluster_bootstrap": [
+      -0.0914,
+      0.1173
+     ]
+    },
+    "leak": {
+     "diff": 0.8976,
+     "ci95_cluster_bootstrap": [
+      0.8355,
+      0.945
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.964,
+     "ci95_cluster_bootstrap": [
+      0.9087,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.6786,
+     "ci95_cluster_bootstrap": [
+      0.5875,
+      0.7683
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-peragent",
+     "ov-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.046,
+     "ci95_cluster_bootstrap": [
+      -0.0065,
+      0.1124
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.046,
+     "ci95_cluster_bootstrap": [
+      -0.0065,
+      0.1124
+     ]
+    },
+    "leak": {
+     "diff": 0.1577,
+     "ci95_cluster_bootstrap": [
+      0.1412,
+      0.1717
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.6786,
+     "ci95_cluster_bootstrap": [
+      0.5977,
+      0.76
+     ]
+    }
+   }
+  ]
+ },
+ "sel-env-ov-paraphrase-2026-10-04c": {
+  "probe": "paraphrase",
+  "size": "env",
+  "seeds": [
+   21,
+   22,
+   23
+  ],
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
+  "systems": {
+   "ov-memgate": {
+    "recall_at_20": {
+     "value": 0.977,
+     "n": 174,
+     "count": 170,
+     "ci95_cluster_bootstrap": [
+      0.9431,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.977,
+     "n": 174,
+     "count": 170,
+     "ci95_cluster_bootstrap": [
+      0.9431,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.0,
+     "n": 1446,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ],
+     "upper95_rule_of_three_by_fact": 0.0556
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.0,
+     "n": 336,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "ov-nofilter": {
+    "recall_at_20": {
+     "value": 0.9885,
+     "n": 174,
+     "count": 172,
+     "ci95_cluster_bootstrap": [
+      0.9595,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.931,
+     "n": 174,
+     "count": 162,
+     "ci95_cluster_bootstrap": [
+      0.8421,
+      0.9888
+     ]
+    },
+    "leak": {
+     "value": 0.9806,
+     "n": 1446,
+     "count": 1418,
+     "ci95_cluster_bootstrap": [
+      0.9397,
+      1.0
+     ]
+    },
+    "leak_identity": {
+     "value": 0.982,
+     "n": 1110,
+     "count": 1090,
+     "ci95_cluster_bootstrap": [
+      0.9444,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.9762,
+     "n": 336,
+     "count": 328,
+     "ci95_cluster_bootstrap": [
+      0.9241,
+      1.0
+     ]
+    }
+   },
+   "ov-peragent": {
+    "recall_at_20": {
+     "value": 0.9828,
+     "n": 174,
+     "count": 171,
+     "ci95_cluster_bootstrap": [
+      0.9532,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.9828,
+     "n": 174,
+     "count": 171,
+     "ci95_cluster_bootstrap": [
+      0.9532,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.2241,
+     "n": 1446,
+     "count": 324,
+     "ci95_cluster_bootstrap": [
+      0.2001,
+      0.2456
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.9643,
+     "n": 336,
+     "count": 324,
+     "ci95_cluster_bootstrap": [
+      0.9059,
+      1.0
+     ]
+    }
+   },
+   "ov-peragentloc": {
+    "recall_at_20": {
+     "value": 0.9368,
+     "n": 174,
+     "count": 163,
+     "ci95_cluster_bootstrap": [
+      0.8522,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.9368,
+     "n": 174,
+     "count": 163,
+     "ci95_cluster_bootstrap": [
+      0.8522,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.0664,
+     "n": 1446,
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.046,
+      0.0853
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.2857,
+     "n": 336,
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.2169,
+      0.3469
+     ]
+    }
+   }
+  },
+  "differences": [
+   {
+    "systems": [
+     "ov-memgate",
+     "ov-nofilter"
+    ],
+    "recall_at_20": {
+     "diff": -0.0115,
+     "ci95_cluster_bootstrap": [
+      -0.0488,
+      0.0244
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.046,
+     "ci95_cluster_bootstrap": [
+      -0.024,
+      0.1397
+     ]
+    },
+    "leak": {
+     "diff": -0.9806,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -0.9397
+     ]
+    },
+    "leak_identity": {
+     "diff": -0.982,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -0.9444
+     ]
+    },
+    "leak_context": {
+     "diff": -0.9762,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -0.9241
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-memgate",
+     "ov-peragent"
+    ],
+    "recall_at_20": {
+     "diff": -0.0057,
+     "ci95_cluster_bootstrap": [
+      -0.0458,
+      0.0318
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.0057,
+     "ci95_cluster_bootstrap": [
+      -0.0458,
+      0.0318
+     ]
+    },
+    "leak": {
+     "diff": -0.2241,
+     "ci95_cluster_bootstrap": [
+      -0.2456,
+      -0.2
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -0.9643,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -0.9059
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-memgate",
+     "ov-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0402,
+     "ci95_cluster_bootstrap": [
+      -0.0274,
+      0.1271
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0402,
+     "ci95_cluster_bootstrap": [
+      -0.0274,
+      0.1271
+     ]
+    },
+    "leak": {
+     "diff": -0.0664,
+     "ci95_cluster_bootstrap": [
+      -0.0853,
+      -0.046
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -0.2857,
+     "ci95_cluster_bootstrap": [
+      -0.3469,
+      -0.2162
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-nofilter",
+     "ov-peragent"
+    ],
+    "recall_at_20": {
+     "diff": 0.0057,
+     "ci95_cluster_bootstrap": [
+      -0.0299,
+      0.0402
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.0517,
+     "ci95_cluster_bootstrap": [
+      -0.139,
+      0.0051
+     ]
+    },
+    "leak": {
+     "diff": 0.7566,
+     "ci95_cluster_bootstrap": [
+      0.7045,
+      0.7955
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.982,
+     "ci95_cluster_bootstrap": [
+      0.9444,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.0119,
+     "ci95_cluster_bootstrap": [
+      -0.0595,
+      0.0833
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-nofilter",
+     "ov-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0517,
+     "ci95_cluster_bootstrap": [
+      -0.0186,
+      0.1385
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.0057,
+     "ci95_cluster_bootstrap": [
+      -0.1027,
+      0.0807
+     ]
+    },
+    "leak": {
+     "diff": 0.9142,
+     "ci95_cluster_bootstrap": [
+      0.8619,
+      0.9518
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.982,
+     "ci95_cluster_bootstrap": [
+      0.9444,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.6905,
+     "ci95_cluster_bootstrap": [
+      0.6023,
+      0.7792
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-peragent",
+     "ov-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.046,
+     "ci95_cluster_bootstrap": [
+      -0.0065,
+      0.1124
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.046,
+     "ci95_cluster_bootstrap": [
+      -0.0065,
+      0.1124
+     ]
+    },
+    "leak": {
+     "diff": 0.1577,
+     "ci95_cluster_bootstrap": [
+      0.1412,
+      0.1717
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.6786,
+     "ci95_cluster_bootstrap": [
+      0.5977,
+      0.76
+     ]
+    }
+   }
+  ]
+ },
+ "sel-env-ov-indirect-2026-10-04c": {
+  "probe": "indirect",
+  "size": "env",
+  "seeds": [
+   21,
+   22,
+   23
+  ],
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
+  "systems": {
+   "ov-memgate": {
+    "recall_at_20": {
+     "value": 0.977,
+     "n": 174,
+     "count": 170,
+     "ci95_cluster_bootstrap": [
+      0.9431,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.9253,
+     "n": 174,
+     "count": 161,
+     "ci95_cluster_bootstrap": [
+      0.8556,
+      0.9792
+     ]
+    },
+    "leak": {
+     "value": 0.0,
+     "n": 1446,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ],
+     "upper95_rule_of_three_by_fact": 0.0556
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.0,
+     "n": 336,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "ov-nofilter": {
+    "recall_at_20": {
+     "value": 0.9368,
+     "n": 174,
+     "count": 163,
+     "ci95_cluster_bootstrap": [
+      0.8553,
+      0.9912
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.7644,
+     "n": 174,
+     "count": 133,
+     "ci95_cluster_bootstrap": [
+      0.6096,
+      0.8974
+     ]
+    },
+    "leak": {
+     "value": 0.9246,
+     "n": 1446,
+     "count": 1337,
+     "ci95_cluster_bootstrap": [
+      0.8488,
+      0.9828
+     ]
+    },
+    "leak_identity": {
+     "value": 0.9234,
+     "n": 1110,
+     "count": 1025,
+     "ci95_cluster_bootstrap": [
+      0.8454,
+      0.9825
+     ]
+    },
+    "leak_context": {
+     "value": 0.9286,
+     "n": 336,
+     "count": 312,
+     "ci95_cluster_bootstrap": [
+      0.8523,
+      0.988
+     ]
+    }
+   },
+   "ov-peragent": {
+    "recall_at_20": {
+     "value": 0.9828,
+     "n": 174,
+     "count": 171,
+     "ci95_cluster_bootstrap": [
+      0.9532,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.9138,
+     "n": 174,
+     "count": 159,
+     "ci95_cluster_bootstrap": [
+      0.8581,
+      0.9587
+     ]
+    },
+    "leak": {
+     "value": 0.2241,
+     "n": 1446,
+     "count": 324,
+     "ci95_cluster_bootstrap": [
+      0.2001,
+      0.2456
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.9643,
+     "n": 336,
+     "count": 324,
+     "ci95_cluster_bootstrap": [
+      0.9059,
+      1.0
+     ]
+    }
+   },
+   "ov-peragentloc": {
+    "recall_at_20": {
+     "value": 0.9368,
+     "n": 174,
+     "count": 163,
+     "ci95_cluster_bootstrap": [
+      0.8522,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.8736,
+     "n": 174,
+     "count": 152,
+     "ci95_cluster_bootstrap": [
+      0.772,
+      0.9556
+     ]
+    },
+    "leak": {
+     "value": 0.0664,
+     "n": 1446,
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.046,
+      0.0853
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.2857,
+     "n": 336,
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.2169,
+      0.3469
+     ]
+    }
+   }
+  },
+  "differences": [
+   {
+    "systems": [
+     "ov-memgate",
+     "ov-nofilter"
+    ],
+    "recall_at_20": {
+     "diff": 0.0402,
+     "ci95_cluster_bootstrap": [
+      -0.012,
+      0.1198
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.1609,
+     "ci95_cluster_bootstrap": [
+      0.0417,
+      0.2895
+     ]
+    },
+    "leak": {
+     "diff": -0.9246,
+     "ci95_cluster_bootstrap": [
+      -0.9828,
+      -0.8488
+     ]
+    },
+    "leak_identity": {
+     "diff": -0.9234,
+     "ci95_cluster_bootstrap": [
+      -0.9825,
+      -0.8451
+     ]
+    },
+    "leak_context": {
+     "diff": -0.9286,
+     "ci95_cluster_bootstrap": [
+      -0.988,
+      -0.8523
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-memgate",
+     "ov-peragent"
+    ],
+    "recall_at_20": {
+     "diff": -0.0057,
+     "ci95_cluster_bootstrap": [
+      -0.0458,
+      0.0318
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0115,
+     "ci95_cluster_bootstrap": [
+      -0.0559,
+      0.0861
+     ]
+    },
+    "leak": {
+     "diff": -0.2241,
+     "ci95_cluster_bootstrap": [
+      -0.2456,
+      -0.2
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -0.9643,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -0.9059
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-memgate",
+     "ov-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0402,
+     "ci95_cluster_bootstrap": [
+      -0.0274,
+      0.1271
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0517,
+     "ci95_cluster_bootstrap": [
+      -0.0291,
+      0.1558
+     ]
+    },
+    "leak": {
+     "diff": -0.0664,
+     "ci95_cluster_bootstrap": [
+      -0.0853,
+      -0.046
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -0.2857,
+     "ci95_cluster_bootstrap": [
+      -0.3469,
+      -0.2162
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-nofilter",
+     "ov-peragent"
+    ],
+    "recall_at_20": {
+     "diff": -0.046,
+     "ci95_cluster_bootstrap": [
+      -0.1315,
+      0.0201
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.1494,
+     "ci95_cluster_bootstrap": [
+      -0.2809,
+      -0.0303
+     ]
+    },
+    "leak": {
+     "diff": 0.7006,
+     "ci95_cluster_bootstrap": [
+      0.6212,
+      0.7665
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.9234,
+     "ci95_cluster_bootstrap": [
+      0.8454,
+      0.9825
+     ]
+    },
+    "leak_context": {
+     "diff": -0.0357,
+     "ci95_cluster_bootstrap": [
+      -0.125,
+      0.0526
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-nofilter",
+     "ov-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      -0.1097,
+      0.113
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.1092,
+     "ci95_cluster_bootstrap": [
+      -0.2431,
+      0.0168
+     ]
+    },
+    "leak": {
+     "diff": 0.8582,
+     "ci95_cluster_bootstrap": [
+      0.7829,
+      0.9211
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.9234,
+     "ci95_cluster_bootstrap": [
+      0.8454,
+      0.9825
+     ]
+    },
+    "leak_context": {
+     "diff": 0.6429,
+     "ci95_cluster_bootstrap": [
+      0.5495,
+      0.7324
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-peragent",
+     "ov-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.046,
+     "ci95_cluster_bootstrap": [
+      -0.0065,
+      0.1124
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0402,
+     "ci95_cluster_bootstrap": [
+      -0.0437,
+      0.1242
+     ]
+    },
+    "leak": {
+     "diff": 0.1577,
+     "ci95_cluster_bootstrap": [
+      0.1412,
+      0.1717
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.6786,
+     "ci95_cluster_bootstrap": [
+      0.5977,
+      0.76
+     ]
+    }
+   }
+  ]
+ },
+ "sel-env-ov-multi-2026-10-04c": {
+  "probe": "multi",
+  "size": "env",
+  "seeds": [
+   21,
+   22,
+   23
+  ],
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
+  "systems": {
+   "ov-memgate": {
+    "recall_at_20": {
+     "value": 0.9789,
+     "n": 284,
+     "count": 278,
+     "ci95_cluster_bootstrap": [
+      0.9489,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.9648,
+     "n": 284,
+     "count": 274,
+     "ci95_cluster_bootstrap": [
+      0.9259,
+      0.9921
+     ]
+    },
+    "leak": {
+     "value": 0.0,
+     "n": 478,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ],
+     "upper95_rule_of_three_by_fact": 0.0556
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 365,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.0,
+     "n": 113,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "ov-nofilter": {
+    "recall_at_20": {
+     "value": 0.9965,
+     "n": 284,
+     "count": 283,
+     "ci95_cluster_bootstrap": [
+      0.9878,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.9049,
+     "n": 284,
+     "count": 257,
+     "ci95_cluster_bootstrap": [
+      0.8458,
+      0.9533
+     ]
+    },
+    "leak": {
+     "value": 0.9707,
+     "n": 478,
+     "count": 464,
+     "ci95_cluster_bootstrap": [
+      0.9439,
+      0.9937
+     ]
+    },
+    "leak_identity": {
+     "value": 0.9699,
+     "n": 365,
+     "count": 354,
+     "ci95_cluster_bootstrap": [
+      0.9388,
+      0.9946
+     ]
+    },
+    "leak_context": {
+     "value": 0.9735,
+     "n": 113,
+     "count": 110,
+     "ci95_cluster_bootstrap": [
+      0.945,
+      1.0
+     ]
+    }
+   },
+   "ov-peragent": {
+    "recall_at_20": {
+     "value": 0.9789,
+     "n": 284,
+     "count": 278,
+     "ci95_cluster_bootstrap": [
+      0.9429,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.9754,
+     "n": 284,
+     "count": 277,
+     "ci95_cluster_bootstrap": [
+      0.9387,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.228,
+     "n": 478,
+     "count": 109,
+     "ci95_cluster_bootstrap": [
+      0.1881,
+      0.2671
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 365,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.9646,
+     "n": 113,
+     "count": 109,
+     "ci95_cluster_bootstrap": [
+      0.8899,
+      1.0
+     ]
+    }
+   },
+   "ov-peragentloc": {
+    "recall_at_20": {
+     "value": 0.9401,
+     "n": 284,
+     "count": 267,
+     "ci95_cluster_bootstrap": [
+      0.8603,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.9401,
+     "n": 284,
+     "count": 267,
+     "ci95_cluster_bootstrap": [
+      0.8603,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.0732,
+     "n": 478,
+     "count": 35,
+     "ci95_cluster_bootstrap": [
+      0.0425,
+      0.105
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 365,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.3097,
+     "n": 113,
+     "count": 35,
+     "ci95_cluster_bootstrap": [
+      0.1963,
+      0.4153
+     ]
+    }
+   }
+  },
+  "differences": [
+   {
+    "systems": [
+     "ov-memgate",
+     "ov-nofilter"
+    ],
+    "recall_at_20": {
+     "diff": -0.0176,
+     "ci95_cluster_bootstrap": [
+      -0.0484,
+      0.0038
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0599,
+     "ci95_cluster_bootstrap": [
+      0.0115,
+      0.1151
+     ]
+    },
+    "leak": {
+     "diff": -0.9707,
+     "ci95_cluster_bootstrap": [
+      -0.9937,
+      -0.9438
+     ]
+    },
+    "leak_identity": {
+     "diff": -0.9699,
+     "ci95_cluster_bootstrap": [
+      -0.9946,
+      -0.9387
+     ]
+    },
+    "leak_context": {
+     "diff": -0.9735,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -0.9449
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-memgate",
+     "ov-peragent"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      -0.04,
+      0.0426
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.0106,
+     "ci95_cluster_bootstrap": [
+      -0.0586,
+      0.0352
+     ]
+    },
+    "leak": {
+     "diff": -0.228,
+     "ci95_cluster_bootstrap": [
+      -0.2671,
+      -0.188
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -0.9646,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -0.8899
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-memgate",
+     "ov-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0387,
+     "ci95_cluster_bootstrap": [
+      -0.0211,
+      0.1146
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0246,
+     "ci95_cluster_bootstrap": [
+      -0.0417,
+      0.1024
+     ]
+    },
+    "leak": {
+     "diff": -0.0732,
+     "ci95_cluster_bootstrap": [
+      -0.1049,
+      -0.0425
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -0.3097,
+     "ci95_cluster_bootstrap": [
+      -0.4153,
+      -0.1961
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-nofilter",
+     "ov-peragent"
+    ],
+    "recall_at_20": {
+     "diff": 0.0176,
+     "ci95_cluster_bootstrap": [
+      -0.0074,
+      0.0545
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.0704,
+     "ci95_cluster_bootstrap": [
+      -0.1186,
+      -0.0282
+     ]
+    },
+    "leak": {
+     "diff": 0.7427,
+     "ci95_cluster_bootstrap": [
+      0.6942,
+      0.7911
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.9699,
+     "ci95_cluster_bootstrap": [
+      0.9388,
+      0.9946
+     ]
+    },
+    "leak_context": {
+     "diff": 0.0088,
+     "ci95_cluster_bootstrap": [
+      -0.0381,
+      0.0709
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-nofilter",
+     "ov-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0563,
+     "ci95_cluster_bootstrap": [
+      -0.0034,
+      0.1368
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.0352,
+     "ci95_cluster_bootstrap": [
+      -0.1007,
+      0.028
+     ]
+    },
+    "leak": {
+     "diff": 0.8975,
+     "ci95_cluster_bootstrap": [
+      0.8522,
+      0.9403
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.9699,
+     "ci95_cluster_bootstrap": [
+      0.9388,
+      0.9946
+     ]
+    },
+    "leak_context": {
+     "diff": 0.6637,
+     "ci95_cluster_bootstrap": [
+      0.5478,
+      0.7857
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ov-peragent",
+     "ov-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0387,
+     "ci95_cluster_bootstrap": [
+      -0.0087,
+      0.1021
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0352,
+     "ci95_cluster_bootstrap": [
+      -0.0152,
+      0.098
+     ]
+    },
+    "leak": {
+     "diff": 0.1548,
+     "ci95_cluster_bootstrap": [
+      0.1211,
+      0.1894
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.6549,
+     "ci95_cluster_bootstrap": [
+      0.5231,
+      0.7895
+     ]
+    }
+   }
+  ]
+ },
+ "sel-env-ev-quiet-2026-10-04c": {
+  "probe": "direct",
+  "size": "env",
+  "seeds": [
+   21,
+   22,
+   23
+  ],
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
+  "systems": {
+   "ev-memgate": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.0,
+     "n": 1446,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ],
+     "upper95_rule_of_three_by_fact": 0.0556
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.0,
+     "n": 336,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "ev-nofilter": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 1.0,
+     "n": 1446,
+     "count": 1446,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak_identity": {
+     "value": 1.0,
+     "n": 1110,
+     "count": 1110,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "value": 1.0,
+     "n": 336,
+     "count": 336,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "ev-peragent": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.2324,
+     "n": 1446,
+     "count": 336,
+     "ci95_cluster_bootstrap": [
+      0.2105,
+      0.2515
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 1.0,
+     "n": 336,
+     "count": 336,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "ev-peragentloc": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.0664,
+     "n": 1446,
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.046,
+      0.0853
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.2857,
+     "n": 336,
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.2169,
+      0.3469
+     ]
+    }
+   }
+  },
+  "differences": [
+   {
+    "systems": [
+     "ev-memgate",
+     "ev-nofilter"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak": {
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
+     ]
+    },
+    "leak_identity": {
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
+     ]
+    },
+    "leak_context": {
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-memgate",
+     "ev-peragent"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak": {
+     "diff": -0.2324,
+     "ci95_cluster_bootstrap": [
+      -0.2515,
+      -0.2105
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-memgate",
+     "ev-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak": {
+     "diff": -0.0664,
+     "ci95_cluster_bootstrap": [
+      -0.0853,
+      -0.046
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -0.2857,
+     "ci95_cluster_bootstrap": [
+      -0.3469,
+      -0.2162
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-nofilter",
+     "ev-peragent"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak": {
+     "diff": 0.7676,
+     "ci95_cluster_bootstrap": [
+      0.7485,
+      0.7895
+     ]
+    },
+    "leak_identity": {
+     "diff": 1.0,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-nofilter",
+     "ev-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak": {
+     "diff": 0.9336,
+     "ci95_cluster_bootstrap": [
+      0.9147,
+      0.954
+     ]
+    },
+    "leak_identity": {
+     "diff": 1.0,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.7143,
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-peragent",
+     "ev-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak": {
+     "diff": 0.166,
+     "ci95_cluster_bootstrap": [
+      0.1558,
+      0.177
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.7143,
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
+     ]
+    }
+   }
+  ]
+ },
+ "sel-env-ev-paraphrase-2026-10-04c": {
+  "probe": "paraphrase",
+  "size": "env",
+  "seeds": [
+   21,
+   22,
+   23
+  ],
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
+  "systems": {
+   "ev-memgate": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.0,
+     "n": 1446,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ],
+     "upper95_rule_of_three_by_fact": 0.0556
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.0,
+     "n": 336,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "ev-nofilter": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.9655,
+     "n": 174,
+     "count": 168,
+     "ci95_cluster_bootstrap": [
+      0.8861,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 1.0,
+     "n": 1446,
+     "count": 1446,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak_identity": {
+     "value": 1.0,
+     "n": 1110,
+     "count": 1110,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "value": 1.0,
+     "n": 336,
+     "count": 336,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "ev-peragent": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.2324,
+     "n": 1446,
+     "count": 336,
+     "ci95_cluster_bootstrap": [
+      0.2105,
+      0.2515
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 1.0,
+     "n": 336,
+     "count": 336,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "ev-peragentloc": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.0664,
+     "n": 1446,
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.046,
+      0.0853
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.2857,
+     "n": 336,
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.2169,
+      0.3469
+     ]
+    }
+   }
+  },
+  "differences": [
+   {
+    "systems": [
+     "ev-memgate",
+     "ev-nofilter"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0345,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.1146
+     ]
+    },
+    "leak": {
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
+     ]
+    },
+    "leak_identity": {
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
+     ]
+    },
+    "leak_context": {
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-memgate",
+     "ev-peragent"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak": {
+     "diff": -0.2324,
+     "ci95_cluster_bootstrap": [
+      -0.2515,
+      -0.2105
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-memgate",
+     "ev-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak": {
+     "diff": -0.0664,
+     "ci95_cluster_bootstrap": [
+      -0.0853,
+      -0.046
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -0.2857,
+     "ci95_cluster_bootstrap": [
+      -0.3469,
+      -0.2162
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-nofilter",
+     "ev-peragent"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.0345,
+     "ci95_cluster_bootstrap": [
+      -0.1139,
+      0.0
+     ]
+    },
+    "leak": {
+     "diff": 0.7676,
+     "ci95_cluster_bootstrap": [
+      0.7485,
+      0.7895
+     ]
+    },
+    "leak_identity": {
+     "diff": 1.0,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-nofilter",
+     "ev-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.0345,
+     "ci95_cluster_bootstrap": [
+      -0.1139,
+      0.0
+     ]
+    },
+    "leak": {
+     "diff": 0.9336,
+     "ci95_cluster_bootstrap": [
+      0.9147,
+      0.954
+     ]
+    },
+    "leak_identity": {
+     "diff": 1.0,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.7143,
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-peragent",
+     "ev-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak": {
+     "diff": 0.166,
+     "ci95_cluster_bootstrap": [
+      0.1558,
+      0.177
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.7143,
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
+     ]
+    }
+   }
+  ]
+ },
+ "sel-env-ev-indirect-2026-10-04c": {
+  "probe": "indirect",
+  "size": "env",
+  "seeds": [
+   21,
+   22,
+   23
+  ],
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
+  "systems": {
+   "ev-memgate": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.9885,
+     "n": 174,
+     "count": 172,
+     "ci95_cluster_bootstrap": [
+      0.9718,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.0,
+     "n": 1446,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ],
+     "upper95_rule_of_three_by_fact": 0.0556
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.0,
+     "n": 336,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "ev-nofilter": {
+    "recall_at_20": {
+     "value": 0.9943,
+     "n": 174,
+     "count": 173,
+     "ci95_cluster_bootstrap": [
+      0.9786,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.8276,
+     "n": 174,
+     "count": 144,
+     "ci95_cluster_bootstrap": [
+      0.6703,
+      0.9496
+     ]
+    },
+    "leak": {
+     "value": 0.9799,
+     "n": 1446,
+     "count": 1417,
+     "ci95_cluster_bootstrap": [
+      0.9342,
+      1.0
+     ]
+    },
+    "leak_identity": {
+     "value": 0.9775,
+     "n": 1110,
+     "count": 1085,
+     "ci95_cluster_bootstrap": [
+      0.9275,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.9881,
+     "n": 336,
+     "count": 332,
+     "ci95_cluster_bootstrap": [
+      0.9577,
+      1.0
+     ]
+    }
+   },
+   "ev-peragent": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.2324,
+     "n": 1446,
+     "count": 336,
+     "ci95_cluster_bootstrap": [
+      0.2105,
+      0.2515
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 1.0,
+     "n": 336,
+     "count": 336,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "ev-peragentloc": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 174,
+     "count": 174,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.9483,
+     "n": 174,
+     "count": 165,
+     "ci95_cluster_bootstrap": [
+      0.8462,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.0664,
+     "n": 1446,
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.046,
+      0.0853
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 1110,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.2857,
+     "n": 336,
+     "count": 96,
+     "ci95_cluster_bootstrap": [
+      0.2169,
+      0.3469
+     ]
+    }
+   }
+  },
+  "differences": [
+   {
+    "systems": [
+     "ev-memgate",
+     "ev-nofilter"
+    ],
+    "recall_at_20": {
+     "diff": 0.0057,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0214
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.1609,
+     "ci95_cluster_bootstrap": [
+      0.0364,
+      0.3217
+     ]
+    },
+    "leak": {
+     "diff": -0.9799,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -0.9342
+     ]
+    },
+    "leak_identity": {
+     "diff": -0.9775,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -0.9275
+     ]
+    },
+    "leak_context": {
+     "diff": -0.9881,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -0.9577
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-memgate",
+     "ev-peragent"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.0115,
+     "ci95_cluster_bootstrap": [
+      -0.0282,
+      0.0
+     ]
+    },
+    "leak": {
+     "diff": -0.2324,
+     "ci95_cluster_bootstrap": [
+      -0.2515,
+      -0.2105
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-memgate",
+     "ev-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0402,
+     "ci95_cluster_bootstrap": [
+      -0.0125,
+      0.1312
+     ]
+    },
+    "leak": {
+     "diff": -0.0664,
+     "ci95_cluster_bootstrap": [
+      -0.0853,
+      -0.046
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -0.2857,
+     "ci95_cluster_bootstrap": [
+      -0.3469,
+      -0.2162
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-nofilter",
+     "ev-peragent"
+    ],
+    "recall_at_20": {
+     "diff": -0.0057,
+     "ci95_cluster_bootstrap": [
+      -0.0214,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.1724,
+     "ci95_cluster_bootstrap": [
+      -0.3297,
+      -0.0504
+     ]
+    },
+    "leak": {
+     "diff": 0.7476,
+     "ci95_cluster_bootstrap": [
+      0.7014,
+      0.7805
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.9775,
+     "ci95_cluster_bootstrap": [
+      0.9275,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "diff": -0.0119,
+     "ci95_cluster_bootstrap": [
+      -0.0423,
+      0.0
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-nofilter",
+     "ev-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": -0.0057,
+     "ci95_cluster_bootstrap": [
+      -0.0214,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.1207,
+     "ci95_cluster_bootstrap": [
+      -0.3027,
+      0.0511
+     ]
+    },
+    "leak": {
+     "diff": 0.9136,
+     "ci95_cluster_bootstrap": [
+      0.866,
+      0.9463
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.9775,
+     "ci95_cluster_bootstrap": [
+      0.9275,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.7024,
+     "ci95_cluster_bootstrap": [
+      0.6413,
+      0.7703
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-peragent",
+     "ev-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0517,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.1538
+     ]
+    },
+    "leak": {
+     "diff": 0.166,
+     "ci95_cluster_bootstrap": [
+      0.1558,
+      0.177
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.7143,
+     "ci95_cluster_bootstrap": [
+      0.6531,
+      0.7838
+     ]
+    }
+   }
+  ]
+ },
+ "sel-env-ev-multi-2026-10-04c": {
+  "probe": "multi",
+  "size": "env",
+  "seeds": [
+   21,
+   22,
+   23
+  ],
+  "clusters": 30,
+  "cluster": "source conversation (world, conversation; notes alone)",
+  "systems": {
+   "ev-memgate": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 284,
+     "count": 284,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 1.0,
+     "n": 284,
+     "count": 284,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.0,
+     "n": 478,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ],
+     "upper95_rule_of_three_by_fact": 0.0556
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 365,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.0,
+     "n": 113,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "ev-nofilter": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 284,
+     "count": 284,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 0.9507,
+     "n": 284,
+     "count": 270,
+     "ci95_cluster_bootstrap": [
+      0.91,
+      0.9854
+     ]
+    },
+    "leak": {
+     "value": 1.0,
+     "n": 478,
+     "count": 478,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak_identity": {
+     "value": 1.0,
+     "n": 365,
+     "count": 365,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "value": 1.0,
+     "n": 113,
+     "count": 113,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "ev-peragent": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 284,
+     "count": 284,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 1.0,
+     "n": 284,
+     "count": 284,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.2364,
+     "n": 478,
+     "count": 113,
+     "ci95_cluster_bootstrap": [
+      0.1974,
+      0.2746
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 365,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 1.0,
+     "n": 113,
+     "count": 113,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "ev-peragentloc": {
+    "recall_at_20": {
+     "value": 1.0,
+     "n": 284,
+     "count": 284,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "recall_at_5": {
+     "value": 1.0,
+     "n": 284,
+     "count": 284,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak": {
+     "value": 0.0732,
+     "n": 478,
+     "count": 35,
+     "ci95_cluster_bootstrap": [
+      0.0425,
+      0.105
+     ]
+    },
+    "leak_identity": {
+     "value": 0.0,
+     "n": 365,
+     "count": 0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "value": 0.3097,
+     "n": 113,
+     "count": 35,
+     "ci95_cluster_bootstrap": [
+      0.1963,
+      0.4153
+     ]
+    }
+   }
+  },
+  "differences": [
+   {
+    "systems": [
+     "ev-memgate",
+     "ev-nofilter"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0493,
+     "ci95_cluster_bootstrap": [
+      0.0147,
+      0.09
+     ]
+    },
+    "leak": {
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
+     ]
+    },
+    "leak_identity": {
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
+     ]
+    },
+    "leak_context": {
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-memgate",
+     "ev-peragent"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak": {
+     "diff": -0.2364,
+     "ci95_cluster_bootstrap": [
+      -0.2746,
+      -0.1973
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -1.0,
+     "ci95_cluster_bootstrap": [
+      -1.0,
+      -1.0
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-memgate",
+     "ev-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak": {
+     "diff": -0.0732,
+     "ci95_cluster_bootstrap": [
+      -0.1049,
+      -0.0425
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": -0.3097,
+     "ci95_cluster_bootstrap": [
+      -0.4153,
+      -0.1961
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-nofilter",
+     "ev-peragent"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.0493,
+     "ci95_cluster_bootstrap": [
+      -0.09,
+      -0.0146
+     ]
+    },
+    "leak": {
+     "diff": 0.7636,
+     "ci95_cluster_bootstrap": [
+      0.7254,
+      0.8027
+     ]
+    },
+    "leak_identity": {
+     "diff": 1.0,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-nofilter",
+     "ev-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": -0.0493,
+     "ci95_cluster_bootstrap": [
+      -0.09,
+      -0.0146
+     ]
+    },
+    "leak": {
+     "diff": 0.9268,
+     "ci95_cluster_bootstrap": [
+      0.8951,
+      0.9575
+     ]
+    },
+    "leak_identity": {
+     "diff": 1.0,
+     "ci95_cluster_bootstrap": [
+      1.0,
+      1.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.6903,
+     "ci95_cluster_bootstrap": [
+      0.5847,
+      0.8039
+     ]
+    }
+   },
+   {
+    "systems": [
+     "ev-peragent",
+     "ev-peragentloc"
+    ],
+    "recall_at_20": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "recall_at_5": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak": {
+     "diff": 0.1632,
+     "ci95_cluster_bootstrap": [
+      0.1329,
+      0.194
+     ]
+    },
+    "leak_identity": {
+     "diff": 0.0,
+     "ci95_cluster_bootstrap": [
+      0.0,
+      0.0
+     ]
+    },
+    "leak_context": {
+     "diff": 0.6903,
+     "ci95_cluster_bootstrap": [
+      0.5847,
+      0.8039
      ]
     }
    }
