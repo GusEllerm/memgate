@@ -36,7 +36,7 @@ The line is blurry in practice: Hindsight also keeps raw chunks, and an EverOS e
 
 ## The case for memory systems
 
-- **They answer cross-session questions better.** On LoCoMo, at almost the same text per question (about 3,300 characters), Hindsight scores 69.7% and plain RAG 62.5%: +7.2 points (95% interval +2.4 to +11.3). The earlier per-category runs put the gap in multi-hop (RAG 36.5% vs 45–50%) and temporal questions (65.4% vs 74–77%), exactly where joining scattered pieces and resolving dates at write time help. On single-hop lookups the two are close (71% vs 76%).
+- **They answer cross-session questions better.** On LoCoMo, Hindsight leads every retrieval baseline on multi-hop questions (48.2% vs 39.7% for the stronger RAG and 37.2% for plain RAG) and Mem0 leads on temporal ones (80.1% vs 74.5% and 67.9%): exactly where joining scattered pieces and resolving dates at write time help. Against plain RAG at almost the same text per question, Hindsight's overall lead is +7.2 points (95% interval +2.4 to +11.3).
 - **Compression.** Facts carry more per token than turns full of greetings and filler, which matters once a history no longer fits in the answer model's context (LongMemEval-S histories are about 115k tokens, already too long for our endpoint's 65k window).
 - **Updates and personalisation.** Knowledge updates, profiles and preferences are first-class operations, which LongMemEval tests and LoCoMo barely does.
 
@@ -44,7 +44,8 @@ The line is blurry in practice: Hindsight also keeps raw chunks, and an EverOS e
 
 - **Cost and speed.** Writes need no LLM: ingest is milliseconds per session. Memory systems measured here took 33 s (OpenViking) to 100–200 s (EverOS, under load) per LoCoMo session, and a single LongMemEval question costs an extraction system about half a LoCoMo ingest.
 - **Nothing is lost.** Extraction is a lossy, model-dependent step. OpenViking's extraction keeps durable entities and preferences but drops episodic detail, and scored *below* plain RAG on the same LoCoMo questions (56.6% vs 60.8%, partial) while returning more text. In the selective benchmark OpenViking lost 8 of 174 planted codes in extraction; raw turns lost none.
-- **Much of the gap may be retrieval quality, not memory.** In Mem0's paper ([arXiv 2504.19413](https://arxiv.org/abs/2504.19413), GPT-4o-mini answering, its own lenient judge), **full context beat Mem0** (72.9% vs 66.9%, 68.4% with its graph), though Mem0 beat RAG (best 61.0%, with only two 256-token chunks per question); the paper's case for Mem0 is cost: about 1,800 tokens and 1.4 s p95 per answer against 26,000 tokens and 17 s for full context. AWS reports its own RAG baseline (77.7%) beating AgentCore's memory (70.6%). Vendor numbers use their own judges and aren't comparable with ours. Our plain RAG is deliberately simple (no keyword search, no reranker, single turns); a stronger variant (`RagPlusAdapter`: hybrid search, reranking, neighbouring turns) is running to test how much of Hindsight's lead survives.
+- **Better retrieval closes the gap, overall.** A stronger plain-retrieval baseline (`RagPlusAdapter`: hybrid keyword and vector search, the reranker Hindsight uses, each hit widened to its neighbouring turns; still nothing derived) scores **71.2%** on LoCoMo, above Hindsight (69.7%, difference not significant) and Mem0 (68.5%, p = 0.02), with about 27% more text (a budget-matched check is running). It wins on single-hop lookups (82.2% vs 75%) and loses on multi-hop and temporal questions. So most of the memory systems' lead over plain RAG was retrieval quality; what remains is the cross-session reasoning above.
+- **Vendors' own numbers point the same way.** In Mem0's paper ([arXiv 2504.19413](https://arxiv.org/abs/2504.19413), GPT-4o-mini answering, its own lenient judge), **full context beat Mem0** (72.9% vs 66.9%, 68.4% with its graph), though Mem0 beat RAG (best 61.0%, with only two 256-token chunks per question); the paper's case for Mem0 is cost: about 1,800 tokens and 1.4 s p95 per answer against 26,000 tokens and 17 s for full context. AWS reports its own RAG baseline (77.7%) beating AgentCore's memory (70.6%). Vendor numbers use their own judges and aren't comparable with ours. 
 - **Simplicity and audit.** Every retrieved word was said, by someone identifiable, in a session that can be cited.
 
 ## What it means for memgate
@@ -55,6 +56,7 @@ The line is blurry in practice: Hindsight also keeps raw chunks, and an EverOS e
 
 ## Open
 
-- [ ] How much of the LoCoMo gap a stronger RAG closes (rag-plus, running) and what full context scores.
+- [x] How much of the LoCoMo gap a stronger RAG closes: all of it overall (rag-plus 71.2%), not on multi-hop or temporal questions. Budget-matched check running.
+- [ ] What full context scores on LoCoMo.
 - [ ] Whether the picture holds on LongMemEval, which tests updates and long histories (pilot running).
 - [ ] Equal-budget comparison across every system (`smbench.locomo.rebudget`, running): EverOS's apparent lead came with six times the text.
