@@ -8,7 +8,9 @@ finalize, retrieve k memories for the question, answer with the shared prompt da
 grade with LongMemEval's official judge prompt for the question's type (or the abstention prompt), one
 JSON line per question in answers.jsonl. `--shard i --shards n` takes every n-th question, so several
 processes can share a subset (each its own run id; Mem0's date hook is not thread-safe).
-summary.json reports accuracy overall, per type, on abstention questions, and averaged over types.
+`--budget N` cuts every system's ranked memories to N characters before answering (items differ in size
+across systems, so k items is not the same amount of text). summary.json reports accuracy overall, per
+type, on abstention questions, and averaged over types.
 """
 
 from __future__ import annotations
@@ -87,8 +89,9 @@ class Runner:
     def ask(self, item: dict) -> dict:
         qid, abstention = item["question_id"], data.is_abstention(item)
         t0 = time.monotonic()
-        mems = self.adapter.search(qid, item["question"], self.args.k)
+        found = self.adapter.search(qid, item["question"], self.args.k)
         t_search = time.monotonic() - t0
+        mems = cut(found, self.args.budget)
         prompt = ANSWER.format(question_date=item["question_date"], memories="\n".join(m.render() for m in mems) or "(none)",
                                question=item["question"])
         answer, attempts = self._chat(self.args.model, prompt)
@@ -103,6 +106,7 @@ class Runner:
                 "question": item["question"], "question_date": item["question_date"], "gold": str(item["answer"]),
                 "answer": answer.strip(), "answer_attempts": attempts, "correct": label, "judge_raw": judged[:300],
                 "retrieved": [m.render() for m in mems], "retrieved_chars": sum(len(m.render()) for m in mems),
+                "found_chars": sum(len(m.render()) for m in found), "budget": self.args.budget,
                 "search_s": round(t_search, 3)}
 
     def summary(self) -> dict:
@@ -110,6 +114,21 @@ class Runner:
         return {"run_id": self.args.run_id, "store_from": self.args.store_from, "system": self.adapter.describe(),
                 "answer_model": self.args.model, "judge_model": self.args.judge, "k": self.args.k,
                 "scores": summarise(rows), "timings": self.state["timings"]}
+
+
+def cut(mems: list, budget: int | None) -> list:
+    """The ranked memories up to `budget` characters as rendered (at least one), so every system answers from
+    the same amount of text; None keeps all k."""
+    if not budget:
+        return mems
+    out, used = [], 0
+    for m in mems:
+        n = len(m.render())
+        if out and used + n > budget:
+            break
+        out.append(m)
+        used += n
+    return out
 
 
 def summarise(rows: list[dict]) -> dict:
@@ -135,6 +154,7 @@ def main() -> None:
     p.add_argument("--shard", type=int, default=0)
     p.add_argument("--shards", type=int, default=1)
     p.add_argument("--k", type=int, default=20)
+    p.add_argument("--budget", type=int, help="characters of rendered memories per question, the same for every system")
     p.add_argument("--skip-ingest", action="store_true")
     p.add_argument("--store-from")
     p.add_argument("--gateway", default=GATEWAY)

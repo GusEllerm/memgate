@@ -368,7 +368,12 @@ sig = "e723960e91f3626c"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/longmemeval/run.py#Runner"
-sig = "6690825e097a1886"
+sig = "849ffbefe8b5c3f8"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/longmemeval/run.py#cut"
+sig = "a3dd647aef736fbb"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -487,6 +492,11 @@ sig = "7d0f447e8815e4bc"
 
 [[bindings]]
 doc = "docs/vault/Modules/LongMemEval Harness.md"
+target = "benchmark/src/smbench/locomo/rebudget.py#cut"
+sig = "6e465ac68558e20f"
+
+[[bindings]]
+doc = "docs/vault/Modules/LongMemEval Harness.md"
 target = "benchmark/src/smbench/locomo/run.py#Runner"
 sig = "c39f2c55419f4f7e"
 
@@ -533,7 +543,12 @@ sig = "31d2a5ca57506f62"
 [[bindings]]
 doc = "docs/vault/Modules/LongMemEval Harness.md"
 target = "benchmark/src/smbench/longmemeval/run.py#Runner"
-sig = "6690825e097a1886"
+sig = "849ffbefe8b5c3f8"
+
+[[bindings]]
+doc = "docs/vault/Modules/LongMemEval Harness.md"
+target = "benchmark/src/smbench/longmemeval/run.py#cut"
+sig = "a3dd647aef736fbb"
 
 [[bindings]]
 doc = "docs/vault/Modules/LongMemEval Harness.md"
