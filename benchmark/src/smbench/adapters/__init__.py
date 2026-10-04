@@ -107,6 +107,9 @@ def load_adapter(name: str, run_id: str, gateway: str, model: str) -> MemoryAdap
     if name == "rag":
         from smbench.adapters.rag import RagAdapter
         return RagAdapter(run_id=run_id)
+    if name == "rag-plus":
+        from smbench.adapters.rag import RagPlusAdapter
+        return RagPlusAdapter(run_id=run_id)
     if name == "fullcontext":
         from smbench.adapters.rag import FullContextAdapter
         return FullContextAdapter(run_id=run_id)

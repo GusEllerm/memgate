@@ -129,7 +129,7 @@ def summarise(rows: list[dict]) -> dict:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--system", required=True, choices=["hindsight", "mem0", "rag", "fullcontext", "openviking", "everos"])
+    p.add_argument("--system", required=True, choices=["hindsight", "mem0", "rag", "rag-plus", "fullcontext", "openviking", "everos"])
     p.add_argument("--run-id", required=True)
     p.add_argument("--subset", type=Path, required=True)
     p.add_argument("--shard", type=int, default=0)

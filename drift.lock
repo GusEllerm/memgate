@@ -11,6 +11,11 @@ target = "benchmark/src/smbench/selective/world.py#Fact"
 sig = "50e52f6af7b2fb8d"
 
 [[bindings]]
+doc = "docs/vault/Concepts/Memory Systems and RAG.md"
+target = "benchmark/src/smbench/adapters/rag.py#RagPlusAdapter"
+sig = "b31bd6898b900b03"
+
+[[bindings]]
 doc = "docs/vault/Concepts/Permission Layer.md"
 target = "memgate/src/memgate/adapters/hindsight/client.py#AsyncHindsightMemory"
 sig = "b1301ce70ac170c2"
@@ -153,7 +158,7 @@ sig = "da832dcb1201d443"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/__init__.py"
-sig = "2591280908a453be"
+sig = "97492b1c7e71ac15"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -173,7 +178,7 @@ sig = "b67002e209bd0773"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/__init__.py#load_adapter"
-sig = "044b84b78f400f1b"
+sig = "7f74af2757f60181"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -247,8 +252,18 @@ sig = "9416b21d07857cce"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/adapters/rag.py#HybridStore"
+sig = "e5a738b63deb80ea"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/rag.py#RagAdapter"
 sig = "bfc84c13aef01eee"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/adapters/rag.py#RagPlusAdapter"
+sig = "b31bd6898b900b03"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"

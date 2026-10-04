@@ -9,3 +9,4 @@ Ideas that span modules. Name code where you make a claim about it.
 - [[Benchmark Plan]]
 - [[Permission Layer]]
 - [[Trust Boundaries]]
+- [[Memory Systems and RAG]]: how memory systems differ from plain retrieval, the case for each, and what it means for memgate

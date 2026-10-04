@@ -138,3 +138,122 @@ def _said(p: dict) -> str | None:
         return p["said"]
     from smbench.locomo.data import _when
     return day(_when(p["when"])) if p.get("when") else None
+
+
+class HybridStore:
+    """Dense (bge-small) and BM25 (fastembed's Qdrant/bm25, the sparse model Mem0 uses) vectors in one local
+    Qdrant collection per conversation, fused by reciprocal rank, then reranked by a cross-encoder."""
+
+    RERANKER = "cross-encoder/ms-marco-MiniLM-L-6-v2"   # Hindsight's default reranker
+
+    def __init__(self, path: Path):
+        from fastembed import SparseTextEmbedding, TextEmbedding
+        from qdrant_client import QdrantClient
+        from sentence_transformers import CrossEncoder
+        path.mkdir(parents=True, exist_ok=True)
+        self.client = QdrantClient(path=str(path))
+        self.dense = TextEmbedding(model_name=EMBEDDER)
+        self.sparse = SparseTextEmbedding(model_name="Qdrant/bm25")
+        self.reranker = CrossEncoder(self.RERANKER)
+        self._lock = threading.Lock()
+        self._collections: set[str] = set()
+
+    def _collection(self, name: str) -> str:
+        from qdrant_client import models
+        if name not in self._collections:
+            if not self.client.collection_exists(name):
+                self.client.create_collection(
+                    name, vectors_config={"dense": models.VectorParams(size=EMBEDDING_DIMS, distance=models.Distance.COSINE)},
+                    sparse_vectors_config={"bm25": models.SparseVectorParams(modifier=models.Modifier.IDF)})
+            self._collections.add(name)
+        return name
+
+    def add(self, collection: str, items: list[dict]) -> None:
+        from qdrant_client import models
+        texts = [it["text"].replace("\n", " ") for it in items]
+        points = [models.PointStruct(id=str(uuid.uuid5(uuid.NAMESPACE_URL, f"{collection}/{it['key']}")),
+                                     vector={"dense": dv.tolist(),
+                                             "bm25": models.SparseVector(indices=sv.indices.tolist(), values=sv.values.tolist())},
+                                     payload=it)
+                  for it, dv, sv in zip(items, self.dense.embed(texts), self.sparse.embed(texts))]
+        with self._lock:
+            self.client.upsert(self._collection(collection), points=points)
+
+    def search(self, collection: str, query: str, candidates: int, k: int) -> list[tuple[float, dict]]:
+        """Hybrid top `candidates` (RRF over dense and BM25), reranked by the cross-encoder; the best k."""
+        from qdrant_client import models
+        qd = next(self.dense.embed([query])).tolist()
+        qs = next(self.sparse.query_embed(query))
+        with self._lock:
+            if not self.client.collection_exists(collection):
+                return []
+            res = self.client.query_points(
+                collection, prefetch=[models.Prefetch(query=qd, using="dense", limit=candidates),
+                                      models.Prefetch(query=models.SparseVector(indices=qs.indices.tolist(), values=qs.values.tolist()),
+                                                      using="bm25", limit=candidates)],
+                query=models.FusionQuery(fusion=models.Fusion.RRF), limit=candidates, with_payload=True)
+            hits = [p.payload for p in res.points]
+            scores = self.reranker.predict([(query, h["text"]) for h in hits]) if hits else []
+        return sorted(zip((float(s) for s in scores), hits), key=lambda x: -x[0])[:k]
+
+    def all(self, collection: str) -> list[dict]:
+        with self._lock:
+            out, offset = [], None
+            while True:
+                pts, offset = self.client.scroll(collection, limit=1000, offset=offset, with_payload=True)
+                out += [p.payload for p in pts]
+                if offset is None:
+                    return out
+
+
+class RagPlusAdapter:
+    """A stronger plain-retrieval baseline: rag's items, found by hybrid search (BM25 + dense, fused), reranked
+    by the cross-encoder Hindsight uses, the best 10 hits each widened to the turn before and after, and
+    overlapping windows merged. Still no LLM at ingest and nothing derived: every word shown was said."""
+    name = "rag-plus"
+    CANDIDATES, HITS, WINDOW = 50, 10, 1
+
+    def __init__(self, run_id: str, root: Path = ROOT):
+        self.store = HybridStore(root / run_id)
+        self._turns: dict[str, dict[tuple[int, int], dict]] = {}
+        self._lock = threading.Lock()
+
+    def ingest_session(self, session: Session) -> None:
+        self.store.add(session.conversation_id, [
+            {"key": t.dia_id, "text": f"{t.speaker}: {t.text}", "said": day(session.when), "session": session.index, "turn": i}
+            for i, t in enumerate(session.turns)])
+
+    def finalize(self, conversation_id: str) -> None:
+        return None
+
+    def _index(self, conversation_id: str) -> dict[tuple[int, int], dict]:
+        with self._lock:
+            if conversation_id not in self._turns:
+                self._turns[conversation_id] = {(p["session"], p["turn"]): p for p in self.store.all(conversation_id)}
+            return self._turns[conversation_id]
+
+    def search(self, conversation_id: str, query: str, k: int) -> list[Memory]:
+        hits = self.store.search(conversation_id, query, self.CANDIDATES, min(k, self.HITS))
+        turns = self._index(conversation_id)
+        windows: list[tuple[int, int, int]] = []                    # (session, first turn, last turn), best hit first
+        for _, h in hits:
+            s, t = h["session"], h["turn"]
+            lo, hi = t - self.WINDOW, t + self.WINDOW
+            for i, (ws, wlo, whi) in enumerate(windows):            # merge with an overlapping window
+                if ws == s and lo <= whi + 1 and hi >= wlo - 1:
+                    windows[i] = (s, min(lo, wlo), max(hi, whi))
+                    break
+            else:
+                windows.append((s, lo, hi))
+        out = []
+        for s, lo, hi in windows:
+            lines = [turns[(s, t)] for t in range(lo, hi + 1) if (s, t) in turns]
+            if lines:
+                out.append(Memory(text="\n".join(p["text"] for p in lines), said=lines[0]["said"]))
+        return out
+
+    def describe(self) -> dict:
+        return {"system": "rag-plus", **VectorStore.describe(), "sparse": "Qdrant/bm25 (fastembed)", "reranker": HybridStore.RERANKER,
+                "ingest": "as rag (one item per turn), dense + BM25 vectors",
+                "search": f"hybrid RRF top {self.CANDIDATES}, cross-encoder rerank, best {self.HITS} hits widened by "
+                          f"{self.WINDOW} turn each side, overlapping windows merged"}

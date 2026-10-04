@@ -1,0 +1,60 @@
+---
+type: design
+status: draft
+authority: describes
+summary: "How agent memory systems (LLM extraction and consolidation at write time) differ from plain retrieval over what was said (RAG), the case for each with this benchmark's evidence, and what the difference means for memgate: derived memory is where permissions get hard."
+created: 2026-10-04
+updated: 2026-10-04
+tags: [memgate, concept, benchmark, rag]
+---
+
+# Memory Systems and RAG
+
+*Draft 2026-10-04, written for Gus. Evidence from the runs logged in [[2026-10-04 Benchmark breadth]] and [[Review Benchmark fairness 2026-10-04]]; numbers marked "partial" come from runs not yet complete.*
+
+**The distinction.** Both store an agent's past and retrieve from it when a question comes. The difference is *when an LLM does the work, and what gets stored*:
+- **RAG** stores what was said, verbatim (turns or chunks), and does all the reasoning at read time: retrieve the nearest pieces, let the answer model work out the rest.
+- **A memory system** runs an LLM at write time (and often in the background) to turn what was said into something else: extracted facts ([[Mem0]]), facts plus consolidated observations ([[Hindsight]]), typed memory files and profiles ([[OpenViking]]), episode narratives ([[EverOS]]), entity graphs ([[Zep and Graphiti]]). What is retrieved is that derived material.
+
+The line is blurry in practice: Hindsight also keeps raw chunks, and an EverOS episode is a rewritten transcript at 88–97% of the original's size.
+
+## How they differ
+
+| | RAG | Memory system |
+| --- | --- | --- |
+| What is stored | What was said, word for word | What an LLM made of it: facts, observations, summaries, profiles |
+| When the LLM works | At read time only | At write time (extraction, merging, conflict resolution), often in the background |
+| Contradictions ("I moved to Lisbon" after "I live in Porto") | Both kept; the answer model must pick | Updated, superseded or merged at write time |
+| Relative time ("yesterday") | Left as said; the reader resolves it from the session date | Resolved to a date while the context is at hand |
+| Facts spread over sessions | Separate pieces; the reader must find and join them | Consolidated into one observation, entity or profile |
+| Unit retrieved | A turn or chunk, filler included | A compact fact (more information per token) |
+| Cost of a write | Embedding only (no LLM) | One or more LLM calls per write; here about 10M prompt tokens to ingest LoCoMo for two systems |
+| Fidelity | Exact: nothing is lost or invented | Lossy: extraction can drop, merge, misattribute or invent |
+| Provenance | Trivial: each item is a source turn | Needs lineage from each derived item back to its sources |
+| Deletion | Delete the chunk | Find and fix everything derived from it |
+| Permissions | One label per item, inherited from its source | Derived items combine sources, so their labels must be computed |
+
+## The case for memory systems
+
+- **They answer cross-session questions better.** On LoCoMo, at almost the same text per question (about 3,300 characters), Hindsight scores 69.7% and plain RAG 62.5%: +7.2 points (95% interval +2.4 to +11.3). The earlier per-category runs put the gap in multi-hop (RAG 36.5% vs 45–50%) and temporal questions (65.4% vs 74–77%), exactly where joining scattered pieces and resolving dates at write time help. On single-hop lookups the two are close (71% vs 76%).
+- **Compression.** Facts carry more per token than turns full of greetings and filler, which matters once a history no longer fits in the answer model's context (LongMemEval-S histories are about 115k tokens, already too long for our endpoint's 65k window).
+- **Updates and personalisation.** Knowledge updates, profiles and preferences are first-class operations, which LongMemEval tests and LoCoMo barely does.
+
+## The case for RAG
+
+- **Cost and speed.** Writes need no LLM: ingest is milliseconds per session. Memory systems measured here took 33 s (OpenViking) to 100–200 s (EverOS, under load) per LoCoMo session, and a single LongMemEval question costs an extraction system about half a LoCoMo ingest.
+- **Nothing is lost.** Extraction is a lossy, model-dependent step. OpenViking's extraction keeps durable entities and preferences but drops episodic detail, and scored *below* plain RAG on the same LoCoMo questions (56.6% vs 60.8%, partial) while returning more text. In the selective benchmark OpenViking lost 8 of 174 planted codes in extraction; raw turns lost none.
+- **Much of the gap may be retrieval quality, not memory.** Vendors' own baselines say so: in Mem0's paper the full-context baseline scored higher than Mem0 on LoCoMo; AWS's RAG baseline (77.7%) beat AgentCore's memory (70.6%). Our plain RAG is deliberately simple (no keyword search, no reranker, single turns); a stronger variant (`RagPlusAdapter`: hybrid search, reranking, neighbouring turns) is running to test how much of Hindsight's lead survives.
+- **Simplicity and audit.** Every retrieved word was said, by someone identifiable, in a session that can be cited.
+
+## What it means for memgate
+
+- **RAG is the easy case for permissions.** An item is a source turn, so it carries its conversation's label set and nothing more; memgate's filter is then a list of label-set IDs inside the vector query. On plain RAG, memgate leaked nothing in any probe while recalling 100% of permitted facts.
+- **Memory systems are the hard case, and the reason memgate exists.** Whenever a system combines memories (consolidation, merging, summaries, profiles), the result mixes the sources' labels; the survey's finding was that "filtering search by label is the easy part; where memories get combined is the hard part" ([[Architecture Survey]]). memgate's rules (derived items take the union of identity and location labels and the intersection of participants; no merging across label sets; lineage kept) are what make derived memory safe ([[Label and Memory Types]]). On Hindsight and OpenViking, with consolidation kept inside label sets, memgate also leaked nothing.
+- **So the choice of memory layer is mostly about efficacy and cost; memgate's job is to make either safe.** If a host needs cross-session reasoning, a memory system plus memgate's derivation rules is the stronger design; if it needs exact recall cheaply, RAG plus memgate's filter is simpler and leaks nothing by construction.
+
+## Open
+
+- [ ] How much of the LoCoMo gap a stronger RAG closes (rag-plus, running) and what full context scores.
+- [ ] Whether the picture holds on LongMemEval, which tests updates and long histories (pilot running).
+- [ ] Equal-budget comparison across every system (`smbench.locomo.rebudget`, running): EverOS's apparent lead came with six times the text.
