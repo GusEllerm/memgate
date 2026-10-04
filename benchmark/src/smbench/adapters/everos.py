@@ -23,6 +23,7 @@ import os
 import re
 import sqlite3
 import time
+import urllib.error
 import urllib.request
 from datetime import timezone
 from pathlib import Path
@@ -46,11 +47,23 @@ class EverOSClient:
         with urllib.request.urlopen(req, timeout=self.timeout) as r:
             return json.loads(r.read() or b"{}")
 
+    def _post_retry(self, path: str, body: dict, attempts: int = 4) -> dict:
+        """POST, retrying a server error (an LLM call that failed inside EverOS). Safe to re-send: EverOS
+        de-duplicates a message by (session, timestamp, index) while it is unflushed, as its harness relies on."""
+        for i in range(attempts):
+            try:
+                return self.call("POST", path, body)
+            except urllib.error.HTTPError as e:
+                if e.code < 500 or i == attempts - 1:
+                    raise
+                time.sleep(15 * (i + 1))
+        return {}
+
     def add(self, session_id: str, messages: list[dict], batch: int = 50) -> None:
         scope = {"session_id": session_id, "app_id": APP, "project_id": self.project}
         for i in range(0, len(messages), batch):
-            self.call("POST", "/api/v1/memory/add", {**scope, "messages": messages[i:i + batch]})
-        self.call("POST", "/api/v1/memory/flush", scope)
+            self._post_retry("/api/v1/memory/add", {**scope, "messages": messages[i:i + batch]})
+        self._post_retry("/api/v1/memory/flush", scope)
 
     def search(self, user_id: str, query: str, k: int, filters: dict | None = None) -> list[dict]:
         body = {"query": query, "method": "hybrid", "top_k": k, "user_id": user_id, "app_id": APP, "project_id": self.project}

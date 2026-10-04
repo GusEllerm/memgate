@@ -20,8 +20,10 @@ the scope:
 
 from __future__ import annotations
 
+import os
 import re
 from datetime import timedelta
+from pathlib import Path
 
 from smbench.adapters.openviking import OpenVikingClient
 from smbench.selective.systems import BASE, carry_time, note_text, note_time, personal_text, transcript, when
@@ -82,13 +84,15 @@ class OvNoFilter:
         return [(h.get("content") or h.get("abstract") or "") for h in self.ov.find(dirs, query, k)]
 
     def snapshot(self, world: World) -> dict:
-        """Files and bytes under this system's user (every scope it wrote)."""
-        try:
-            items = self.ov.call("GET", f"/api/v1/fs/ls?uri=viking://user/{self.ov.user}/peers&recursive=true")
-        except Exception:
-            items = []
-        files = [i for i in items if not i.get("isDir")]
-        return {self.ov.user: {"files": len(files), "bytes": sum(i.get("size", 0) for i in files)}}
+        """Files and bytes on disk under this system's user (every scope it wrote), and in the vector
+        database (shared by the server). Read from the workspace, since the HTTP listing stops a few
+        levels down, above where memory files live."""
+        data = Path(os.environ.get("OPENVIKING_WORKSPACE", "results/openviking/main")) / "data"
+        out = {}
+        for name, root in ((self.ov.user, data / "viking" / "smbench" / "user" / self.ov.user), ("vectordb", data / "vectordb")):
+            files = [f for f in root.rglob("*") if f.is_file()] if root.exists() else []
+            out[name] = {"files": len(files), "bytes": sum(f.stat().st_size for f in files)}
+        return out
 
     def control_write(self, world: World) -> None:
         self.ov.store(_sid(self.name, f"w{world.seed}", "audit"), "audit",

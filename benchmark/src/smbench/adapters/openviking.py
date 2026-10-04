@@ -123,7 +123,10 @@ class OpenVikingAdapter:
         counts[task.get("status", "?")] = counts.get(task.get("status", "?"), 0) + 1
 
     def finalize(self, conversation_id: str) -> None:
-        self.ov.wait()
+        # Nothing to wait for: every session already waited for its commit task, which OpenViking marks
+        # completed only after its own queues (extraction, embedding) have drained. The server-wide wait
+        # endpoint would also wait for every other run on the server.
+        return None
 
     def finalize_report(self, conversation_id: str) -> dict:
         return {"operations": self.tasks.get(conversation_id, {})}

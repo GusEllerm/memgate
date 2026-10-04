@@ -35,6 +35,8 @@ tags: [memgate, reference, survey, openviking]
 - find drops hits scoring at or below 0.1 by default (a rerank threshold that applies without a reranker): pass a threshold explicitly.
 - As ROOT (dev mode) an empty target searches every user: always pass explicit target directories.
 - A user's first sessions created concurrently race to create its directories (a lock timeout, HTTP 500): create one session first.
+- The recursive directory listing stops three levels below where it starts, above the memory files; count files in the workspace on disk instead.
+- The server-wide wait endpoint waits for every queue on the server, including other users' work.
 
 ## As benchmarked
 

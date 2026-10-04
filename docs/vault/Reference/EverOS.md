@@ -36,6 +36,7 @@ tags: [memgate, reference, survey, everos]
 - **LoCoMo:** EverOS's own harness's protocol (`EverOSAdapter` in [[LoCoMo Harness]]): one session per LoCoMo session, both speakers as user messages filed under their own owners, timestamps 30 s apart, batches of 50 then a flush; search "hybrid" (BM25 + dense, no LLM) over speaker A's owner, episodes rendered "subject: episode".
 - **Embeddings:** bge-small's 384 dimensions zero-padded to 1024 by our embeddings server (cosine unchanged).
 - **Selective:** four permission strategies, the session as the scope ([[Selective Memory Benchmark]]).
+- **Timeouts:** EverOS's LLM timeout (60 s by default) counts time queued at a shared gateway; under our 6-request cap 22 calls timed out and failed their adds with HTTP 500, so it is raised to 1,200 s and adds are retried.
 - **Budget:** an episode is about 1,000 characters, so k = 20 returns several times the text other systems return.
 
 ## Vendor claims
