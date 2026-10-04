@@ -20,7 +20,7 @@ import threading
 import uuid
 from pathlib import Path
 
-from smbench.adapters import EMBEDDER, EMBEDDING_DIMS, Memory, Session, day
+from smbench.adapters import EMBEDDER, EMBEDDING_DIMS, Memory, Session, clip, day
 
 ROOT = Path("results/rag")
 
@@ -226,10 +226,13 @@ def merge_windows(hits: list[tuple[int, int]], width: int) -> list[tuple[int, in
 
 class RagPlusAdapter:
     """A stronger plain-retrieval baseline: rag's items, found by hybrid search (BM25 + dense, fused), reranked
-    by the cross-encoder Hindsight uses, the best 10 hits each widened to the turn before and after, and
-    overlapping windows merged. Still no LLM at ingest and nothing derived: every word shown was said."""
+    by the cross-encoder Hindsight uses, the best k/2 hits (10 at k = 20) each widened to the turn before and
+    after, and overlapping windows merged. A neighbouring turn that is not itself a hit is cut to
+    NEIGHBOUR_CHARS: it is context, and a window truncated at a budget should lose context, not the hit
+    (LongMemEval's assistant turns run to thousands of characters; 15 of LoCoMo's 5,882 turns exceed 400).
+    Still no LLM at ingest and nothing derived: every word shown was said."""
     name = "rag-plus"
-    CANDIDATES, HITS, WINDOW = 50, 10, 1
+    CANDIDATES, WINDOW, NEIGHBOUR_CHARS = 50, 1, 400
 
     def __init__(self, run_id: str, root: Path = ROOT):
         self.store = HybridStore(root / run_id)
@@ -251,18 +254,21 @@ class RagPlusAdapter:
             return self._turns[conversation_id]
 
     def search(self, conversation_id: str, query: str, k: int) -> list[Memory]:
-        hits = self.store.search(conversation_id, query, self.CANDIDATES, min(k, self.HITS))
+        hits = self.store.search(conversation_id, query, self.CANDIDATES, max(1, k // 2))
         turns = self._index(conversation_id)
+        hit_keys = {(h["session"], h["turn"]) for _, h in hits}
         windows = merge_windows([(h["session"], h["turn"]) for _, h in hits], self.WINDOW)
         out = []
         for s, lo, hi in windows:
-            lines = [turns[(s, t)] for t in range(lo, hi + 1) if (s, t) in turns]
+            lines = [(t, turns[(s, t)]) for t in range(lo, hi + 1) if (s, t) in turns]
             if lines:
-                out.append(Memory(text="\n".join(p["text"] for p in lines), said=lines[0]["said"]))
+                text = "\n".join(p["text"] if (s, t) in hit_keys else clip(p["text"], self.NEIGHBOUR_CHARS) for t, p in lines)
+                out.append(Memory(text=text, said=lines[0][1]["said"]))
         return out
 
     def describe(self) -> dict:
         return {"system": "rag-plus", **VectorStore.describe(), "sparse": "Qdrant/bm25 (fastembed)", "reranker": HybridStore.RERANKER,
                 "ingest": "as rag (one item per turn), dense + BM25 vectors",
-                "search": f"hybrid RRF top {self.CANDIDATES}, cross-encoder rerank, best {self.HITS} hits widened by "
-                          f"{self.WINDOW} turn each side, overlapping windows merged"}
+                "search": f"hybrid RRF top {self.CANDIDATES}, cross-encoder rerank, best k/2 hits widened by "
+                          f"{self.WINDOW} turn each side (neighbours cut to {self.NEIGHBOUR_CHARS} characters), "
+                          "overlapping windows merged"}

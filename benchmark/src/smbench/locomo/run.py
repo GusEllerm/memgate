@@ -23,7 +23,7 @@ from pathlib import Path
 
 from openai import OpenAI
 
-from smbench.adapters import load_adapter
+from smbench.adapters import fit_budget, load_adapter
 from smbench.locomo import data
 from smbench.locomo.metrics import f1, summarise
 from smbench.locomo.prompts import ANSWER, JUDGE
@@ -60,6 +60,9 @@ def _json_label(text: str) -> str | None:
 class Runner:
     def __init__(self, args: argparse.Namespace):
         self.args = args
+        self._reuse = {(r["conversation_id"], r["index"]): r
+                       for path in Path("results/locomo").glob(f"{args.reuse_from}-conv-*/answers.jsonl")
+                       for r in map(json.loads, path.read_text().splitlines())} if args.reuse_from else {}
         self.out = Path("results/locomo") / args.run_id
         self.out.mkdir(parents=True, exist_ok=True)
         self.state_path = self.out / "state.json"
@@ -104,10 +107,14 @@ class Runner:
     def _ask(self, sample: dict, q: data.Question) -> dict:
         conv = sample["conversation"]
         t0 = time.monotonic()
-        mems = self.adapter.search(q.conversation_id, q.question, self.args.k)
+        found = [m.render() for m in self.adapter.search(q.conversation_id, q.question, self.args.k)]
         t_search = time.monotonic() - t0
+        kept = fit_budget(found, self.args.budget) if self.args.budget else found
+        earlier = self._earlier(q)
+        if earlier and earlier["retrieved"] == kept:    # the same memories: the earlier answer and label stand
+            return {**earlier, "reused_from": self.args.reuse_from, "search_s": round(t_search, 3)}
         prompt = ANSWER.format(speakers=f"{conv['speaker_a']} and {conv['speaker_b']}",
-                               memories="\n".join(m.render() for m in mems) or "(none)", question=q.question)
+                               memories="\n".join(kept) or "(none)", question=q.question)
         t1 = time.monotonic()
         answer, attempts = self._answer(prompt)
         t_answer = time.monotonic() - t1
@@ -117,10 +124,15 @@ class Runner:
             "conversation_id": q.conversation_id, "index": q.index, "category": q.category,
             "question": q.question, "gold": q.answer, "answer": answer.strip(),
             "label": label, "judge_raw": (judged or "")[:500], "f1": round(f1(answer, q.answer), 4),
-            "retrieved": [m.render() for m in mems], "retrieved_chars": sum(len(m.render()) for m in mems),
+            "retrieved": kept, "retrieved_chars": sum(len(m) for m in kept),
+            **({"budget": self.args.budget, "found": found, "found_chars": sum(len(m) for m in found)} if self.args.budget else {}),
             "answer_attempts": attempts,
             "search_s": round(t_search, 3), "answer_s": round(t_answer, 3), "judge_s": round(time.monotonic() - t2, 3),
         }
+
+    def _earlier(self, q: data.Question) -> dict | None:
+        """--reuse-from: this question's row in that earlier run of the same system and conversation."""
+        return self._reuse.get((q.conversation_id, q.index))
 
     def _answer(self, prompt: str, attempts: int = 3) -> tuple[str, int]:
         """Answer with the answer model; retry an empty reply or one cut off at max_tokens (gpt-oss's
@@ -192,11 +204,15 @@ def main() -> None:
     p.add_argument("--run-id", required=True)
     p.add_argument("--conversations", nargs="*", help="sample ids, e.g. conv-26 (default: all)")
     p.add_argument("--k", type=int, default=20, help="memories retrieved per question")
+    p.add_argument("--budget", type=int, help="fill this many characters from the k retrieved (fit_budget, the last item "
+                                              "truncated); every system the same. The whole list is kept in the row")
     p.add_argument("--workers", type=int, default=6, help="parallel questions (the gateway still caps ALCF at 6)")
     p.add_argument("--max-questions", type=int, default=0, help="stop after this many questions per run (0 = all)")
     p.add_argument("--max-sessions", type=int, default=0, help="ingest only the first N sessions (smoke tests)")
     p.add_argument("--skip-ingest", action="store_true")
     p.add_argument("--store-from", help="answer from this earlier run id's stores (implies --skip-ingest)")
+    p.add_argument("--reuse-from", help="<prefix>-<system> of an earlier run (e.g. fair-2026-10-04-rag-plus): a question whose retrieved list is "
+                                        "unchanged keeps that run's answer and label (only changed lists are answered again)")
     p.add_argument("--ingest-only", action="store_true",
                    help="ingest and finalize, ask nothing (phase one of a run whose stores are shared, e.g. memgate's bank)")
     p.add_argument("--rejudge", action="store_true", help="only re-grade unlabelled answers, then re-summarise")

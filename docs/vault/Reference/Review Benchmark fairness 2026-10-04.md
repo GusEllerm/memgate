@@ -2,7 +2,7 @@
 type: review
 status: snapshot
 authority: snapshot
-summary: "Four independent reviews of the benchmark harness for unequal treatment of memory systems. The first two (LoCoMo; selective memory) changed no LoCoMo headline but showed memgate's selective-memory lead over a location-aware store is its carry-out policy, not recall. The fourth withdrew the EverOS equal-budget result (whole-item cuts), found LongMemEval sessions ingested out of date order, and corrected overstated rag-plus and OpenViking conclusions."
+summary: "Five independent reviews of the benchmark harness for unequal treatment of memory systems. The first two (LoCoMo; selective memory) changed no LoCoMo headline but showed memgate's selective-memory lead over a location-aware store is its carry-out policy, not recall. The fourth withdrew the EverOS equal-budget result (whole-item cuts), found LongMemEval sessions ingested out of date order, and corrected overstated rag-plus and OpenViking conclusions. The fifth found budget truncation cutting the hit out of rag-plus windows and Hindsight answering LongMemEval without the question date."
 created: 2026-10-04
 updated: 2026-10-04
 tags: [memgate, review, benchmark, fairness]
@@ -66,6 +66,17 @@ Read-only agents reviewing the code written after the first two, with no LLM cal
 | L1: rag-plus merged a window with only the first overlapping one (repeated turns in 55–100 of 1,540 rows) | Yes | Merges until nothing overlaps | None (negligible) |
 | L2, L4, L5, L8: conv-50 OpenViking repair order; LongMemEval dates after the question; undated OpenViking items; rerankers on only some systems | Yes | Disclosed in the notes | None |
 | L6, L7: gateway test names; no tests for the budget, windows, LongMemEval parsing | Yes | Renamed; `benchmark/tests/test_fairness.py` | None |
+
+- **Fifth (18:55, D57):**
+
+| Finding | Verified | Action | Re-run |
+| --- | --- | --- | --- |
+| H1: truncating a rag-plus window keeps its start (the turn before the hit) and drops the hit; LongMemEval rag-plus kept part of one window per question | Yes (every LongMemEval row so far kept 1 window) | Neighbouring turns that aren't hits cut to 400 characters (15 of LoCoMo's 5,882 turns are longer); hits = k/2 (10 at k = 20, unchanged) | LoCoMo rag-plus re-searched, answers reused where the list is unchanged; its budget run redone; LongMemEval rag-plus restarted |
+| M1: an HTTP error while reading an earlier OpenViking commit fell through to re-sending the session | Yes | Only 404 means "not committed"; other errors raise; the wait times out (L3) | None (every session on disk committed once) |
+| M2: Hindsight never got LongMemEval's question date, so it anchored recency and relative times to 2026 | Yes (`recall` takes `query_timestamp`; no other system's search takes a query time) | Passed as `as_of` where an adapter accepts it | Hindsight's LongMemEval shards restarted before any answer |
+| M3: tests mixed (McNemar overall, clustered t by category) and Holm applied unevenly | Yes | Tests named; "not distinguishable"; both category edges borderline | None |
+| M4: equal characters is not equal units (at 2,500 EverOS keeps 2 episodes, fact lists about 15) | Yes | Items and sessions kept reported; a second point at 6,000 characters with a fresh k = 50 search | Search and re-answer, all systems |
+| L1–L6: stale rag-plus lists; weak tests; no timeout; figures in the notes; Hindsight's k = 50 size unchecked; never resume the pilots | Yes | Folded into H1; tests strengthened; figures corrected; size checked on the first rows | None |
 
 ## Still open
 

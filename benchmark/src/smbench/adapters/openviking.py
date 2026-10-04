@@ -74,10 +74,13 @@ class OpenVikingClient:
     def _store_once(self, session_id: str, peer: str, messages: list[tuple[str, str]]) -> dict:
         self.create_session(session_id)
         try:
-            if int(self.call("GET", f"/api/v1/sessions/{session_id}").get("commit_count") or 0) > 0:
-                return self._settled(session_id)
-        except urllib.error.HTTPError:
-            pass
+            committed = int(self.call("GET", f"/api/v1/sessions/{session_id}").get("commit_count") or 0) > 0
+        except urllib.error.HTTPError as e:
+            if e.code != 404:               # any other error must raise: re-sending would commit a second archive
+                raise
+            committed = False
+        if committed:                       # outside the try, for the same reason
+            return self._settled(session_id)
         for i in range(0, len(messages), 100):
             self.call("POST", f"/api/v1/sessions/{session_id}/messages/batch",
                       {"messages": [{"role": "user", "content": text, "peer_id": peer, "created_at": at}
@@ -92,13 +95,16 @@ class OpenVikingClient:
                 return task
             time.sleep(2)
 
-    def _settled(self, session_id: str) -> dict:
-        """The outcome of a session committed by an earlier process. Waits while a commit task for this ID is
-        still running (the task list is server-wide and keyed by session ID alone, so it is only used to
-        wait), then reads the user's own session record: a committed session on which no LLM tokens were
+    def _settled(self, session_id: str, wait: float = 3600) -> dict:
+        """The outcome of a session committed by an earlier process. Waits (up to `wait` seconds, then raises)
+        while a commit task for this ID is still running (the task list is server-wide and keyed by session ID
+        alone, so it is only used to wait), then reads the user's own session record: a committed session on which no LLM tokens were
         spent never had its memories extracted (the task failed, e.g. during the 2026-10-04 gateway outage)."""
+        deadline = time.monotonic() + wait
         while any(t.get("status") in ("pending", "running")
                   for t in self.call("GET", f"/api/v1/tasks?resource_id={urllib.parse.quote(session_id)}") or []):
+            if time.monotonic() > deadline:
+                raise RuntimeError(f"OpenViking: a commit for {session_id} is still running after {wait:.0f} s")
             time.sleep(5)
         record = self.call("GET", f"/api/v1/sessions/{session_id}")
         if int((record.get("llm_token_usage") or {}).get("prompt_tokens") or 0) > 0:

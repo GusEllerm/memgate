@@ -116,6 +116,15 @@ def load_adapter(name: str, run_id: str, gateway: str, model: str) -> MemoryAdap
     raise ValueError(f"unknown system {name!r}")
 
 
+def clip(text: str, limit: int) -> str:
+    """`text` cut to at most `limit` characters at a word boundary, marked "…"."""
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1]
+    space = cut.rfind(" ")
+    return (cut[:space] if space > len(cut) // 2 else cut) + "…"
+
+
 def fit_budget(texts: list[str], budget: int, min_tail: int = 200) -> list[str]:
     """Rendered memories in rank order filling exactly `budget` characters: whole items while they fit, then
     the next one truncated at a word boundary (marked "…") if at least `min_tail` characters remain (or if
@@ -131,10 +140,6 @@ def fit_budget(texts: list[str], budget: int, min_tail: int = 200) -> list[str]:
             used += len(t)
             continue
         if room >= min_tail or not out:
-            cut = t[: room - 1]
-            space = cut.rfind(" ")
-            if space > len(cut) // 2:
-                cut = cut[:space]
-            out.append(cut + "…")
+            out.append(clip(t, room))
         break
     return out

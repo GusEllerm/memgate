@@ -8,6 +8,7 @@ import os
 import threading
 import time
 import urllib.request
+from datetime import datetime
 
 from hindsight_client import Hindsight
 
@@ -72,8 +73,12 @@ class HindsightAdapter:
     def finalize_report(self, conversation_id: str) -> dict:
         return {"operations": self.op_status.get(conversation_id, {})}
 
-    def search(self, conversation_id: str, query: str, k: int) -> list[Memory]:
-        resp = self.client.recall(bank_id=self._bank(conversation_id), query=query, budget="mid")
+    def search(self, conversation_id: str, query: str, k: int, as_of: datetime | None = None) -> list[Memory]:
+        """`as_of` is when the question is asked (LongMemEval gives a date): Hindsight's recall anchors recency
+        and relative times ("last month") to it. No other system's search takes a query time (Mem0's
+        reference_date is platform-only; OpenViking's time decay is off unless asked for; EverOS has none)."""
+        resp = self.client.recall(bank_id=self._bank(conversation_id), query=query, budget="mid",
+                                  query_timestamp=as_of.isoformat() if as_of else None)
         return [Memory(text=r.text, said=day(r.mentioned_at), event=period(r.occurred_start, r.occurred_end))
                 for r in resp.results[:k]]
 
@@ -81,4 +86,5 @@ class HindsightAdapter:
         return {"system": "hindsight", "hindsight_api": importlib.metadata.version("hindsight-api"),
                 "hindsight_client": importlib.metadata.version("hindsight-client"),
                 "ingest": "one retain per session transcript, synchronous; default observation consolidation",
-                "search": "recall budget=mid, first k results; dated with mentioned_at (said) and occurred_start/end (event)"}
+                "search": "recall budget=mid, first k results; query_timestamp = the question date when the benchmark gives one; "
+                          "dated with mentioned_at (said) and occurred_start/end (event)"}

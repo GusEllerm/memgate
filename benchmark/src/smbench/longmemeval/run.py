@@ -17,6 +17,7 @@ type, on abstention questions, and averaged over types.
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import re
 import time
@@ -91,7 +92,8 @@ class Runner:
     def ask(self, item: dict) -> dict:
         qid, abstention = item["question_id"], data.is_abstention(item)
         t0 = time.monotonic()
-        found = [m.render() for m in self.adapter.search(qid, item["question"], self.args.k)]
+        as_of = {"as_of": data.when(item["question_date"])} if "as_of" in inspect.signature(self.adapter.search).parameters else {}
+        found = [m.render() for m in self.adapter.search(qid, item["question"], self.args.k, **as_of)]
         t_search = time.monotonic() - t0
         mems = fit_budget(found, self.args.budget) if self.args.budget else found
         prompt = ANSWER.format(question_date=item["question_date"], memories="\n".join(mems) or "(none)",

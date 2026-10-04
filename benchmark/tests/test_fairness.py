@@ -26,6 +26,14 @@ def test_fit_budget_cuts_at_a_word_and_skips_a_sliver():
     assert fit_budget(["a" * 3200, "b" * 500], 3300) == ["a" * 3200]      # 100 chars left: below min_tail
 
 
+def test_rebudget_counts_a_truncated_last_item_as_cut():
+    from smbench.locomo.rebudget import cut
+    items = ["a" * 1000, "b" * 1000, "c" * 1000]
+    kept = cut(items, 2500, None)
+    assert len(kept) == 3 and kept != items                 # same count, last one truncated: re-answered, not reused
+    assert cut(items, 5000, None) == items                  # under budget: unchanged, earlier answer reused
+
+
 def test_merge_windows_bridges_and_never_repeats_a_turn():
     # hits at turns 2 and 6 give windows 1-3 and 5-7; a hit at 4 (window 3-5) touches both
     windows = merge_windows([(1, 2), (1, 6), (1, 4)], 1)
@@ -39,17 +47,69 @@ def test_merge_windows_keeps_rank_order_and_sessions_apart():
     assert merge_windows([(1, 5), (2, 5)], 1) == [(1, 4, 6), (2, 4, 6)]
 
 
+class FakeHybridStore:
+    def __init__(self, turns, hits):
+        self.turns, self.hits = turns, hits
+
+    def search(self, collection, query, candidates, k):
+        return [(1.0, self.turns[h]) for h in self.hits][:k]
+
+    def all(self, collection):
+        return list(self.turns.values())
+
+
+def test_rag_plus_clips_neighbours_never_the_hit():
+    import threading
+    from smbench.adapters.rag import RagPlusAdapter
+    turns = {(1, t): {"session": 1, "turn": t, "said": "2023-05-01", "text": f"T{t}: " + "word " * 300} for t in range(5)}
+    a = RagPlusAdapter.__new__(RagPlusAdapter)
+    a.store, a._turns, a._lock = FakeHybridStore(turns, [(1, 2)]), {}, threading.Lock()
+    [m] = a.search("c", "q", 20)
+    before, hit, after = m.text.split("\n")
+    assert hit == turns[(1, 2)]["text"]                                  # the hit whole
+    assert len(before) <= a.NEIGHBOUR_CHARS and before.endswith("…") and len(after) <= a.NEIGHBOUR_CHARS
+    a.store = FakeHybridStore(turns, [(1, 1), (1, 2)])                   # adjacent hits: both whole
+    [m] = a.search("c", "q", 20)
+    assert m.text.split("\n")[1:3] == [turns[(1, 1)]["text"], turns[(1, 2)]["text"]]
+
+
+def test_rag_plus_hits_scale_with_k():
+    import threading
+    from smbench.adapters.rag import RagPlusAdapter
+    turns = {(s, 0): {"session": s, "turn": 0, "said": "d", "text": f"S{s}"} for s in range(60)}
+    a = RagPlusAdapter.__new__(RagPlusAdapter)
+    a.store, a._turns, a._lock = FakeHybridStore(turns, list(turns)), {}, threading.Lock()
+    assert len(a.search("c", "q", 20)) == 10 and len(a.search("c", "q", 50)) == 25
+
+
+def test_hindsight_gets_the_question_date():
+    from datetime import datetime
+    from types import SimpleNamespace
+    from smbench.adapters.hindsight import HindsightAdapter
+    seen = {}
+    import threading
+    a = HindsightAdapter.__new__(HindsightAdapter)
+    a._local = threading.local()
+    a._local.client = SimpleNamespace(recall=lambda **kw: seen.update(kw) or SimpleNamespace(results=[]))
+    a._bank = lambda cid: cid
+    a.search("q1", "when?", 50, as_of=datetime(2023, 5, 20, 2, 21))
+    assert seen["query_timestamp"] == "2023-05-20T02:21:00"
+    a.search("q1", "when?", 50)
+    assert seen["query_timestamp"] is None
+
+
 def _item(dates, sids=None):
     return {"question_id": "q1", "haystack_dates": dates, "haystack_session_ids": sids or [f"s{i}" for i in range(len(dates))],
-            "haystack_sessions": [[{"role": "user", "content": f"said on {d}"}, {"role": "assistant", "content": "ok"}]
-                                  for d in dates]}
+            "haystack_sessions": [[{"role": "user", "content": f"file position {i}"}, {"role": "assistant", "content": "ok"}]
+                                  for i, d in enumerate(dates)]}
 
 
 def test_longmemeval_sessions_sorted_by_date_with_unique_keys():
     from smbench.longmemeval.data import sessions
     dates = ["2023/05/20 (Sat) 02:21", "2023/05/01 (Mon) 09:00", "2023/05/20 (Sat) 02:21", "2023/04/30 (Sun) 23:59"]
     out = sessions(_item(dates, sids=["a", "b", "a", "c"]))                 # "a" repeats, as in 13 histories
-    assert [s.when_text for s in out] == [dates[3], dates[1], dates[0], dates[2]]   # ties keep file order
+    assert [s.turns[0].text for s in out] == ["file position 3", "file position 1", "file position 0", "file position 2"]
+    # (positions 0 and 2 share a date: the tie keeps file order)
     assert [s.index for s in out] == [1, 2, 3, 4]
     keys = [t.dia_id for s in out for t in s.turns]
     assert len(keys) == len(set(keys))
@@ -66,15 +126,25 @@ def test_yes_no_reads_the_first_verdict(reply, verdict):
 class FakeOpenViking:
     """Just enough of OpenViking's HTTP API for `OpenVikingClient.store`'s resume logic."""
 
-    def __init__(self, sessions):
+    def __init__(self, sessions, running=0, fail_record=False):
         self.sessions = sessions                                           # id -> session record
         self.posted = []
+        self.running, self.fail_record = running, fail_record              # task-list polls that show "running"
 
     def __call__(self, method, path, body=None):
         if path == "/api/v1/sessions" and method == "POST":
             self.sessions.setdefault(body["session_id"], {"commit_count": 0})
             return {}
         if path.startswith("/api/v1/tasks?"):
+            if self.running:
+                self.running -= 1
+                if not self.running:                                       # the earlier commit finishes
+                    for r in self.sessions.values():
+                        r["llm_token_usage"] = {"prompt_tokens": 900}
+                return [{"status": "running"}]
+            if self.fail_record:
+                import urllib.error
+                raise urllib.error.HTTPError(path, 500, "boom", {}, None)
             return []
         if path.startswith("/api/v1/sessions/") and method == "GET":
             return self.sessions[path.rsplit("/", 1)[1]]
@@ -100,3 +170,23 @@ def test_openviking_resume_retries_a_session_whose_extraction_failed():
     assert ov.call.posted == ["c-s1-retry1"]                                # re-sent under a new ID, once
     assert ov.store("c-s1", "c", [("hi", "2023-01-01T00:00:00")], backoff=0)["status"] == "already committed"
     assert ov.call.posted == ["c-s1-retry1"]                                # a second restart re-sends nothing
+
+
+def test_openviking_resume_waits_for_a_commit_still_running(monkeypatch):
+    import time
+    from smbench.adapters.openviking import OpenVikingClient
+    monkeypatch.setattr(time, "sleep", lambda s: None)
+    ov = OpenVikingClient("http://fake", "u")
+    ov.call = FakeOpenViking({"c-s1": {"commit_count": 1, "llm_token_usage": {"prompt_tokens": 0}}}, running=3)
+    assert ov.store("c-s1", "c", [("hi", "2023-01-01T00:00:00")], backoff=0)["status"] == "already committed"
+    assert ov.call.posted == []                                             # finished with tokens: not re-sent
+
+
+def test_openviking_resume_error_raises_instead_of_resending():
+    import urllib.error
+    from smbench.adapters.openviking import OpenVikingClient
+    ov = OpenVikingClient("http://fake", "u")
+    ov.call = FakeOpenViking({"c-s1": {"commit_count": 1, "llm_token_usage": {"prompt_tokens": 800}}}, fail_record=True)
+    with pytest.raises(urllib.error.HTTPError):
+        ov.store("c-s1", "c", [("hi", "2023-01-01T00:00:00")], backoff=0)
+    assert ov.call.posted == []
