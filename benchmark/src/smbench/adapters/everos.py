@@ -137,6 +137,8 @@ class EverOSAdapter:
         return {"operations": {"failed": self.ev.failures()}}
 
     def _speaker_a(self, conversation_id: str) -> str:
+        if conversation_id not in self._speakers and not conversation_id.startswith("conv-"):
+            return "User"                                # not LoCoMo (LongMemEval): the user's partition
         if conversation_id not in self._speakers:
             from smbench.locomo import data
             conv = next(s for s in data.load() if s["sample_id"] == conversation_id)["conversation"]

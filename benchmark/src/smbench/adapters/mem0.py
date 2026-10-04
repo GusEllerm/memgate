@@ -71,6 +71,8 @@ class Mem0Adapter:
         return None
 
     def _names(self, conversation_id: str) -> tuple[str, str]:
+        if conversation_id not in self._speakers and not conversation_id.startswith("conv-"):
+            return ("User", "Assistant")                 # not LoCoMo (LongMemEval): the roles are the speakers
         if conversation_id not in self._speakers:
             from smbench.locomo import data
             conv = next(s for s in data.load() if s["sample_id"] == conversation_id)["conversation"]

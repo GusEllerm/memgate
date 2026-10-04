@@ -1,0 +1,15 @@
+{
+ "source": "longmemeval_s_cleaned.json",
+ "sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+ "per_type": 1,
+ "seed": 0,
+ "abstention": 1,
+ "question_ids": [
+  "af8d2e46",
+  "e48988bc",
+  "d6233ab6",
+  "edced276_abs",
+  "4dfccbf7",
+  "603deb26"
+ ]
+}

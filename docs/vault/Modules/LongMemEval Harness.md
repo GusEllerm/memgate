@@ -1,0 +1,30 @@
+---
+type: module
+status: active
+authority: describes
+summary: "Runs LongMemEval-S (2025-09 cleaned, MIT) on the same memory-system adapters as LoCoMo: one store per question (about 48 sessions, 115k tokens of history), k = 20, a shared answer prompt dated to the question, LongMemEval's official judge prompts per question type and for abstention. Seeded, stratified subsets; a 6-question pilot measures cost first."
+created: 2026-10-04
+updated: 2026-10-04
+tags: [module, benchmark, longmemeval]
+---
+
+# LongMemEval Harness
+
+> [!abstract] Role
+> The second efficacy benchmark beside [[LoCoMo Harness]]: it tests what LoCoMo doesn't (knowledge updates, abstention, preference-aware answers, temporal reasoning over long histories full of distractors). Plan in [[Benchmark Plan]]; decisions D43–D45 in [[2026-10-04 Benchmark breadth]].
+
+Code: `benchmark/src/smbench/longmemeval/run.py`, `benchmark/src/smbench/longmemeval/data.py`, `benchmark/src/smbench/longmemeval/prompts.py`; scripts `benchmark/scripts/get_longmemeval.sh` (download and hash check; the data is never committed) and `benchmark/scripts/run_lme.sh` (N shards in parallel, each its own run ID).
+
+## How a run works
+
+1. **Data.** `load` reads `longmemeval_s_cleaned.json`. `subset` draws a fixed number of questions per type (`TYPES`) with a seed; `write_subset` saves the question IDs (with the file's hash) under `benchmark/datasets/longmemeval/`, which is committed. `sessions` turns a question's history into dated sessions with turns from "User" and "Assistant" (`SPEAKERS`); `is_abstention` marks questions whose ID ends in _abs.
+2. **Per question:** `Runner.ingest` stores its sessions in order (resumable through state.json), `Runner.finalize` waits for background processing, `Runner.ask` retrieves k = 20 memories, answers with `ANSWER` (dated to the question; facts about the user only from memories, "don't know" when they're missing, advice tailored to the memories), and grades with `judge_prompt`, LongMemEval's own prompts copied verbatim, read as yes or no (`yes_no`).
+3. **Score.** `summarise` reports accuracy overall, per type, on abstention questions, and averaged over types (unjudged rows count as wrong).
+
+## Systems
+
+The LoCoMo adapters, unchanged except that speaker lookups fall back to User and Assistant for non-LoCoMo conversations (`Mem0Adapter._names`, `EverOSAdapter._speaker_a`). Every question is its own store: a Hindsight bank, a Mem0 user, a rag collection, an OpenViking peer, an EverOS owner pair.
+
+## Cost
+
+A question's history is about 490k characters (about 115k tokens), roughly half of all of LoCoMo, so each question costs an extraction system about half a LoCoMo ingest. The full 500 questions is out of reach under the 6-request cap; runs start with a 6-question pilot (one per type) to measure cost, then a sized subset.
