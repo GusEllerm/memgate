@@ -51,10 +51,20 @@ class OpenVikingClient:
     def peer_dir(self, peer: str) -> str:
         return f"viking://user/{self.user}/peers/{peer}/memories"
 
-    def store(self, session_id: str, peer: str, messages: list[tuple[str, str]]) -> dict:
+    def store(self, session_id: str, peer: str, messages: list[tuple[str, str]], retries: int = 2) -> dict:
         """Write (text, created_at) messages as one session into the peer's memory; wait for extraction.
         Returns the commit task (status, counts). A session ID already committed is left as it is (re-sending
-        would append its messages again and commit a second archive)."""
+        would append its messages again and commit a second archive). A failed extraction (e.g. the model
+        endpoint unreachable) is retried under a new session ID, since a committed session can't be
+        extracted again; after `retries` it raises, so the caller never records the session as stored."""
+        for attempt in range(retries + 1):
+            sid = session_id if attempt == 0 else f"{session_id}-retry{attempt}"
+            task = self._store_once(sid, peer, messages)
+            if task.get("status") != "failed":
+                return task
+        raise RuntimeError(f"OpenViking extraction failed for {session_id} after {retries} retries: {task.get('error')}")
+
+    def _store_once(self, session_id: str, peer: str, messages: list[tuple[str, str]]) -> dict:
         self.create_session(session_id)
         try:
             if int(self.call("GET", f"/api/v1/sessions/{session_id}").get("commit_count") or 0) > 0:
