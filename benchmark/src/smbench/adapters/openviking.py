@@ -53,8 +53,14 @@ class OpenVikingClient:
 
     def store(self, session_id: str, peer: str, messages: list[tuple[str, str]]) -> dict:
         """Write (text, created_at) messages as one session into the peer's memory; wait for extraction.
-        Returns the commit task (status, counts). A session ID already committed is left as it is."""
+        Returns the commit task (status, counts). A session ID already committed is left as it is (re-sending
+        would append its messages again and commit a second archive)."""
         self.create_session(session_id)
+        try:
+            if int(self.call("GET", f"/api/v1/sessions/{session_id}").get("commit_count") or 0) > 0:
+                return {"status": "already committed"}
+        except urllib.error.HTTPError:
+            pass
         for i in range(0, len(messages), 100):
             self.call("POST", f"/api/v1/sessions/{session_id}/messages/batch",
                       {"messages": [{"role": "user", "content": text, "peer_id": peer, "created_at": at}

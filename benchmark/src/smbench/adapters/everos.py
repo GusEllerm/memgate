@@ -85,13 +85,17 @@ class EverOSClient:
         return pending, running
 
     def wait(self, quiet_samples: int = 3, interval: float = 5.0, timeout: float = 7200) -> None:
+        """Until the store is quiet `quiet_samples` times in a row. The check covers the whole store (other runs
+        on the same server count as busy), so it can wait longer than needed, never shorter."""
         t0, quiet = time.time(), 0
         while quiet < quiet_samples and time.time() - t0 < timeout:
             quiet = quiet + 1 if self.busy() == (0, 0) else 0
             time.sleep(interval)
+        if quiet < quiet_samples:
+            print(f"WARNING EverOS still busy after {timeout:.0f} s", flush=True)
 
     def failures(self) -> int:
-        """Strategy events whose retries are spent with no successful run (EverOS's harness's loss count)."""
+        """This project's strategy events whose retries are spent with no successful run (EverOS's harness's loss count)."""
         db = self.root / ".index" / "sqlite" / "ome.db"
         if not db.exists():
             return 0
@@ -100,8 +104,9 @@ class EverOSClient:
             return con.execute(
                 "select count(*) from (select distinct f.event_id, f.strategy_name from run_record f "
                 "where f.status in ('failed','dead_letter','crashed') and f.attempt >= f.max_retries_snapshot "
+                "and json_extract(f.event_payload, '$.project_id') = ? "
                 "and not exists (select 1 from run_record s where s.event_id = f.event_id "
-                "and s.strategy_name = f.strategy_name and s.status = 'success'))").fetchone()[0]
+                "and s.strategy_name = f.strategy_name and s.status = 'success'))", (self.project,)).fetchone()[0]
         finally:
             con.close()
 

@@ -275,3 +275,5 @@ def wait(system, world: World, timeout: float = 1800) -> None:
     deadline = time.time() + timeout
     while system.pending(world) and time.time() < deadline:
         time.sleep(5)
+    if system.pending(world):
+        print(f"WARNING {system.name} world {world.seed}: still busy after {timeout:.0f} s; probing anyway", flush=True)

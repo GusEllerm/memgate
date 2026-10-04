@@ -9,7 +9,7 @@ system=$1 prefix=$2 conv=$3
 venv=${SMBENCH_VENV:-$system}
 store_from=${SMBENCH_STORE_FROM:+--store-from $SMBENCH_STORE_FROM-$system-$conv}
 if .venvs/"$venv"/bin/python -m smbench.locomo.run --system "$system" --run-id "$prefix-$system-$conv" \
-     --conversations "$conv" --workers 3 $store_from ${SMBENCH_EXTRA_ARGS:-} > "results/logs/$prefix-$system-$conv.log" 2>&1; then
+     --conversations "$conv" --workers 3 $store_from ${SMBENCH_EXTRA_ARGS:-} >> "results/logs/$prefix-$system-$conv.log" 2>&1; then
   echo "done $system $conv"
 else
   echo "FAILED $system $conv (see results/logs/$prefix-$system-$conv.log)"

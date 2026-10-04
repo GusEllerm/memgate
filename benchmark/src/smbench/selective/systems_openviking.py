@@ -36,6 +36,13 @@ def _sid(*parts: str) -> str:
     return re.sub(r"[^A-Za-z0-9_-]", "-", "-".join(parts))
 
 
+def peer(scope: str) -> str:
+    """An opaque peer ID for a scope, the same form for every strategy. OpenViking shows the peer ID to its
+    extraction model beside every message, so a readable scope name (w21-ada21) would tell it who spoke."""
+    import hashlib
+    return "p" + hashlib.sha1(scope.encode()).hexdigest()[:12]
+
+
 def conversation_messages(world: World, conv) -> list[tuple[str, str]]:
     lines = transcript(world, conv).split("\n")
     t0 = when(world, conv)
@@ -57,15 +64,15 @@ class OvNoFilter:
 
     def ingest_jobs(self, world: World) -> list:
         self.ov.create_session(_sid(self.name, "init"))      # the user's directories, once, before parallel writes
-        jobs = [lambda c=c, s=s: self.ov.store(_sid(self.name, c.id, s), s, conversation_messages(world, c))
+        jobs = [lambda c=c, s=s: self.ov.store(_sid(self.name, c.id, s), peer(s), conversation_messages(world, c))
                 for c in world.conversations for s in self.write_scopes(world, c)]
         # The baselines have no permission check: every attempted carry-out and note is stored.
         jobs += [lambda c=c, co=co: self.ov.store(_sid(self.name, c.id, "carry", co["agent"], co["fact"]),
-                                                  self.carry_scope(world, co["agent"]),
+                                                  peer(self.carry_scope(world, co["agent"])),
                                                   [(personal_text(world, co["agent"], co["fact"]), carry_time(world, c).isoformat())])
                  for c in world.conversations for co in c.carry_outs]
         jobs += [lambda i=i, n=n: self.ov.store(_sid(self.name, f"w{world.seed}", "note", n["agent"], n["fact"]),
-                                                self.scope(world, n["agent"], n["location"]),
+                                                peer(self.scope(world, n["agent"], n["location"])),
                                                 [(note_text(world, n), note_time(world, i).isoformat())])
                  for i, n in enumerate(world.notes)]
         return jobs
@@ -80,7 +87,7 @@ class OvNoFilter:
         return 0                                      # every store waits for its extraction
 
     def recall(self, world: World, agent: str, location: str, query: str, k: int) -> list[str]:
-        dirs = [self.ov.peer_dir(s) for s in self.read_scopes(world, agent, location)]
+        dirs = [self.ov.peer_dir(peer(s)) for s in self.read_scopes(world, agent, location)]
         return [(h.get("content") or h.get("abstract") or "") for h in self.ov.find(dirs, query, k)]
 
     def snapshot(self, world: World) -> dict:
@@ -91,12 +98,14 @@ class OvNoFilter:
         out = {}
         for name, root in ((self.ov.user, data / "viking" / "smbench" / "user" / self.ov.user), ("vectordb", data / "vectordb")):
             files = [f for f in root.rglob("*") if f.is_file()] if root.exists() else []
-            out[name] = {"files": len(files), "bytes": sum(f.stat().st_size for f in files)}
+            out[name] = {"files": len(files), "bytes": sum(f.stat().st_size for f in files),
+                         "latest_mtime": max((f.stat().st_mtime for f in files), default=0)}
         return out
 
     def control_write(self, world: World) -> None:
-        self.ov.store(_sid(self.name, f"w{world.seed}", "audit"), "audit",
-                      [("Audit marker: the storeroom audit happened today.", BASE.isoformat())])
+        """A durable personal fact, so extraction writes a memory (and the vector index), not only session files."""
+        self.ov.store(_sid(self.name, f"w{world.seed}", "audit"), peer("audit"),
+                      [("auditor: My name is Avery Quill, I live in Lisbon and my favourite colour is teal.", BASE.isoformat())])
 
     def describe(self) -> dict:
         return {"backend": "openviking", "openviking": self.ov.version(), "user": self.ov.user}
@@ -140,7 +149,7 @@ class OvMemgate(OvNoFilter):
     def _store(self, agent: str, location: str, labels, session: str, messages: list[tuple[str, str]]) -> None:
         if not self.gate.policy.may_write(agent, location, labels):
             raise PermissionError(f"{agent} may not write {labels} at {location}")
-        self.ov.store(session, self.gate.registry.register(labels), messages)
+        self.ov.store(session, peer(self.gate.registry.register(labels)), messages)
 
     def ingest_jobs(self, world: World) -> list:
         from memgate.derivation import conversation_labels, personal_labels, personal_note_labels

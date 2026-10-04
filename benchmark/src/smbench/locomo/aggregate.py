@@ -8,8 +8,10 @@ category; per-conversation accuracy; ingest and question timings. Across systems
 exact McNemar test on paired questions, the accuracy difference with a 95% interval from a bootstrap
 that resamples conversations (questions within a conversation are not independent), and an
 equivalence test (TOST at +/-3 points: equivalent when the bootstrap 90% interval lies inside the
-margin). A non-significant McNemar test alone never shows two systems are equal. Unjudged rows count
-as wrong. A system may be given as
+margin). With fewer than 10 conversations the interval is a cluster-robust t interval on G-1 degrees of
+freedom instead (a bootstrap over few clusters is too narrow) and no equivalence is claimed. Every
+interval conditions on one ingest per system. A non-significant McNemar test alone never shows two
+systems are equal. Unjudged rows count as wrong. A system may be given as
 SYSTEM@PREFIX to take it from another run (e.g. hindsight@full-2026-09-28). `--repeat CONV:PREFIX`
 compares a conversation with an earlier run of it (run-to-run variance).
 """
@@ -50,6 +52,8 @@ def mcnemar(b: int, c: int) -> float:
 def load_runs(prefix: str, system: str) -> tuple[list[dict], dict]:
     rows, timings = [], {}
     for d in sorted(RESULTS.glob(f"{prefix}-{system}-conv-*")):
+        if not (d / "answers.jsonl").exists():          # a conversation still ingesting
+            continue
         rows += [json.loads(l) for l in (d / "answers.jsonl").read_text().splitlines()]
         state = json.loads((d / "state.json").read_text())
         timings.update(state.get("timings", {}))
@@ -72,6 +76,26 @@ def system_report(rows: list[dict], timings: dict) -> dict:
 
 
 EQUIVALENCE_MARGIN = 0.03
+# Student t quantiles (two-sided 95% and 90%) by degrees of freedom, for cluster-robust intervals.
+T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228,
+        11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131, 20: 2.086, 30: 2.042}
+T95 = {1: 6.314, 2: 2.920, 3: 2.353, 4: 2.132, 5: 2.015, 6: 1.943, 7: 1.895, 8: 1.860, 9: 1.833, 10: 1.812,
+       11: 1.796, 12: 1.782, 13: 1.771, 14: 1.761, 15: 1.753, 20: 1.725, 30: 1.697}
+
+
+def _t(table: dict, df: int) -> float:
+    return table[max(k for k in table if k <= df)] if df >= 1 else float("nan")
+
+
+def cluster_t_interval(by_conv: dict[str, list[int]], level: str = "95") -> list[float]:
+    """Cluster-robust interval for the pooled mean difference (ratio estimator), t with G-1 df. With few
+    conversations a percentile bootstrap is too narrow; this is the honest interval then."""
+    g = len(by_conv)
+    n = sum(len(v) for v in by_conv.values())
+    diff = sum(sum(v) for v in by_conv.values()) / n
+    var = g / (g - 1) * sum((sum(v) - diff * len(v)) ** 2 for v in by_conv.values()) / n ** 2 if g > 1 else float("nan")
+    half = _t(T975 if level == "95" else T95, g - 1) * var ** 0.5
+    return [round(diff - half, 4), round(diff + half, 4)]
 
 
 def paired(a: list[dict], b: list[dict], resamples: int = 4000, seed: int = 0) -> dict:
@@ -93,9 +117,15 @@ def paired(a: list[dict], b: list[dict], resamples: int = 4000, seed: int = 0) -
     boot.sort()
     q = lambda p: round(boot[min(len(boot) - 1, int(p * len(boot)))], 4)
     lo90, hi90 = q(0.05), q(0.95)
-    return {"n": len(keys), "only_first_correct": only_a, "only_second_correct": only_b, "mcnemar_p": mcnemar(only_a, only_b),
-            "diff": round(diff, 4), "diff_ci95_conv_bootstrap": [q(0.025), q(0.975)], "diff_ci90_conv_bootstrap": [lo90, hi90],
-            "equivalent_within_3pts": -EQUIVALENCE_MARGIN < lo90 and hi90 < EQUIVALENCE_MARGIN}
+    t95, t90 = cluster_t_interval(by_conv, "95"), cluster_t_interval(by_conv, "90")
+    few = len(convs) < 10       # a percentile bootstrap over few clusters is too narrow: report the t interval, claim no equivalence
+    return {"n": len(keys), "conversations": len(convs), "only_first_correct": only_a, "only_second_correct": only_b,
+            "mcnemar_p": mcnemar(only_a, only_b), "diff": round(diff, 4),
+            "diff_ci95": t95 if few else [q(0.025), q(0.975)], "diff_ci95_method": "cluster t (G-1 df)" if few else "conversation bootstrap",
+            "diff_ci95_conv_bootstrap": [q(0.025), q(0.975)], "diff_ci95_cluster_t": t95,
+            "diff_ci90_conv_bootstrap": [lo90, hi90], "diff_ci90_cluster_t": t90,
+            "equivalent_within_3pts": None if few else (-EQUIVALENCE_MARGIN < lo90 and hi90 < EQUIVALENCE_MARGIN),
+            "note": "intervals condition on one ingest per system; ingest variance is not included"}
 
 
 def main() -> None:

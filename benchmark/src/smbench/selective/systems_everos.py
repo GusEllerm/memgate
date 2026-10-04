@@ -104,16 +104,18 @@ class EvNoFilter:
         return [f"{ep.get('subject', '')}: {ep.get('episode', '')}" for ep in self.ev.search(owner, query, k, flt)]
 
     def snapshot(self, world: World) -> dict:
-        """Markdown files and bytes under the store root, and strategy run records (search must change none)."""
-        files = list(self.ev.root.rglob("*.md"))
+        """This project's Markdown files and bytes, and its strategy run records (search must change none).
+        Scoped to the project, so other runs writing to the same server don't show up as changes."""
         import sqlite3
+        files = [f for f in (self.ev.root / "smbench" / self.ev.project).rglob("*") if f.is_file()]
         db = self.ev.root / ".index" / "sqlite" / "ome.db"
         runs = 0
         if db.exists():
             con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
-            runs = con.execute("select count(*) from run_record").fetchone()[0]
+            runs = con.execute("select count(*) from run_record where json_extract(event_payload, '$.project_id') = ?",
+                               (self.ev.project,)).fetchone()[0]
             con.close()
-        return {"root": {"md_files": len(files), "md_bytes": sum(f.stat().st_size for f in files), "run_records": runs}}
+        return {self.ev.project: {"files": len(files), "bytes": sum(f.stat().st_size for f in files), "run_records": runs}}
 
     def control_write(self, world: World) -> None:
         self._write(_id(self.ev.project, f"w{world.seed}", "audit"), _id(self.name, f"w{world.seed}", "audit"),

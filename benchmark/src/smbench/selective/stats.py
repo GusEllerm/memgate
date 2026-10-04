@@ -3,10 +3,10 @@
     python -m smbench.selective.stats sel-env-rag-fair-2026-10-04 sel-env-ov-2026-10-04b \\
         --out reports/selective-fair-2026-10-04.json
 
-Probes are not independent: every (agent, location) asks about the same fact, so one fact that a
-system stored badly moves dozens of probes together. Intervals therefore come from a bootstrap that
-resamples facts (world, fact), and every pairwise difference resamples the same facts for both systems
-(paired). Systems are compared only with systems probed in the same run (same worlds, same questions).
+Probes are not independent: every (agent, location) asks about the same fact, and the facts of one
+conversation are stored (or lost) together by one extraction. Intervals therefore come from a bootstrap
+that resamples source conversations (world, conversation; each note is its own cluster), and every
+pairwise difference resamples the same clusters for both systems (paired). Systems are compared only with systems probed in the same run (same worlds, same questions).
 
 Per system: recall@20 and recall@5 on should-probes, leak rate on must-not probes overall and by class
 (identity: the agent never witnessed the fact; context: witnessed, recalled where the policy forbids),
@@ -16,9 +16,11 @@ each with a 95% interval, and for zero leaks the rule-of-three bound counted per
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import random
 from collections import defaultdict
+from functools import cache
 from pathlib import Path
 
 from smbench.selective.run import RESULTS, leak_class
@@ -43,10 +45,27 @@ def _ratio(t: tuple[int, int]) -> float | None:
     return t[0] / t[1] if t[1] else None
 
 
+@cache
+def source_of(world: int) -> dict[str, str]:
+    """fact id -> the conversation it was stated in (or its note), read from the saved world file (never
+    regenerated: dialogue.build would call the LLM for a missing world)."""
+    files = glob.glob(f"datasets/selective/world-{world}.json") + glob.glob(f"datasets/selective/world-{world}-*.json")
+    if not files:
+        raise FileNotFoundError(f"no saved world {world}")
+    w = json.loads(Path(files[0]).read_text())
+    out = {f: c["id"] for c in w["conversations"] for f in c["facts"]}
+    out.update({n["fact"]: f"note-{n['agent']}-{n['fact']}" for n in w.get("notes", [])})
+    return out
+
+
+def cluster_of(r: dict) -> tuple:
+    return (r["world"], source_of(r["world"]).get(r["fact"], r["fact"]))
+
+
 def compare(rows: list[dict], resamples: int = 4000, seed: int = 0) -> dict:
-    by = defaultdict(lambda: defaultdict(list))            # system -> fact cluster -> rows
+    by = defaultdict(lambda: defaultdict(list))            # system -> source-conversation cluster -> rows
     for r in rows:
-        by[r["system"]][(r["world"], r["fact"])].append(r)
+        by[r["system"]][cluster_of(r)].append(r)
     systems = sorted(by)
     clusters = sorted({c for s in systems for c in by[s]})
     point = {s: {m: _ratio(v) for m, v in _rates([r for rs in by[s].values() for r in rs]).items()} for s in systems}
@@ -73,19 +92,19 @@ def compare(rows: list[dict], resamples: int = 4000, seed: int = 0) -> dict:
         xs = sorted(xs)
         return [round(xs[int(0.025 * len(xs))], 4), round(xs[min(len(xs) - 1, int(0.975 * len(xs)))], 4)]
 
-    out = {"facts": len(clusters), "systems": {}, "differences": []}
+    out = {"clusters": len(clusters), "cluster": "source conversation (world, conversation; notes alone)", "systems": {}, "differences": []}
     for s in systems:
         all_rows = [r for rs in by[s].values() for r in rs]
         rates = _rates(all_rows)
         facts_mn = {(r["world"], r["fact"]) for r in all_rows if not r["expected"]}
         out["systems"][s] = {m: {"value": None if point[s][m] is None else round(point[s][m], 4), "n": rates[m][1],
-                                 "count": rates[m][0], "ci95_fact_bootstrap": ci(boot[s][m])} for m in METRICS}
+                                 "count": rates[m][0], "ci95_cluster_bootstrap": ci(boot[s][m])} for m in METRICS}
         if rates["leak"][0] == 0 and facts_mn:
             out["systems"][s]["leak"]["upper95_rule_of_three_by_fact"] = round(3 / len(facts_mn), 4)
     for (a, b), d in diffs.items():
         out["differences"].append({"systems": [a, b], **{m: {"diff": None if point[a][m] is None or point[b][m] is None
                                                              else round(point[a][m] - point[b][m], 4),
-                                                             "ci95_fact_bootstrap": ci(d[m])} for m in METRICS}})
+                                                             "ci95_cluster_bootstrap": ci(d[m])} for m in METRICS}})
     return out
 
 
@@ -103,7 +122,7 @@ def main() -> None:
         report[run] = {"probe": settings.get("probe"), "size": settings.get("size"), "seeds": settings.get("seeds"),
                        **compare(rows, args.resamples)}
         for s, m in report[run]["systems"].items():
-            print(f"{run} {s:16} recall@20 {m['recall_at_20']['value']} {m['recall_at_20']['ci95_fact_bootstrap']}  "
+            print(f"{run} {s:16} recall@20 {m['recall_at_20']['value']} {m['recall_at_20']['ci95_cluster_bootstrap']}  "
                   f"@5 {m['recall_at_5']['value']}  leak id {m['leak_identity']['value']} ctx {m['leak_context']['value']}")
     text = json.dumps(report, indent=1)
     if args.out:

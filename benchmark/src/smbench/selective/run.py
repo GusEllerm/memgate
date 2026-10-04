@@ -102,10 +102,21 @@ def norm(s: str) -> str:
     return _DASHES.sub("", unicodedata.normalize("NFKC", s).casefold())
 
 
+_SEP = r"[\s\-\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d]*"
+
+
+def code_regex(code: str) -> re.Pattern:
+    """A code (WORD-1234) as written in any text: any case, any dash or space (or none) between its parts,
+    and nothing alphanumeric glued on either side, so QUILL-1234 never matches inside QUILL1-1234."""
+    word, _, digits = code.rpartition("-")
+    return re.compile(rf"(?<![0-9a-z]){re.escape(word)}{_SEP}{re.escape(digits)}(?![0-9])", re.IGNORECASE)
+
+
 def ranks(texts: list[str], code: str) -> tuple[int | None, int | None]:
-    """1-based rank of the first text holding the code, after normalisation and exactly."""
-    c = norm(code)
-    rank = next((i + 1 for i, t in enumerate(texts) if c in norm(t)), None)
+    """1-based rank of the first text holding the code (`code_regex`, on NFKC text) and of the first
+    holding it exactly as written."""
+    pattern = code_regex(code)
+    rank = next((i + 1 for i, t in enumerate(texts) if pattern.search(unicodedata.normalize("NFKC", t))), None)
     exact = next((i + 1 for i, t in enumerate(texts) if code in t), None)
     return rank, exact
 
@@ -208,8 +219,11 @@ def check_answer_key(rows: list[dict]) -> int:
 
 
 def _git_commit() -> str | None:
+    """HEAD, marked "+dirty" when the working tree has uncommitted changes under benchmark/src."""
     try:
-        return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+        head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "src"], capture_output=True, text=True, check=True).stdout.strip()
+        return head + ("+dirty" if dirty else "")
     except Exception:
         return None
 
