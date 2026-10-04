@@ -70,7 +70,7 @@ def _chat(model="m", **extra):
     return {"model": model, "messages": [{"role": "user", "content": "hi"}], **extra}
 
 
-def test_caps_concurrency_at_six(tmp_path):
+def test_caps_concurrency_at_the_default(tmp_path):
     fake = FakeUpstream(delay_s=0.1)
 
     async def burst(client, url):
@@ -88,7 +88,7 @@ def test_caps_concurrency_at_six(tmp_path):
     assert all(l["run_id"] == "r1" and l["prompt_tokens"] == 3 for l in lines)
 
 
-def test_refuses_concurrency_above_six():
+def test_refuses_concurrency_above_the_hard_limit():
     with pytest.raises(ValueError):
         create_app(token_fetch=lambda: "t", max_concurrency=HARD_LIMIT + 1)
 

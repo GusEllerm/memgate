@@ -114,3 +114,27 @@ def load_adapter(name: str, run_id: str, gateway: str, model: str) -> MemoryAdap
         from smbench.adapters.rag import FullContextAdapter
         return FullContextAdapter(run_id=run_id)
     raise ValueError(f"unknown system {name!r}")
+
+
+def fit_budget(texts: list[str], budget: int, min_tail: int = 200) -> list[str]:
+    """Rendered memories in rank order filling exactly `budget` characters: whole items while they fit, then
+    the next one truncated at a word boundary (marked "…") if at least `min_tail` characters remain (or if
+    nothing fits whole). Never over the budget, so systems whose items are large (an EverOS episode is about
+    1,900 characters) get as much text as systems with small ones, not one item fewer."""
+    out, used = [], 0
+    for t in texts:
+        room = budget - used
+        if room <= 0:
+            break
+        if len(t) <= room:
+            out.append(t)
+            used += len(t)
+            continue
+        if room >= min_tail or not out:
+            cut = t[: room - 1]
+            space = cut.rfind(" ")
+            if space > len(cut) // 2:
+                cut = cut[:space]
+            out.append(cut + "…")
+        break
+    return out

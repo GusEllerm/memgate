@@ -4,10 +4,10 @@
         --systems hindsight mem0 rag openviking everos
     python -m smbench.locomo.rebudget fair-2026-10-04 --to topk10-2026-10-04 --top-k 10 --systems everos
 
-k = 20 items is not the same amount of text for every system (an EverOS episode is about 1,000
+k = 20 items is not the same amount of text for every system (an EverOS episode is about 1,900
 characters, a Mem0 fact about 150), so a system returning more text hands the answer model more to
-work with. This keeps each stored retrieved list (answers.jsonl) in rank order up to a character budget
-(at least one item) or the first N items, and answers and grades again with the same prompts; a row
+work with. This keeps each stored retrieved list (answers.jsonl) in rank order filling a character budget exactly
+(whole items, then the next one truncated; never over) or the first N items, and answers and grades again with the same prompts; a row
 whose list is unchanged keeps its earlier answer and label. Output goes to <to>-<system>-<conv>/
 answers.jsonl, so aggregate.py reads it like any run. Resumable: rows already written are skipped.
 """
@@ -21,6 +21,7 @@ from pathlib import Path
 
 from openai import OpenAI
 
+from smbench.adapters import fit_budget
 from smbench.locomo import data
 from smbench.locomo.prompts import ANSWER, JUDGE
 from smbench.locomo.run import ANSWER_MODEL, GATEWAY, JUDGE_MODEL, _json_label
@@ -30,15 +31,10 @@ RESULTS = Path("results/locomo")
 
 
 def cut(items: list[str], budget: int | None, top_k: int | None) -> list[str]:
+    """The first N items, or the items filling `budget` characters exactly (`fit_budget`: the last one truncated)."""
     if top_k:
         return items[:top_k]
-    out, used = [], 0
-    for it in items:
-        if out and used + len(it) > budget:
-            break
-        out.append(it)
-        used += len(it)
-    return out
+    return fit_budget(items, budget)
 
 
 def main() -> None:
@@ -69,7 +65,7 @@ def main() -> None:
         kept = cut(row["retrieved"], args.budget, args.top_k)
         out = {**row, "retrieved": kept, "retrieved_chars": sum(len(m) for m in kept),
                "source_retrieved_chars": row.get("retrieved_chars", sum(len(m) for m in row["retrieved"])),
-               "cut": len(kept) < len(row["retrieved"])}
+               "cut": kept != row["retrieved"]}
         if not out["cut"]:
             return out                                   # same memories: the earlier answer and label stand
         answer = chat(ANSWER_MODEL, ANSWER.format(speakers=speakers[row["conversation_id"]], memories="\n".join(kept) or "(none)",

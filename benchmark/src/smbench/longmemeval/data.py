@@ -34,11 +34,17 @@ def is_abstention(item: dict) -> bool:
 
 
 def sessions(item: dict) -> list[Session]:
-    """The question's history as dated sessions, turns as 'User' and 'Assistant'."""
+    """The question's history as dated sessions in date order, turns as 'User' and 'Assistant'.
+
+    The file lists 211 of 500 histories out of date order, and systems that resolve "latest" or "yesterday"
+    at write time depend on order, so sessions are sorted by date (stable for the 95 histories with ties) and
+    numbered in that order. Turns are keyed by that number, not the file's session ID: 13 histories repeat
+    an ID, and a repeated key would overwrite the earlier session's turns in the rag stores."""
+    rows = sorted(zip(item["haystack_dates"], item["haystack_sessions"]), key=lambda r: when(r[0]))
     out = []
-    for i, (sid, date, turns) in enumerate(zip(item["haystack_session_ids"], item["haystack_dates"], item["haystack_sessions"]), 1):
+    for i, (date, turns) in enumerate(rows, 1):
         out.append(Session(item["question_id"], i, when(date), date, SPEAKERS,
-                           [Turn(SPEAKERS[0] if t["role"] == "user" else SPEAKERS[1], t["content"], f"{sid}:{j}")
+                           [Turn(SPEAKERS[0] if t["role"] == "user" else SPEAKERS[1], t["content"], f"s{i}:{j}")
                             for j, t in enumerate(turns)]))
     return out
 

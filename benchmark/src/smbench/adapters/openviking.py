@@ -20,6 +20,7 @@ import os
 import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import timedelta
 
@@ -51,13 +52,19 @@ class OpenVikingClient:
     def peer_dir(self, peer: str) -> str:
         return f"viking://user/{self.user}/peers/{peer}/memories"
 
-    def store(self, session_id: str, peer: str, messages: list[tuple[str, str]], retries: int = 2) -> dict:
+    def store(self, session_id: str, peer: str, messages: list[tuple[str, str]], retries: int = 2,
+              backoff: float = 60) -> dict:
         """Write (text, created_at) messages as one session into the peer's memory; wait for extraction.
-        Returns the commit task (status, counts). A session ID already committed is left as it is (re-sending
-        would append its messages again and commit a second archive). A failed extraction (e.g. the model
-        endpoint unreachable) is retried under a new session ID, since a committed session can't be
-        extracted again; after `retries` it raises, so the caller never records the session as stored."""
+        Returns the commit task (status, counts). A session ID already committed is not re-sent (that would
+        append its messages again and commit a second archive); its outcome is read back (`_settled`), so a
+        run restarted after a failed extraction retries it instead of counting it as stored. A failed
+        extraction (e.g. the model endpoint unreachable) is retried under a new session ID, since a committed
+        session can't be extracted again, after a pause that grows with each attempt; after `retries` it
+        raises, so the caller never records the session as stored."""
+        task: dict = {}
         for attempt in range(retries + 1):
+            if attempt:
+                time.sleep(backoff * attempt)
             sid = session_id if attempt == 0 else f"{session_id}-retry{attempt}"
             task = self._store_once(sid, peer, messages)
             if task.get("status") != "failed":
@@ -68,7 +75,7 @@ class OpenVikingClient:
         self.create_session(session_id)
         try:
             if int(self.call("GET", f"/api/v1/sessions/{session_id}").get("commit_count") or 0) > 0:
-                return {"status": "already committed"}
+                return self._settled(session_id)
         except urllib.error.HTTPError:
             pass
         for i in range(0, len(messages), 100):
@@ -84,6 +91,19 @@ class OpenVikingClient:
             if task.get("status") in ("completed", "failed", "cancelled"):
                 return task
             time.sleep(2)
+
+    def _settled(self, session_id: str) -> dict:
+        """The outcome of a session committed by an earlier process. Waits while a commit task for this ID is
+        still running (the task list is server-wide and keyed by session ID alone, so it is only used to
+        wait), then reads the user's own session record: a committed session on which no LLM tokens were
+        spent never had its memories extracted (the task failed, e.g. during the 2026-10-04 gateway outage)."""
+        while any(t.get("status") in ("pending", "running")
+                  for t in self.call("GET", f"/api/v1/tasks?resource_id={urllib.parse.quote(session_id)}") or []):
+            time.sleep(5)
+        record = self.call("GET", f"/api/v1/sessions/{session_id}")
+        if int((record.get("llm_token_usage") or {}).get("prompt_tokens") or 0) > 0:
+            return {"status": "already committed", "memories_extracted": record.get("memories_extracted")}
+        return {"status": "failed", "error": "committed earlier, but no memories were extracted (no LLM tokens spent)"}
 
     def create_session(self, session_id: str, attempts: int = 6) -> None:
         """Create a session; 409 (exists) is fine. A user's first sessions created concurrently race to

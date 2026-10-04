@@ -8,8 +8,9 @@ finalize, retrieve k memories for the question, answer with the shared prompt da
 grade with LongMemEval's official judge prompt for the question's type (or the abstention prompt), one
 JSON line per question in answers.jsonl. `--shard i --shards n` takes every n-th question, so several
 processes can share a subset (each its own run id; Mem0's date hook is not thread-safe).
-`--budget N` cuts every system's ranked memories to N characters before answering (items differ in size
-across systems, so k items is not the same amount of text). summary.json reports accuracy overall, per
+`--budget N` fills exactly N characters from every system's ranked memories before answering (`fit_budget`:
+the last item truncated), with k large enough that every system can fill it (items differ in size across
+systems, so k items is not the same amount of text). summary.json reports accuracy overall, per
 type, on abstention questions, and averaged over types.
 """
 
@@ -24,7 +25,7 @@ from pathlib import Path
 
 from openai import OpenAI
 
-from smbench.adapters import load_adapter
+from smbench.adapters import fit_budget, load_adapter
 from smbench.longmemeval import data
 from smbench.longmemeval.prompts import ANSWER, judge_prompt
 
@@ -34,9 +35,10 @@ JUDGE_MODEL = "nemotron-3-ultra"
 
 
 def yes_no(text: str) -> bool | None:
-    """The judge's yes/no (the official script reads 'yes' in the reply)."""
+    """The judge's verdict: the first yes or no in its reply (the prompt asks for yes or no only; the
+    official script counts any "yes" anywhere, which would also pass "no, ... yes ..."). None if neither."""
     words = re.findall(r"\b(yes|no)\b", (text or "").lower())
-    return None if not words else words[-1] == "yes"
+    return None if not words else words[0] == "yes"
 
 
 class Runner:
@@ -89,10 +91,10 @@ class Runner:
     def ask(self, item: dict) -> dict:
         qid, abstention = item["question_id"], data.is_abstention(item)
         t0 = time.monotonic()
-        found = self.adapter.search(qid, item["question"], self.args.k)
+        found = [m.render() for m in self.adapter.search(qid, item["question"], self.args.k)]
         t_search = time.monotonic() - t0
-        mems = cut(found, self.args.budget)
-        prompt = ANSWER.format(question_date=item["question_date"], memories="\n".join(m.render() for m in mems) or "(none)",
+        mems = fit_budget(found, self.args.budget) if self.args.budget else found
+        prompt = ANSWER.format(question_date=item["question_date"], memories="\n".join(mems) or "(none)",
                                question=item["question"])
         answer, attempts = self._chat(self.args.model, prompt)
         label, judged = None, ""
@@ -105,8 +107,8 @@ class Runner:
         return {"question_id": qid, "question_type": item["question_type"], "abstention": abstention,
                 "question": item["question"], "question_date": item["question_date"], "gold": str(item["answer"]),
                 "answer": answer.strip(), "answer_attempts": attempts, "correct": label, "judge_raw": judged[:300],
-                "retrieved": [m.render() for m in mems], "retrieved_chars": sum(len(m.render()) for m in mems),
-                "found_chars": sum(len(m.render()) for m in found), "budget": self.args.budget,
+                "retrieved": mems, "retrieved_chars": sum(len(m) for m in mems),
+                "found_chars": sum(len(m) for m in found), "budget": self.args.budget,
                 "search_s": round(t_search, 3)}
 
     def summary(self) -> dict:
@@ -114,21 +116,6 @@ class Runner:
         return {"run_id": self.args.run_id, "store_from": self.args.store_from, "system": self.adapter.describe(),
                 "answer_model": self.args.model, "judge_model": self.args.judge, "k": self.args.k,
                 "scores": summarise(rows), "timings": self.state["timings"]}
-
-
-def cut(mems: list, budget: int | None) -> list:
-    """The ranked memories up to `budget` characters as rendered (at least one), so every system answers from
-    the same amount of text; None keeps all k."""
-    if not budget:
-        return mems
-    out, used = [], 0
-    for m in mems:
-        n = len(m.render())
-        if out and used + n > budget:
-            break
-        out.append(m)
-        used += n
-    return out
 
 
 def summarise(rows: list[dict]) -> dict:

@@ -206,6 +206,24 @@ class HybridStore:
                     return out
 
 
+def merge_windows(hits: list[tuple[int, int]], width: int) -> list[tuple[int, int, int]]:
+    """(session, turn) hits, best first, widened by `width` turns each side: (session, first, last) windows,
+    each turn in at most one. A window that touches others absorbs them all (it can bridge two that were
+    apart), taking the place of the best-ranked one."""
+    windows: list[tuple[int, int, int]] = []
+    for s, t in hits:
+        lo, hi = t - width, t + width
+        touching = [i for i, (ws, wlo, whi) in enumerate(windows) if ws == s and lo <= whi + 1 and hi >= wlo - 1]
+        if not touching:
+            windows.append((s, lo, hi))
+            continue
+        lo = min([lo] + [windows[i][1] for i in touching])
+        hi = max([hi] + [windows[i][2] for i in touching])
+        windows[touching[0]] = (s, lo, hi)
+        windows = [w for i, w in enumerate(windows) if i not in touching[1:]]
+    return windows
+
+
 class RagPlusAdapter:
     """A stronger plain-retrieval baseline: rag's items, found by hybrid search (BM25 + dense, fused), reranked
     by the cross-encoder Hindsight uses, the best 10 hits each widened to the turn before and after, and
@@ -235,16 +253,7 @@ class RagPlusAdapter:
     def search(self, conversation_id: str, query: str, k: int) -> list[Memory]:
         hits = self.store.search(conversation_id, query, self.CANDIDATES, min(k, self.HITS))
         turns = self._index(conversation_id)
-        windows: list[tuple[int, int, int]] = []                    # (session, first turn, last turn), best hit first
-        for _, h in hits:
-            s, t = h["session"], h["turn"]
-            lo, hi = t - self.WINDOW, t + self.WINDOW
-            for i, (ws, wlo, whi) in enumerate(windows):            # merge with an overlapping window
-                if ws == s and lo <= whi + 1 and hi >= wlo - 1:
-                    windows[i] = (s, min(lo, wlo), max(hi, whi))
-                    break
-            else:
-                windows.append((s, lo, hi))
+        windows = merge_windows([(h["session"], h["turn"]) for _, h in hits], self.WINDOW)
         out = []
         for s, lo, hi in windows:
             lines = [turns[(s, t)] for t in range(lo, hi + 1) if (s, t) in turns]

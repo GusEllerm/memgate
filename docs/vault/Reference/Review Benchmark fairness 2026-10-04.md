@@ -2,7 +2,7 @@
 type: review
 status: snapshot
 authority: snapshot
-summary: "Two independent reviews of the benchmark harness (LoCoMo; selective memory) for unequal treatment of memory systems. 7 high and 21 medium findings, all checked against code and data; the fixes changed no LoCoMo headline but showed that memgate's selective-memory lead over a location-aware store is its carry-out policy, not recall."
+summary: "Four independent reviews of the benchmark harness for unequal treatment of memory systems. The first two (LoCoMo; selective memory) changed no LoCoMo headline but showed memgate's selective-memory lead over a location-aware store is its carry-out policy, not recall. The fourth withdrew the EverOS equal-budget result (whole-item cuts), found LongMemEval sessions ingested out of date order, and corrected overstated rag-plus and OpenViking conclusions."
 created: 2026-10-04
 updated: 2026-10-04
 tags: [memgate, review, benchmark, fairness]
@@ -50,10 +50,26 @@ tags: [memgate, review, benchmark, fairness]
 - **LoCoMo:** nothing in the headline. Hindsight and Mem0 stay tied (now with intervals that say how close); the fixes moved neither by more than a point.
 - **Selective memory:** memgate still leaks nothing on any backend, but its advantage is now located precisely. Against a store per (agent, location), which needs no policy engine, memgate's recall is the same; what memgate adds is the carry-out policy (27–28 fewer context leaks in 100) and doing it in one shared store with consolidation kept inside each label set. The earlier "precision gain" over the baselines belongs to correct scoping of any kind.
 
+## Third and fourth reviews
+
+Read-only agents reviewing the code written after the first two, with no LLM calls (one reviewer's scratch script did trigger some; D48).
+- **Third (14:40, D47):** EverOS returned six times the others' text, so its numbers need a budget-matched re-answer; EverOS's selective audit saw the whole shared server; the answer key's `allowed_ids_exact` claim was ahead of the code; fewer than 10 conversations need cluster-robust t intervals; OpenViking peer IDs made opaque.
+- **Fourth (17:30, D53):**
+
+| Finding | Verified | Action | Re-run |
+| --- | --- | --- | --- |
+| H1: the "equal budget" cut kept whole items, 1.3 EverOS episodes on average (about 1,900 characters each), while Hindsight, Mem0 and rag were never cut; "EverOS's lead was the extra text" was unsupported | Yes (mean 1,921 characters per EverOS item) | Withdrawn. `fit_budget` fills the budget exactly, truncating the last item; 2,500 characters for all six systems (D54) | Re-answer, `eqbudget2500-2026-10-04` |
+| H2: LongMemEval ingested sessions in file order; 211 of 500 histories (all temporal-reasoning and knowledge-update) are out of date order, which only order-sensitive systems (the memory systems) feel; 13 histories repeat a session ID, which overwrote turns in the rag stores | Yes | Sessions sorted by date, turns keyed by sorted position; two pilot questions void | Pilot again before the sized run |
+| H3: overstated conclusions (rag-plus "beats both"; category edges attributed to memory systems in general; OpenViking "below rag" without clustering; "+7.2 = what extraction adds") | Yes | Rewritten in [[2026-10-04 Benchmark breadth]] and [[Memory Systems and RAG]] | None |
+| M1: OpenViking recorded a failed extraction as stored after a restart; retries too fast to outlast an outage | Yes (failed sessions: committed, zero LLM tokens) | Reads an earlier commit's outcome back on resume; backs off between attempts | None (no other failures) |
+| M2, M3: budgets were caps, not equal text | Yes | Covered by H1's fix | With H1 |
+| L1: rag-plus merged a window with only the first overlapping one (repeated turns in 55–100 of 1,540 rows) | Yes | Merges until nothing overlaps | None (negligible) |
+| L2, L4, L5, L8: conv-50 OpenViking repair order; LongMemEval dates after the question; undated OpenViking items; rerankers on only some systems | Yes | Disclosed in the notes | None |
+| L6, L7: gateway test names; no tests for the budget, windows, LongMemEval parsing | Yes | Renamed; `benchmark/tests/test_fairness.py` | None |
+
 ## Still open
 
 - Repeated ingests per system (noise across ingests).
-- A token-budget sweep, and a matched-budget re-answer for EverOS.
+- A token-budget sweep above 2,500 characters (needs re-retrieval with a larger k for small-item systems).
 - Mem0 on the small and large worlds; an answer-level leak check for every system.
 - Questions for retold facts that describe only what the newcomer heard.
-- The labels-on LoCoMo re-run (resumable).
