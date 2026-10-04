@@ -112,6 +112,16 @@ Started 14:01 from `benchmark/` (`scripts/jobs.py list` for live state; environm
 | rag-locomo | rag re-answer, resumes the last 403 questions |
 | m0-selective | Mem0 selective, env worlds, all four strategies (`sel-env-m0-fair-2026-10-04b`) |
 
+## Queue (what runs next, and when)
+
+| Next | Waits for | Why |
+| --- | --- | --- |
+| EverOS selective: re-probe `sel-env-ev-2026-10-04c` and re-audit | ev-locomo and ev-selective done (quiet EverOS server) | D47 (H2) |
+| OpenViking selective re-ingest with opaque peers, then harder probes and audit | ov-locomo done (quiet OpenViking server) | D47 (M5, M2) |
+| Rebudget again (fills rows from conversations finished later) | the LoCoMo jobs | D47 (H1) |
+| LongMemEval pilots on OpenViking and EverOS; then size the subset | the Hindsight and Mem0 pilots' cost | D44 |
+| fullcontext on LoCoMo | everything above | D30 |
+
 ## To resume
 
 Runs stopped at the 2-hour cap (D38). Every LoCoMo run resumes where it stopped (state.json and answers.jsonl), from `benchmark/` with the servers running (`scripts/serve_hindsight.sh`, memgate's `scripts/serve_hindsight_gated.sh` on port 8890, `scripts/serve_openviking.sh` with `OPENVIKING_WORKSPACE=results/openviking/main`, `scripts/serve_everos.sh` with `EVEROS_ROOT=results/everos/main`, and the embeddings servers: `python -m smbench.embedserver` on 8412 and `--port 8413 --pad-to 1024`):
