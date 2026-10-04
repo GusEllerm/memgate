@@ -51,11 +51,11 @@ class EvNoFilter:
         self._locks: dict[str, threading.Lock] = {}
         self._guard = threading.Lock()
 
-    # where things go: (owner, session) per write, and what a recall reads. Owners carry the system's name:
+    # where things go: (owner, session) per write, and what a recall reads. Owners carry the project (run and system):
     # EverOS keys its index entries by owner, date and counter, not by project, so two projects that reuse
     # an owner ID overwrite each other's entries (seen 2026-10-04: ev-peragentloc erased ev-peragent's).
     def owner(self, world: World, agent: str) -> str:
-        return _id(self.name, f"w{world.seed}")
+        return _id(self.ev.project, f"w{world.seed}")
 
     def conv_targets(self, world: World, conv) -> list[tuple[str, str]]:
         return [(self.owner(world, conv.participants[0]), _id(conv.id))]
@@ -116,7 +116,7 @@ class EvNoFilter:
         return {"root": {"md_files": len(files), "md_bytes": sum(f.stat().st_size for f in files), "run_records": runs}}
 
     def control_write(self, world: World) -> None:
-        self._write(_id(self.name, f"w{world.seed}", "audit"), _id(self.name, f"w{world.seed}", "audit"),
+        self._write(_id(self.ev.project, f"w{world.seed}", "audit"), _id(self.name, f"w{world.seed}", "audit"),
                     [("auditor", "Audit marker: the storeroom audit happened today.")], BASE)
         self.ev.wait()
 
@@ -128,7 +128,7 @@ class EvPerAgent(EvNoFilter):
     name = "ev-peragent"
 
     def owner(self, world: World, agent: str) -> str:
-        return _id(self.name, f"w{world.seed}", agent)
+        return _id(self.ev.project, f"w{world.seed}", agent)
 
     def conv_targets(self, world: World, conv) -> list[tuple[str, str]]:
         return [(self.owner(world, a), _id(conv.id, a)) for a in conv.participants]

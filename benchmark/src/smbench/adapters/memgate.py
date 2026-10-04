@@ -71,7 +71,8 @@ class MemgateAdapter:
         participants = [agent_id(cid, s) for s in session.speakers]
         from memgate import Context
         self.mem.remember(Context(participants[0], location_id(cid), tuple(participants)), session.transcript(),
-                          when=session.when, about=f"Conversation between {session.speakers[0]} and {session.speakers[1]}")
+                          when=session.when, about=f"Conversation between {session.speakers[0]} and {session.speakers[1]}",
+                          key=f"{cid}-s{session.index}")      # a session re-sent after an interruption replaces itself
 
     def finalize(self, conversation_id: str) -> None:
         # The bank is shared, so this also waits for other conversations' background work.

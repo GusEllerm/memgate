@@ -65,6 +65,7 @@ Each row is Claude's call, made without Gus. Status is "proposed" until Gus rule
 | D39 | The benchmark page (smbench artifact) is not republished this session | Several runs are partial (D38), the decisions above are unreviewed, and the page holds four colour slots, so three more systems need a re-validated palette. Publishing partial numbers to the page people share would mislead | Republish now with partial runs marked | — |
 | D40 | **EverOS finding: projects do not isolate its index.** Entry IDs are `<owner>_ep_<date>_<n>` with no project, so two projects that reuse an owner ID overwrite each other's entries: ev-peragentloc (written later) erased ev-peragent's episodes from search, and ev-memgate's world-21 entries replaced part of ev-nofilter's. The first EverOS selective probes are discarded; owners now carry the system's name, and the selective suite was re-ingested on a quiet endpoint (`sel-env-ev-2026-10-04b`). LoCoMo is unaffected (every conversation's owners are distinct) | Found when ev-peragent recalled 0 of 58 and ev-nofilter far fewer episodes in world 21 than elsewhere, although every file was indexed; the episode files of two projects carried identical entry IDs | Keep one EverOS root per system | — |
 | D41 | The two runs Claude stopped (not the cap) were restarted once the endpoint went quiet, each phase as its own job within the cap: labels-on phase 1 resumes from state.json (sessions in flight when it was stopped may now be stored twice, at most one per process; the adapter's remember takes no `key` yet), then phase 2 separately | D38's rule covers runs that reached the cap; these were stopped by choice, to free the endpoint | Leave them for Gus | — |
+| D42 | **Long runs now run detached** (Gus, 14:00: allowed, provided Claude keeps watch and keeps a list of the processes). `benchmark/scripts/jobs.py` starts each run in its own session, logs it under results/jobs/, records its PID and command in results/jobs/jobs.json and its exit code when it ends; `jobs.py list` shows them all, `jobs.py watch` reports changes. The capped and stopped runs were moved there, resuming where they stopped | The 2-hour harness cap cut five runs short (D38) | — | `scripts/jobs.py stop <name>` |
 | D3 | The sweep uses five background agents: three for research (new systems; feasibility of the earlier deep-dive candidates, two groups) and two read-only fairness reviewers (LoCoMo harness, selective harness). Claude verifies every finding before acting on it | Gus asked for a multi-agent sweep; reviewers independent of the code's author catch assumptions the author can't see | One agent per system (too many); Claude alone (no independent review) | — |
 
 ## Log
@@ -90,6 +91,20 @@ Each row is Claude's call, made without Gus. Status is "proposed" until Gus rule
 ## Falda (back burner)
 
 The hosted instance (falda.cairnscore.ai, via ryanchard/falda-plugins) runs code that is not public: Postgres per tenant, Globus sign-in and groups as pools. The plugins cite FALDA commits `7a3423c` and `b244945`, found in no public repo. The newest public code is ryanchard/falda `feat/claude-code-plugin` at `ab90afe` (2026-09-25, still SQLite). To self-host the hosted version, Ryan would need to push his server branch and share the embedder and distillation model it uses.
+
+## Detached jobs (D42)
+
+Started 14:01 from `benchmark/` (`scripts/jobs.py list` for live state; environment from `scripts/bench_env.sh`):
+
+| Job | What it does |
+| --- | --- |
+| labels-on | memgate on LoCoMo: finish ingesting all ten conversations into the shared bank, then questions with the filter, then without (`labels-fair-2026-10-04`) |
+| ev-selective | EverOS selective, env worlds, all four strategies, owners unique per run and system (`sel-env-ev-2026-10-04c`) |
+| mem0-locomo | Mem0 LoCoMo, resumes conv-47–50 |
+| ov-locomo | OpenViking LoCoMo, resumes conv-41–50 |
+| ev-locomo | EverOS LoCoMo, resumes conv-41–50 |
+| rag-locomo | rag re-answer, resumes the last 403 questions |
+| m0-selective | Mem0 selective, env worlds, all four strategies (`sel-env-m0-fair-2026-10-04b`) |
 
 ## To resume
 
