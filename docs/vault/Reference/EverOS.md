@@ -30,6 +30,7 @@ tags: [memgate, reference, survey, everos]
 | Consolidation within a label set | Yes, with two strategies off | Cells and episodes are per session. Profile clustering and extraction span every session of an owner, and reflection merges episodes across sessions (writing them with no session): both must be off |
 | Recall without side effects | Yes | "The manager never writes to storage" |
 | Lineage | Yes | Atomic facts point to their episode; episodes to their session |
+| Isolation between projects | **No** (found 2026-10-04) | Index entries are keyed by owner, date and counter, not by project or app: two projects that reuse an owner ID overwrite each other's entries in search (one project's episodes vanished from search after another wrote the same owners). Owners must be unique across the whole store; never rely on app or project as a boundary |
 
 ## As benchmarked
 
