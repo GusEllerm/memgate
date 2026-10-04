@@ -2,7 +2,7 @@
 type: module
 status: active
 authority: describes
-summary: "Local OpenAI-compatible gateway that every benchmark component uses to reach the ALCF inference service: a hard cap of 6 concurrent upstream requests, model-to-cluster routing, Globus token refresh, retries with backoff, and a JSON-lines request log."
+summary: "Local OpenAI-compatible gateway that every benchmark component uses to reach the ALCF inference service: a cap of 6 concurrent upstream requests (12 at weekends, by explicit setting), model-to-cluster routing, Globus token refresh, retries with backoff, and a JSON-lines request log."
 created: 2026-09-28
 updated: 2026-09-28
 tags: [module, benchmark, alcf]
@@ -18,7 +18,7 @@ Code: `benchmark/src/smbench/alcf/gateway.py`, with auth vendored in `benchmark/
 ## What it does
 
 - **Serves** `/v1/chat/completions`, `/v1/completions`, `/v1/responses` and `/v1/embeddings` on `http://127.0.0.1:8411/v1`, plus `/v1/models` (ALCF doesn't serve that route) and `/health`.
-- **Caps concurrency.** Every upstream request holds one of `MAX_CONCURRENCY` (6) slots in a single semaphore. `create_app` refuses a higher setting, so the cap covers every memory system and script sharing the gateway.
+- **Caps concurrency.** Every upstream request holds one of the gateway's slots in a single semaphore, so the cap covers every memory system and script sharing it. The default is `MAX_CONCURRENCY` (6, the agreed limit); `create_app` accepts up to `HARD_LIMIT` (12, allowed at weekends since 2026-10-04, see [[Decision Log]]) and refuses more.
 - **Routes by model.** `ROUTES` maps each model to its cluster:
   - gpt-oss-120b, gpt-oss-20b and Nemotron 3 Super go to Sophia vLLM;
   - Nemotron 3 Ultra goes to Minerva.

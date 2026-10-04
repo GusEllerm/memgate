@@ -3,8 +3,9 @@
 Every memory system, benchmark script and judge points its OpenAI base URL at
 this gateway instead of at ALCF. The gateway:
 
-- caps concurrent upstream requests at 6 across everything we run (the limit
-  agreed for the shared endpoint; lower values are allowed, higher are refused);
+- caps concurrent upstream requests across everything we run: 6 by default (the limit agreed for the
+  shared endpoint), up to 12 when asked for explicitly (allowed at weekends, Gus 2026-10-04); higher is
+  refused;
 - routes each request to the ALCF cluster that serves its model;
 - injects a current Globus token, refreshing it on expiry or a 401;
 - retries transient upstream failures (502/503/504, connection errors) with
@@ -33,7 +34,8 @@ from typing import Callable
 
 from aiohttp import ClientError, ClientSession, ClientTimeout, web
 
-MAX_CONCURRENCY = 6
+MAX_CONCURRENCY = 6          # the default: the limit agreed for the shared endpoint
+HARD_LIMIT = 12              # the most that may be asked for (--max-concurrency), e.g. at weekends
 
 ALCF = "https://inference-api.alcf.anl.gov/resource_server"
 ROUTES: dict[str, str] = {
@@ -118,8 +120,8 @@ def create_app(
     backoff_base_s: float = 2.0,
     upstream_timeout_s: float = 600.0,
 ) -> web.Application:
-    if not 1 <= max_concurrency <= MAX_CONCURRENCY:
-        raise ValueError(f"max_concurrency must be between 1 and {MAX_CONCURRENCY}")
+    if not 1 <= max_concurrency <= HARD_LIMIT:
+        raise ValueError(f"max_concurrency must be between 1 and {HARD_LIMIT}")
     if token_fetch is None:
         from smbench.alcf.auth import get_access_token as token_fetch
 
@@ -247,7 +249,7 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8411)
     parser.add_argument("--max-concurrency", type=int, default=MAX_CONCURRENCY,
-                        help=f"concurrent upstream requests (1-{MAX_CONCURRENCY})")
+                        help=f"concurrent upstream requests (default {MAX_CONCURRENCY}; at most {HARD_LIMIT})")
     parser.add_argument("--log", type=Path, default=Path("results/gateway/requests.jsonl"))
     args = parser.parse_args()
     app = create_app(max_concurrency=args.max_concurrency, log_path=args.log)

@@ -9,7 +9,7 @@ import pytest
 from aiohttp import ClientSession, web
 from aiohttp.test_utils import TestServer
 
-from smbench.alcf.gateway import MAX_CONCURRENCY, STATS_KEY, create_app
+from smbench.alcf.gateway import HARD_LIMIT, MAX_CONCURRENCY, STATS_KEY, create_app
 
 
 class FakeUpstream:
@@ -90,7 +90,7 @@ def test_caps_concurrency_at_six(tmp_path):
 
 def test_refuses_concurrency_above_six():
     with pytest.raises(ValueError):
-        create_app(token_fetch=lambda: "t", max_concurrency=MAX_CONCURRENCY + 1)
+        create_app(token_fetch=lambda: "t", max_concurrency=HARD_LIMIT + 1)
 
 
 def test_lower_concurrency_is_respected():
