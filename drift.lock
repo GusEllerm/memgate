@@ -3,7 +3,7 @@ version = 1
 [[bindings]]
 doc = "docs/vault/Concepts/Benchmark Plan.md"
 target = "benchmark/src/smbench/locomo/run.py#Runner"
-sig = "4b22ed06501643cb"
+sig = "c39f2c55419f4f7e"
 
 [[bindings]]
 doc = "docs/vault/Concepts/Benchmark Plan.md"
@@ -123,7 +123,12 @@ sig = "c4cd3da0e4ba9074"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/scripts/run_locomo_one.sh"
-sig = "f09c63b949e9fbc4"
+sig = "426d21562413df7d"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/scripts/serve_everos.sh"
+sig = "d4df85ddd82f32f8"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -132,8 +137,18 @@ sig = "8d938a20a1d319b6"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/scripts/serve_openviking.sh"
+sig = "da832dcb1201d443"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/__init__.py"
-sig = "bc85eb7e6aad7bd1"
+sig = "2591280908a453be"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/adapters/__init__.py#Memory"
+sig = "9131bed47ae22ee0"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -142,18 +157,38 @@ sig = "a239b48e47673e54"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/adapters/__init__.py#day"
+sig = "b67002e209bd0773"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/__init__.py#load_adapter"
-sig = "e13eb3c33324f26e"
+sig = "044b84b78f400f1b"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/adapters/__init__.py#period"
+sig = "7898a79e545c71f2"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/adapters/everos.py#EverOSAdapter"
+sig = "776034cb1a8db138"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/adapters/everos.py#EverOSClient"
+sig = "d8ddd92cc410c711"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/hindsight.py#HindsightAdapter"
-sig = "3f93b9f8c8aadb2d"
+sig = "7b2799fe883438f8"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/mem0.py#Mem0Adapter"
-sig = "21ef34aa5a39185a"
+sig = "ab007bf081d9d7b2"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -162,8 +197,13 @@ sig = "6ed57f9aa4ebad7e"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/adapters/mem0.py#require_nlp"
+sig = "6cabecaf79f3b656"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/memgate.py#MemgateAdapter"
-sig = "2a17d7c38ad08835"
+sig = "b670026ef82a4f1a"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -182,13 +222,53 @@ sig = "fda4b171b795980b"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/adapters/openviking.py#OpenVikingAdapter"
+sig = "c916c08d88f0c82f"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/adapters/openviking.py#OpenVikingClient"
+sig = "218b701d7f3fe3a5"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/adapters/rag.py#FullContextAdapter"
+sig = "9416b21d07857cce"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/adapters/rag.py#RagAdapter"
+sig = "bfc84c13aef01eee"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/adapters/rag.py#VectorStore"
+sig = "62fa4a92e1ca35ee"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/alcf/gateway.py#create_app"
+sig = "6d670e1c3da48285"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/embedserver.py#create_app"
+sig = "50b1092f76bca827"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/locomo/aggregate.py"
+sig = "fa4f9a1417a7bef2"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/locomo/aggregate.py#mcnemar"
 sig = "8471a1d58662f99d"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/locomo/aggregate.py#paired"
-sig = "809f26f904431b7f"
+sig = "ec3b5c09ab7ac9d2"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -218,22 +298,27 @@ sig = "f2b7c21999aca43c"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/locomo/metrics.py#summarise"
-sig = "96753a38cbb7d1d6"
+sig = "c35856ec914c67ea"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/locomo/prompts.py"
-sig = "a789d2eb8d950959"
+sig = "7d0f447e8815e4bc"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/locomo/run.py#Runner"
-sig = "4b22ed06501643cb"
+sig = "c39f2c55419f4f7e"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/locomo/run.py#_json_label"
+sig = "f1a063aa36c67517"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/selective/leakcheck.py"
-sig = "a669381619cbf5a2"
+sig = "d34d2ab037eda5ad"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -243,12 +328,57 @@ sig = "24e4ff48817ab87e"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/selective/run.py#summarise"
-sig = "8427adb4ce077086"
+sig = "5637ca7de0f81d1d"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/selective/systems.py#Memgate"
+sig = "384f1d276b694a75"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/selective/systems.py#NoFilter"
+sig = "d9c9de7e71385664"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/selective/systems_everos.py#EvMemgate"
+sig = "21e2e16e8f716684"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/selective/systems_everos.py#EvNoFilter"
+sig = "2182915b7e4f291f"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0Memgate"
+sig = "0132b3e99730bd9b"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0NoFilter"
+sig = "60b2fabba68fffa8"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0Store"
-sig = "3f55a659fda4743a"
+sig = "9ca3b446ef45b587"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/selective/systems_openviking.py#OvMemgate"
+sig = "00cddbfd5322e04f"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/selective/systems_openviking.py#OvNoFilter"
+sig = "8ca02e81d544418a"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/selective/systems_rag.py#RagNoFilter"
+sig = "b690b1abb13b79f6"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -257,13 +387,63 @@ sig = "89c623f3e2a6465b"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/adapters/__init__.py#MemoryAdapter"
+sig = "a239b48e47673e54"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/adapters/everos.py#EverOSAdapter"
+sig = "776034cb1a8db138"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/adapters/hindsight.py#HindsightAdapter"
+sig = "7b2799fe883438f8"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/adapters/mem0.py#Mem0Adapter"
+sig = "ab007bf081d9d7b2"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/adapters/memgate.py#MemgateAdapter"
+sig = "b670026ef82a4f1a"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/adapters/memgate.py#agent_id"
 sig = "78c2b9f8bd93bf7d"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/adapters/openviking.py#OpenVikingAdapter"
+sig = "c916c08d88f0c82f"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/adapters/openviking.py#OpenVikingClient"
+sig = "218b701d7f3fe3a5"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/adapters/rag.py#FullContextAdapter"
+sig = "9416b21d07857cce"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/adapters/rag.py#RagAdapter"
+sig = "bfc84c13aef01eee"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/adapters/rag.py#VectorStore"
+sig = "62fa4a92e1ca35ee"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/locomo/metrics.py#summarise"
-sig = "96753a38cbb7d1d6"
+sig = "c35856ec914c67ea"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -278,12 +458,17 @@ sig = "2c80246871ddddc5"
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/leakcheck.py#Checker"
-sig = "e00be3c3ea9e174e"
+sig = "34913c9ba7de381a"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/leakcheck.py#lineage"
 sig = "002aa567b96c9022"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/leakcheck.py#norm"
+sig = "45b2ff5e5935f268"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -312,33 +497,63 @@ sig = "027170ca6fd6d3be"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/run.py"
+sig = "887bde8ddeec280b"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/run.py#check_answer_key"
+sig = "5036200c26544ab0"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/run.py#leak_class"
+sig = "b1a2b22780392c8a"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/run.py#multi_probes"
 sig = "593ca043123bd8dd"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/run.py#norm"
+sig = "42f5c846237edb9a"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/run.py#probe_pair"
-sig = "891f8cab8ea47a73"
+sig = "f673240369df2b10"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/run.py#summarise"
-sig = "8427adb4ce077086"
+sig = "5637ca7de0f81d1d"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/stats.py#compare"
+sig = "9298953ee7d54e65"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/systems.py#Memgate"
-sig = "b938470314203382"
+sig = "384f1d276b694a75"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/systems.py#NoFilter"
-sig = "afb1547ade0654e2"
+sig = "d9c9de7e71385664"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/systems.py#PerAgent"
-sig = "0464ad8935c3a236"
+sig = "41a97aff390e21b9"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems.py#PerAgentLoc"
+sig = "bf0391cd7fadec3b"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -347,8 +562,18 @@ sig = "5dbc9532b1e10caa"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems.py#carry_time"
+sig = "19182dc745ee18a2"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/systems.py#note_text"
 sig = "4d0780b9aa364d95"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems.py#note_time"
+sig = "7740fe4fac59c8c2"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -357,18 +582,83 @@ sig = "9f578287decc21d2"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems_everos.py#EvMemgate"
+sig = "21e2e16e8f716684"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems_everos.py#EvNoFilter"
+sig = "2182915b7e4f291f"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems_everos.py#EvPerAgent"
+sig = "87fc55c1e04dd5f1"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems_everos.py#EvPerAgentLoc"
+sig = "d066513a9e99b90f"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0Memgate"
-sig = "f65b73afc38c5a6a"
+sig = "0132b3e99730bd9b"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0NoFilter"
-sig = "df35f18bd0aa63d3"
+sig = "60b2fabba68fffa8"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0PerAgent"
 sig = "7ef1626193018245"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0PerAgentLoc"
+sig = "f236455f1010e29c"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0Store"
+sig = "9ca3b446ef45b587"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems_openviking.py#OvMemgate"
+sig = "00cddbfd5322e04f"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems_openviking.py#OvNoFilter"
+sig = "8ca02e81d544418a"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems_openviking.py#OvPerAgent"
+sig = "c2fdb0d68a470fd2"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems_openviking.py#OvPerAgentLoc"
+sig = "41493144f2d6c946"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems_rag.py#RagMemgate"
+sig = "67317b021d9b7f01"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems_rag.py#RagNoFilter"
+sig = "b690b1abb13b79f6"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/selective/systems_rag.py#RagPerAgent"
+sig = "4b4d2899980baa6c"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -789,3 +1079,13 @@ sig = "8cae1407f03d8734"
 doc = "docs/vault/Modules/memgate Proofs.md"
 target = "memgate/src/memgate/policy.py#Policy"
 sig = "19923e112fc28845"
+
+[[bindings]]
+doc = "docs/vault/Reference/EverOS.md"
+target = "benchmark/src/smbench/adapters/everos.py#EverOSAdapter"
+sig = "776034cb1a8db138"
+
+[[bindings]]
+doc = "docs/vault/Reference/OpenViking.md"
+target = "benchmark/src/smbench/adapters/openviking.py#OpenVikingAdapter"
+sig = "c916c08d88f0c82f"

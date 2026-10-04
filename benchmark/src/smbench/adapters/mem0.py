@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.metadata
 import os
+import re
 from pathlib import Path
 
 os.environ.setdefault("MEM0_TELEMETRY", "false")
@@ -11,7 +12,7 @@ os.environ.setdefault("MEM0_TELEMETRY", "false")
 import mem0.configs.prompts as _mem0_prompts  # noqa: E402
 from mem0 import Memory as Mem0Memory  # noqa: E402
 
-from smbench.adapters import EMBEDDER, EMBEDDING_DIMS, Memory, Session  # noqa: E402
+from smbench.adapters import EMBEDDER, EMBEDDING_DIMS, Memory, Session, day  # noqa: E402
 
 
 # Mem0's extraction prompt anchors relative dates ("yesterday") to a current/observation date. The
@@ -36,6 +37,8 @@ class Mem0Adapter:
     name = "mem0"
 
     def __init__(self, run_id: str, gateway: str, model: str, root: Path = Path("results/mem0")):
+        require_nlp()
+        self._speakers: dict[str, tuple[str, str]] = {}
         store = root / run_id
         store.mkdir(parents=True, exist_ok=True)
         self.config = {
@@ -67,12 +70,24 @@ class Mem0Adapter:
     def finalize(self, conversation_id: str) -> None:
         return None
 
+    def _names(self, conversation_id: str) -> tuple[str, str]:
+        if conversation_id not in self._speakers:
+            from smbench.locomo import data
+            conv = next(s for s in data.load() if s["sample_id"] == conversation_id)["conversation"]
+            self._speakers[conversation_id] = (conv["speaker_a"], conv["speaker_b"])
+        return self._speakers[conversation_id]
+
     def search(self, conversation_id: str, query: str, k: int) -> list[Memory]:
+        from smbench.locomo.data import _when
+        a, b = self._names(conversation_id)
         res = self.memory.search(query, top_k=k, filters={"user_id": conversation_id})
         out = []
         for r in res.get("results", []):
             md = r.get("metadata") or {}
-            out.append(Memory(text=r["memory"], when=md.get("date")))
+            # Speaker A was sent as "user" and B as "assistant" (ingest_session); Mem0 writes some memories
+            # about "User" or "Assistant", so the names it was given are put back.
+            text = re.sub(r"\bAssistant\b", b, re.sub(r"\bUser\b", a, r["memory"]))
+            out.append(Memory(text=text, said=day(_when(md["date"])) if md.get("date") else None))
         return out
 
     def describe(self) -> dict:
@@ -80,5 +95,17 @@ class Mem0Adapter:
                 "fastembed": importlib.metadata.version("fastembed"), "embedder": EMBEDDER,
                 "ingest": "one add() per session (speaker A as user, B as assistant; names kept in text); "
                           "extraction's current/observation date set to the session date (as the Platform's timestamp does)",
-                "llm_max_tokens": 8000,
-                "search": "search top_k=k filtered by user_id=conversation"}
+                "llm_max_tokens": 8000, "nlp": f"spacy {importlib.metadata.version('spacy')} + en_core_web_sm "
+                                                f"{importlib.metadata.version('en-core-web-sm')} (entity linking, BM25 lemmas)",
+                "search": "search top_k=k filtered by user_id=conversation; 'User'/'Assistant' in a memory rendered as "
+                          "the speaker sent in that role"}
+
+
+def require_nlp() -> None:
+    """Mem0 runs entity extraction and linking, and lemmatises text for BM25, only when spaCy and its
+    English model load; without them it silently runs a reduced pipeline. Refuse to run that way."""
+    try:
+        import spacy
+        spacy.load("en_core_web_sm", disable=["ner", "parser"])
+    except Exception as e:      # ImportError, or OSError for a missing model
+        raise RuntimeError("Mem0 needs its NLP extra: pip install 'mem0ai[nlp]' and the en_core_web_sm model") from e

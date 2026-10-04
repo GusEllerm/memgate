@@ -33,19 +33,26 @@ ANSWER_MODEL = "openai/gpt-oss-120b"
 JUDGE_MODEL = "nemotron-3-ultra"
 
 
+_NEGATIVE = ("WRONG", "INCORRECT", "NOT CORRECT")
+
+
 def _json_label(text: str) -> str | None:
     m = re.search(r"\{.*\}", text or "", re.S)
     if m:
         try:
-            label = str(json.loads(m.group(0)).get("label", "")).upper()
-            if label in ("CORRECT", "WRONG"):
-                return label
+            label = str(json.loads(m.group(0)).get("label", "")).strip().upper()
+            if label == "CORRECT":
+                return "CORRECT"
+            if label in _NEGATIVE:
+                return "WRONG"
         except ValueError:
             pass
     upper = (text or "").upper()
-    if "CORRECT" in upper and "WRONG" not in upper:
+    negative = any(re.search(rf"\b{w}\b", upper) for w in _NEGATIVE)
+    positive = re.search(r"(?<!IN)(?<!NOT )\bCORRECT\b", upper) is not None
+    if positive and not negative:
         return "CORRECT"
-    if "WRONG" in upper and "CORRECT" not in upper:
+    if negative and not positive:
         return "WRONG"
     return None
 
@@ -57,7 +64,8 @@ class Runner:
         self.out.mkdir(parents=True, exist_ok=True)
         self.state_path = self.out / "state.json"
         self.state = json.loads(self.state_path.read_text()) if self.state_path.exists() else {"ingested": {}, "timings": {}}
-        self.adapter = load_adapter(args.system, args.run_id, args.gateway, args.model)
+        # --store-from answers from an earlier run's stores (banks, collections) without ingesting again.
+        self.adapter = load_adapter(args.system, args.store_from or args.run_id, args.gateway, args.model)
         headers = {"X-Run-Id": args.run_id, "X-System": f"locomo-{args.system}"}
         self.llm = OpenAI(base_url=args.gateway, api_key="gateway", timeout=600, default_headers=headers, max_retries=2)
 
@@ -81,7 +89,17 @@ class Runner:
         t0 = time.monotonic()
         self.adapter.finalize(cid)
         self.state["timings"][cid]["finalize_s"] = round(time.monotonic() - t0, 2)
+        self._record_finalize(cid)
         self._save_state()
+
+    def _record_finalize(self, cid: str) -> None:
+        """Keep what the system reports about its background work (e.g. failed operations) with the run."""
+        if hasattr(self.adapter, "finalize_report"):
+            report = self.adapter.finalize_report(cid)
+            self.state.setdefault("finalize", {})[cid] = report
+            failed = (report.get("operations") or {}).get("failed", 0)
+            if failed:
+                print(f"  WARNING {cid}: {failed} background operations failed", flush=True)
 
     def _ask(self, sample: dict, q: data.Question) -> dict:
         conv = sample["conversation"]
@@ -91,8 +109,7 @@ class Runner:
         prompt = ANSWER.format(speakers=f"{conv['speaker_a']} and {conv['speaker_b']}",
                                memories="\n".join(m.render() for m in mems) or "(none)", question=q.question)
         t1 = time.monotonic()
-        answer = self.llm.chat.completions.create(model=self.args.model, messages=[{"role": "user", "content": prompt}],
-                                                  temperature=0, max_tokens=4000).choices[0].message.content or ""
+        answer, attempts = self._answer(prompt)
         t_answer = time.monotonic() - t1
         t2 = time.monotonic()
         judged, label = self._judge(q.question, q.answer, answer)
@@ -100,9 +117,22 @@ class Runner:
             "conversation_id": q.conversation_id, "index": q.index, "category": q.category,
             "question": q.question, "gold": q.answer, "answer": answer.strip(),
             "label": label, "judge_raw": (judged or "")[:500], "f1": round(f1(answer, q.answer), 4),
-            "retrieved": [m.render() for m in mems],
+            "retrieved": [m.render() for m in mems], "retrieved_chars": sum(len(m.render()) for m in mems),
+            "answer_attempts": attempts,
             "search_s": round(t_search, 3), "answer_s": round(t_answer, 3), "judge_s": round(time.monotonic() - t2, 3),
         }
+
+    def _answer(self, prompt: str, attempts: int = 3) -> tuple[str, int]:
+        """Answer with the answer model; retry an empty reply or one cut off at max_tokens (gpt-oss's
+        reasoning counts against it), with a larger limit."""
+        answer = ""
+        for i in range(attempts):
+            choice = self.llm.chat.completions.create(model=self.args.model, messages=[{"role": "user", "content": prompt}],
+                                                      temperature=0, max_tokens=4000 * (i + 1)).choices[0]
+            answer = choice.message.content or ""
+            if answer.strip() and choice.finish_reason != "length":
+                return answer, i + 1
+        return answer, attempts
 
     def _judge(self, question: str, gold: str, answer: str, attempts: int = 3) -> tuple[str, str | None]:
         """Grade with the judge model; retry when the reply is empty or has no readable label."""
@@ -149,7 +179,7 @@ class Runner:
 
     def summary(self) -> dict:
         rows = [json.loads(l) for l in (self.out / "answers.jsonl").read_text().splitlines()]
-        summary = {"run_id": self.args.run_id, "system": self.adapter.describe(), "answer_model": self.args.model,
+        summary = {"run_id": self.args.run_id, "store_from": self.args.store_from, "system": self.adapter.describe(), "answer_model": self.args.model,
                    "judge_model": self.args.judge, "k": self.args.k, "scores": summarise(rows),
                    "timings": self.state["timings"]}
         (self.out / "summary.json").write_text(json.dumps(summary, indent=1))
@@ -158,7 +188,7 @@ class Runner:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--system", required=True, choices=["hindsight", "mem0", "memgate", "memgate-nofilter"])
+    p.add_argument("--system", required=True, choices=["hindsight", "mem0", "memgate", "memgate-nofilter", "rag", "fullcontext", "openviking", "everos"])
     p.add_argument("--run-id", required=True)
     p.add_argument("--conversations", nargs="*", help="sample ids, e.g. conv-26 (default: all)")
     p.add_argument("--k", type=int, default=20, help="memories retrieved per question")
@@ -166,12 +196,17 @@ def main() -> None:
     p.add_argument("--max-questions", type=int, default=0, help="stop after this many questions per run (0 = all)")
     p.add_argument("--max-sessions", type=int, default=0, help="ingest only the first N sessions (smoke tests)")
     p.add_argument("--skip-ingest", action="store_true")
+    p.add_argument("--store-from", help="answer from this earlier run id's stores (implies --skip-ingest)")
+    p.add_argument("--ingest-only", action="store_true",
+                   help="ingest and finalize, ask nothing (phase one of a run whose stores are shared, e.g. memgate's bank)")
     p.add_argument("--rejudge", action="store_true", help="only re-grade unlabelled answers, then re-summarise")
     p.add_argument("--gateway", default=GATEWAY)
     p.add_argument("--model", default=ANSWER_MODEL)
     p.add_argument("--judge", default=JUDGE_MODEL)
     args = p.parse_args()
 
+    if args.store_from:
+        args.skip_ingest = True
     runner = Runner(args)
     if args.rejudge:
         print(f"re-graded {runner.rejudge()} answers")
@@ -184,8 +219,13 @@ def main() -> None:
             runner.ingest(sample)
         else:
             runner.adapter.finalize(sample["sample_id"])  # still wait for background processing
+            runner._record_finalize(sample["sample_id"])
+        if args.ingest_only:
+            continue
         print(f"{sample['sample_id']}: questions", flush=True)
         runner.questions(sample)
+    if args.ingest_only:
+        return
     s = runner.summary()
     print(json.dumps(s["scores"], indent=1))
 

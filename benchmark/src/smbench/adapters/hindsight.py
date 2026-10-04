@@ -11,7 +11,7 @@ import urllib.request
 
 from hindsight_client import Hindsight
 
-from smbench.adapters import Memory, Session
+from smbench.adapters import Memory, Session, day, period
 
 
 class HindsightAdapter:
@@ -23,6 +23,7 @@ class HindsightAdapter:
         self.run_id = run_id
         self._banks: set[str] = set()
         self._bank_lock = threading.Lock()
+        self.op_status: dict[str, dict[str, int]] = {}      # conversation -> operation status counts at finalize
 
     @property
     def client(self) -> Hindsight:
@@ -58,21 +59,26 @@ class HindsightAdapter:
         bank = self._bank(conversation_id)
         while True:
             # Hindsight reports "pending" and "processing"; anything not finished counts as pending.
-            pending = [o for o in self._operations(bank) if o.get("status") not in ("completed", "failed", "cancelled")]
+            ops = self._operations(bank)
+            pending = [o for o in ops if o.get("status") not in ("completed", "failed", "cancelled")]
             if not pending:
+                counts: dict[str, int] = {}
+                for o in ops:
+                    counts[o.get("status", "?")] = counts.get(o.get("status", "?"), 0) + 1
+                self.op_status[conversation_id] = counts     # failures are recorded, not hidden
                 return
             time.sleep(5)
 
+    def finalize_report(self, conversation_id: str) -> dict:
+        return {"operations": self.op_status.get(conversation_id, {})}
+
     def search(self, conversation_id: str, query: str, k: int) -> list[Memory]:
         resp = self.client.recall(bank_id=self._bank(conversation_id), query=query, budget="mid")
-        out = []
-        for r in resp.results[:k]:
-            when = r.occurred_start or r.mentioned_at
-            out.append(Memory(text=r.text, when=str(when)[:10] if when else None))
-        return out
+        return [Memory(text=r.text, said=day(r.mentioned_at), event=period(r.occurred_start, r.occurred_end))
+                for r in resp.results[:k]]
 
     def describe(self) -> dict:
         return {"system": "hindsight", "hindsight_api": importlib.metadata.version("hindsight-api"),
                 "hindsight_client": importlib.metadata.version("hindsight-client"),
                 "ingest": "one retain per session transcript, synchronous; default observation consolidation",
-                "search": "recall budget=mid, first k results"}
+                "search": "recall budget=mid, first k results; dated with mentioned_at (said) and occurred_start/end (event)"}

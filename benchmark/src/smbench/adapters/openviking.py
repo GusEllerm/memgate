@@ -1,0 +1,140 @@
+"""OpenViking adapter: talks to a running openviking-server (see scripts/serve_openviking.sh) over HTTP.
+
+The call sequence is OpenViking's own LoCoMo importer's (benchmark/locomo/vikingbot/import_to_ov.py at
+volcengine/OpenViking 9d9bc85): one OpenViking session per LoCoMo session, every turn a `role=user`
+message "Speaker: text" with `created_at` = session date + i seconds, memories written to a peer scope
+(the conversation) rather than the user's own memory, working memory off, memory types entities, events,
+preferences and profile; then commit, and wait for the commit task. Sessions are ingested in order, each
+waiting for its extraction, so a session's extraction sees the memories of the sessions before it.
+
+Search is `POST /api/v1/search/find` over the peer's memory directory, memory records only (level 2,
+not the directory overviews), no score threshold (the default 0.1 cut would drop hits), no reranker
+(none configured), no query planner. Event records live under events/<yyyy>/<mm>/<dd>/, the session's
+date, which is rendered as when the memory was said.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+from datetime import timedelta
+
+from smbench.adapters import Memory, Session, day
+
+ACCOUNT = "smbench"
+POLICY = {"self": {"enabled": False}, "peer": {"enabled": True}, "working_memory": {"enabled": False},
+          "memory_types": ["entities", "events", "preferences", "profile"]}
+_DATE_IN_URI = re.compile(r"/events/(\d{4})/(\d{2})/(\d{2})/")
+
+
+class OpenVikingClient:
+    """Minimal HTTP client (thread-safe: one request per call). Dev mode: identity from headers."""
+
+    def __init__(self, base_url: str, user: str, timeout: float = 900):
+        self.base_url, self.user, self.timeout = base_url.rstrip("/"), user, timeout
+
+    def call(self, method: str, path: str, body: dict | None = None) -> dict:
+        req = urllib.request.Request(f"{self.base_url}{path}", method=method,
+                                     data=json.dumps(body).encode() if body is not None else None,
+                                     headers={"Content-Type": "application/json", "X-OpenViking-Account": ACCOUNT,
+                                              "X-OpenViking-User": self.user})
+        with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            out = json.loads(r.read() or b"{}")
+        if out.get("status") not in (None, "ok"):
+            raise RuntimeError(f"OpenViking {path}: {out.get('error')}")
+        return out.get("result", out)
+
+    def peer_dir(self, peer: str) -> str:
+        return f"viking://user/{self.user}/peers/{peer}/memories"
+
+    def store(self, session_id: str, peer: str, messages: list[tuple[str, str]]) -> dict:
+        """Write (text, created_at) messages as one session into the peer's memory; wait for extraction.
+        Returns the commit task (status, counts). A session ID already committed is left as it is."""
+        self.create_session(session_id)
+        for i in range(0, len(messages), 100):
+            self.call("POST", f"/api/v1/sessions/{session_id}/messages/batch",
+                      {"messages": [{"role": "user", "content": text, "peer_id": peer, "created_at": at}
+                                    for text, at in messages[i:i + 100]]})
+        commit = self.call("POST", f"/api/v1/sessions/{session_id}/commit", {})
+        task_id = commit.get("task_id")
+        if not task_id:
+            return {"status": commit.get("status", "skipped")}
+        while True:
+            task = self.call("GET", f"/api/v1/tasks/{task_id}")
+            if task.get("status") in ("completed", "failed", "cancelled"):
+                return task
+            time.sleep(2)
+
+    def create_session(self, session_id: str, attempts: int = 6) -> None:
+        """Create a session; 409 (exists) is fine. A user's first sessions created concurrently race to
+        create the user's directories (a lock timeout, HTTP 500), so a 500 is retried with backoff."""
+        for i in range(attempts):
+            try:
+                self.call("POST", "/api/v1/sessions", {"session_id": session_id, "memory_policy": POLICY})
+                return
+            except urllib.error.HTTPError as e:
+                if e.code == 409:
+                    return
+                if e.code != 500 or i == attempts - 1:
+                    raise
+                time.sleep(2 * (i + 1))
+
+    def find(self, dirs: list[str], query: str, k: int) -> list[dict]:
+        if not dirs:
+            return []
+        res = self.call("POST", "/api/v1/search/find", {"query": query, "target_uri": dirs, "context_type": "memory",
+                                                       "limit": k, "level": [2], "score_threshold": -1.0,
+                                                       "read_content": True})
+        return res.get("memories", [])[:k]
+
+    def wait(self) -> None:
+        self.call("POST", "/api/v1/system/wait", {"timeout": 1800})
+
+    def version(self) -> str | None:
+        with urllib.request.urlopen(f"{self.base_url}/health", timeout=30) as r:
+            return json.loads(r.read()).get("version")
+
+
+def to_memory(hit: dict) -> Memory:
+    m = _DATE_IN_URI.search(hit.get("uri", ""))
+    said = day(f"{m.group(1)}-{m.group(2)}-{m.group(3)}") if m else None
+    text = (hit.get("content") or hit.get("abstract") or "").strip()
+    return Memory(text=re.sub(r"\n{2,}", "\n", text), said=said)
+
+
+class OpenVikingAdapter:
+    name = "openviking"
+
+    def __init__(self, run_id: str, base_url: str | None = None):
+        self.ov = OpenVikingClient(base_url or os.environ.get("OPENVIKING_URL", "http://127.0.0.1:1933"),
+                                   user=re.sub(r"[^A-Za-z0-9_-]", "-", run_id))
+        self.tasks: dict[str, dict[str, int]] = {}
+
+    def ingest_session(self, session: Session) -> None:
+        cid = session.conversation_id
+        msgs = [(f"{t.speaker}: {t.text}", (session.when + timedelta(seconds=i)).isoformat())
+                for i, t in enumerate(session.turns)]
+        task = self.ov.store(f"{cid}-s{session.index}", cid, msgs)
+        counts = self.tasks.setdefault(cid, {})
+        counts[task.get("status", "?")] = counts.get(task.get("status", "?"), 0) + 1
+
+    def finalize(self, conversation_id: str) -> None:
+        self.ov.wait()
+
+    def finalize_report(self, conversation_id: str) -> dict:
+        return {"operations": self.tasks.get(conversation_id, {})}
+
+    def search(self, conversation_id: str, query: str, k: int) -> list[Memory]:
+        return [to_memory(h) for h in self.ov.find([self.ov.peer_dir(conversation_id)], query, k)]
+
+    def describe(self) -> dict:
+        return {"system": "openviking", "openviking": self.ov.version(), "source": "volcengine/OpenViking 0.4.23 (pip)",
+                "ingest": "one session per LoCoMo session, turns as role=user 'Speaker: text' with created_at = session date + i s, "
+                          "peer memory per conversation, working memory off, types entities/events/preferences/profile; "
+                          "commit and wait for the task before the next session",
+                "search": "find over the peer memory directory, level 2 records, limit k, no threshold, no reranker; "
+                          "said = the events/<yyyy>/<mm>/<dd> directory"}

@@ -34,7 +34,8 @@ def summarise(rows: list[dict]) -> dict:
         judged = [r for r in rs if r.get("label") in ("CORRECT", "WRONG")]
         out[name] = {
             "n": len(rs),
-            "judge_accuracy": round(sum(r["label"] == "CORRECT" for r in judged) / len(judged), 4) if judged else None,
+            # An unjudged row (no readable label after retries) counts as wrong; `unjudged` reports how many.
+            "judge_accuracy": round(sum(r.get("label") == "CORRECT" for r in rs) / len(rs), 4) if rs else None,
             "f1": round(sum(r["f1"] for r in rs) / len(rs), 4),
             "unjudged": len(rs) - len(judged),
         }

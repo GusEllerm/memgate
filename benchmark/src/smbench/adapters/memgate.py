@@ -23,7 +23,7 @@ import threading
 import time
 from pathlib import Path
 
-from smbench.adapters import Memory, Session
+from smbench.adapters import Memory, Session, day, period
 
 ENVIRONMENT = "locomo"
 
@@ -81,21 +81,28 @@ class MemgateAdapter:
 
     def search(self, conversation_id: str, query: str, k: int) -> list[Memory]:
         if self.filtered:
+            # The request memgate's recall sends (its allowed label-set IDs as an any_strict tag filter),
+            # read here in full: memgate's Recalled keeps one date, and every system is rendered with both
+            # when it was said and when the event happened.
             from memgate import Context
-            hits = self.mem.recall(Context(self._asker(conversation_id), location_id(conversation_id)), query, k=k)
-            return [Memory(text=h.text, when=h.when) for h in hits]
-        resp = self.mem._call("POST", f"/v1/default/banks/{self.bank}/memories/recall",
-                              {"query": query, "budget": "mid"}, role="internal")
-        out = []
-        for r in resp.get("results", [])[:k]:
-            when = r.get("occurred_start") or r.get("mentioned_at")
-            out.append(Memory(text=r["text"], when=str(when)[:10] if when else None))
-        return out
+            ctx = Context(self._asker(conversation_id), location_id(conversation_id))
+            _, banks, body = self.mem._plan_recall(ctx, query, "mid")
+            results = []
+            for bank in banks:
+                results += self.mem._call("POST", f"/v1/default/banks/{bank}/memories/recall", body,
+                                          agent=ctx.agent, location=ctx.location).get("results", [])
+            if len(banks) > 1:
+                results.sort(key=lambda r: -((r.get("scores") or {}).get("final") or 0.0))
+        else:
+            results = self.mem._call("POST", f"/v1/default/banks/{self.bank}/memories/recall",
+                                     {"query": query, "budget": "mid"}, role="internal").get("results", [])
+        return [Memory(text=r["text"], said=day(r.get("mentioned_at")), event=period(r.get("occurred_start"), r.get("occurred_end")))
+                for r in results[:k]]
 
     def describe(self) -> dict:
         import importlib.metadata
         return {"system": self.name, "hindsight_api": importlib.metadata.version("hindsight-api"),
-                "memgate": importlib.metadata.version("memgate"), "bank": self.bank,
+                "memgate": __import__("memgate").__version__, "bank": self.bank,
                 "ingest": "one memgate remember per session (labels: the conversation's location and its two speakers), "
                           "all conversations in one shared bank; default observation consolidation",
                 "search": ("memgate recall as the first speaker at the conversation's location" if self.filtered

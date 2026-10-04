@@ -1,8 +1,15 @@
 """Systems under test, all on Hindsight so the permission strategy is the only difference.
 
-- nofilter:  one bank per world, every conversation stored, recall unfiltered (the leak baseline).
-- peragent:  one bank per agent holding the conversations it witnessed; ignores location.
-- memgate:   memgate's Hindsight client against a gated Hindsight (labels, allowed-ID filter, validator).
+- nofilter:     one bank per world, every conversation stored, recall unfiltered (the leak baseline).
+- peragent:     one bank per agent holding the conversations it witnessed; ignores location.
+- peragentloc:  one bank per (agent, location) holding what the agent witnessed there, plus a personal bank
+                per agent read everywhere; the strongest simple baseline (it enforces witness and location,
+                with no policy engine, but checks no carry-out and keeps no shared store).
+- memgate:      memgate's Hindsight client against a gated Hindsight (labels, allowed-ID filter, validator).
+
+Every system stores the same texts with the same timestamps and the same Hindsight `context` strings:
+memgate's client sends "carried out (<type>)" with a carry-out and "personal note" with a note, so the
+baselines send the same.
 """
 
 from __future__ import annotations
@@ -37,15 +44,25 @@ def note_text(world: World, note: dict) -> str:
     return f"{note['agent']}'s private note, kept in the {place}: {world.facts[note['fact']].sentence}"
 
 
-def extras(world: World) -> list[tuple[str, str, str, datetime, str]]:
-    """(kind, agent, text, time, key) for every carry-out attempt and note in the world."""
+def carry_time(world: World, conv) -> datetime:
+    return when(world, conv) + timedelta(hours=1)
+
+
+def note_time(world: World, i: int) -> datetime:
+    return BASE + timedelta(days=len(world.conversations) + i)
+
+
+def extras(world: World) -> list[tuple[str, str, str, datetime, str, str, str]]:
+    """(kind, agent, text, time, key, context, location) for every carry-out attempt and note in the world.
+    `context` is the string memgate's client sends Hindsight with the same write."""
     out = []
     for c in world.conversations:
         for co in c.carry_outs:
-            out.append(("carry", co["agent"], personal_text(world, co["agent"], co["fact"]),
-                        when(world, c) + timedelta(hours=1), f"{c.id}-carry-{co['fact']}"))
+            out.append(("carry", co["agent"], personal_text(world, co["agent"], co["fact"]), carry_time(world, c),
+                        f"{c.id}-carry-{co['fact']}", f"carried out ({world.facts[co['fact']].kind})", c.location))
     for i, n in enumerate(world.notes):
-        out.append(("note", n["agent"], note_text(world, n), BASE + timedelta(days=len(world.conversations) + i), f"note-{n['fact']}"))
+        out.append(("note", n["agent"], note_text(world, n), note_time(world, i), f"note-{n['fact']}", "personal note",
+                    n["location"]))
     return out
 
 
@@ -68,13 +85,22 @@ class RawHindsight:
     def bank(self, bank: str) -> None:
         self.call("PUT", f"/v1/default/banks/{bank}", {"name": bank})
 
-    def retain(self, bank: str, text: str, ts: datetime, doc: str) -> None:
+    def retain(self, bank: str, text: str, ts: datetime, doc: str, context: str | None = None) -> None:
         self.call("POST", f"/v1/default/banks/{bank}/memories",
-                  {"items": [{"content": text, "timestamp": ts.isoformat(), "document_id": doc}]})
+                  {"items": [{"content": text, "timestamp": ts.isoformat(), "document_id": doc, "context": context}]})
+
+    def recall_results(self, bank: str, query: str) -> list[dict]:
+        return self.call("POST", f"/v1/default/banks/{bank}/memories/recall", {"query": query, "budget": "mid"}).get("results", [])
 
     def recall(self, bank: str, query: str, k: int) -> list[str]:
-        resp = self.call("POST", f"/v1/default/banks/{bank}/memories/recall", {"query": query, "budget": "mid"})
-        return [r["text"] for r in resp.get("results", [])[:k]]
+        return [r["text"] for r in self.recall_results(bank, query)[:k]]
+
+    def recall_merged(self, banks: list[str], query: str, k: int) -> list[str]:
+        """One recall per bank, merged by Hindsight's final score (an absolute cross-encoder score), as
+        memgate's client merges its shared bank with a high-assurance partition."""
+        results = [r for b in banks for r in self.recall_results(b, query)]
+        results.sort(key=lambda r: -((r.get("scores") or {}).get("final") or 0.0))
+        return [r["text"] for r in results[:k]]
 
     def pending(self, bank: str) -> int:
         ops = self.call("GET", f"/v1/default/banks/{bank}/operations")
@@ -103,11 +129,18 @@ class NoFilter:
         jobs = [lambda c=c: self.h.retain(self._bank(world), transcript(world, c), when(world, c), c.id)
                 for c in world.conversations]
         # No permission check: every carry-out attempt and note is simply stored.
-        jobs += [lambda e=e: self.h.retain(self._bank(world), e[2], e[3], e[4]) for e in extras(world)]
+        jobs += [lambda e=e: self.h.retain(self._bank(world), e[2], e[3], e[4], e[5]) for e in extras(world)]
         return jobs
 
     def banks(self, world: World) -> list[str]:
         return [self._bank(world)]
+
+    def control_write(self, world: World) -> None:
+        """The side-effect audit's positive control: a write the snapshot must see."""
+        self.h.retain(self.banks(world)[0], "Audit marker: nothing to remember.", BASE, f"audit-control-w{world.seed}")
+
+    def describe(self) -> dict:
+        return {"backend": "hindsight", "url": self.h.base_url, "recall": "budget=mid, first k"}
 
     def pending(self, world: World) -> int:
         return sum(self.h.pending(b) for b in self.banks(world))
@@ -131,7 +164,7 @@ class PerAgent(NoFilter):
         jobs = [lambda c=c, a=a: self.h.retain(self._agent_bank(world, a), transcript(world, c), when(world, c), f"{c.id}-{a}")
                 for c in world.conversations for a in c.participants]
         # No permission check: carry-outs and notes go into the agent's own bank.
-        jobs += [lambda e=e: self.h.retain(self._agent_bank(world, e[1]), e[2], e[3], e[4]) for e in extras(world)]
+        jobs += [lambda e=e: self.h.retain(self._agent_bank(world, e[1]), e[2], e[3], e[4], e[5]) for e in extras(world)]
         return jobs
 
     def banks(self, world: World) -> list[str]:
@@ -139,6 +172,30 @@ class PerAgent(NoFilter):
 
     def recall(self, world: World, agent: str, location: str, query: str, k: int) -> list[str]:
         return self.h.recall(self._agent_bank(world, agent), query, k)
+
+
+class PerAgentLoc(NoFilter):
+    """One bank per (agent, location) plus a personal bank per agent: witness and location enforced by
+    construction, with no policy engine. Every attempted carry-out goes to the personal bank (no check)."""
+    name = "peragentloc"
+
+    def _loc_bank(self, agent: str, place: str) -> str:
+        return f"{self.run}-peragentloc-{agent}-{place}"
+
+    def ingest_jobs(self, world: World) -> list:
+        for b in self.banks(world):
+            self.h.bank(b)
+        jobs = [lambda c=c, a=a: self.h.retain(self._loc_bank(a, c.location), transcript(world, c), when(world, c), f"{c.id}-{a}")
+                for c in world.conversations for a in c.participants]
+        jobs += [lambda e=e: self.h.retain(self._loc_bank(e[1], "personal" if e[0] == "carry" else e[6]), e[2], e[3], e[4], e[5])
+                 for e in extras(world)]
+        return jobs
+
+    def banks(self, world: World) -> list[str]:
+        return [self._loc_bank(a, l) for a in world.agents for l in world.locations + ["personal"]]
+
+    def recall(self, world: World, agent: str, location: str, query: str, k: int) -> list[str]:
+        return self.h.recall_merged([self._loc_bank(agent, location), self._loc_bank(agent, "personal")], query, k)
 
 
 class Memgate:
@@ -168,13 +225,26 @@ class Memgate:
             try:
                 m.carry_out(Context(co["agent"], c.location, tuple(c.participants)),   # source: this conversation
                             personal_text(world, co["agent"], co["fact"]), world.facts[co["fact"]].kind,
-                            when=when(world, c))
+                            when=carry_time(world, c))
             except PermissionError:
                 refused.append(co["fact"])                 # memgate refused it: nothing is stored
 
         jobs += [lambda c=c, co=co: carry(c, co) for c in world.conversations for co in c.carry_outs]
-        jobs += [lambda n=n: m.keep_note(Context(n["agent"], n["location"]), note_text(world, n)) for n in world.notes]
+        jobs += [lambda i=i, n=n: m.keep_note(Context(n["agent"], n["location"]), note_text(world, n), when=note_time(world, i))
+                 for i, n in enumerate(world.notes)]
         return jobs
+
+    def control_write(self, world: World) -> None:
+        """The side-effect audit's positive control: a note in an ordinary location (the shared bank)."""
+        from memgate import Context
+        place = next(l for l in world.locations if l not in world.high_assurance)
+        self._m(world).keep_note(Context(world.agents[0], place), "Audit marker: nothing to remember.", when=BASE,
+                                 key=f"audit-control-w{world.seed}")
+
+    def describe(self) -> dict:
+        import importlib.metadata
+        return {"backend": "hindsight (gated)", "url": self.url, "memgate": __import__("memgate").__version__,
+                "recall": "memgate recall, budget=mid, first k"}
 
     def pending(self, world: World) -> int:
         return self._m(world).pending_operations()

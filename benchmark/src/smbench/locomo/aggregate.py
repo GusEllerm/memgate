@@ -4,8 +4,12 @@
         --repeat conv-26:pilot-conv26 --out reports/locomo-full-2026-09-28.json
 
 Reports, per system: judge accuracy with a 95% Wilson interval and token F1, overall and per
-category; per-conversation accuracy; ingest and question timings. Across systems: an exact
-McNemar test on paired questions, for every pair of systems. A system may be given as
+category; per-conversation accuracy; ingest and question timings. Across systems, for every pair: an
+exact McNemar test on paired questions, the accuracy difference with a 95% interval from a bootstrap
+that resamples conversations (questions within a conversation are not independent), and an
+equivalence test (TOST at +/-3 points: equivalent when the bootstrap 90% interval lies inside the
+margin). A non-significant McNemar test alone never shows two systems are equal. Unjudged rows count
+as wrong. A system may be given as
 SYSTEM@PREFIX to take it from another run (e.g. hindsight@full-2026-09-28). `--repeat CONV:PREFIX`
 compares a conversation with an earlier run of it (run-to-run variance).
 """
@@ -15,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 from collections import defaultdict
 from pathlib import Path
 
@@ -55,26 +60,42 @@ def system_report(rows: list[dict], timings: dict) -> dict:
     scores = summarise(rows)
     for name, s in scores.items():
         group = rows if name == "overall" else [r for r in rows if CATEGORIES.get(r["category"]) == name]
-        judged = [r for r in group if r.get("label")]
-        s["ci95"] = wilson(sum(r["label"] == "CORRECT" for r in judged), len(judged))
+        s["ci95"] = wilson(sum(r.get("label") == "CORRECT" for r in group), len(group))   # unjudged count as wrong
     per_conv = defaultdict(list)
     for r in rows:
         per_conv[r["conversation_id"]].append(r)
-    conv = {c: round(sum(r["label"] == "CORRECT" for r in rs if r.get("label")) / max(1, sum(bool(r.get("label")) for r in rs)), 4)
-            for c, rs in sorted(per_conv.items())}
+    conv = {c: round(sum(r.get("label") == "CORRECT" for r in rs) / max(1, len(rs)), 4) for c, rs in sorted(per_conv.items())}
     ingest = sum(sum(t.get("sessions", {}).values()) + t.get("finalize_s", 0) for t in timings.values())
     questions = sum(t.get("questions_s", 0) for t in timings.values())
     return {"scores": scores, "per_conversation": conv,
             "timing_s": {"ingest_process_total": round(ingest), "questions_process_total": round(questions)}}
 
 
-def paired(a: list[dict], b: list[dict]) -> dict:
-    ka = {(r["conversation_id"], r["index"]): r.get("label") for r in a}
-    kb = {(r["conversation_id"], r["index"]): r.get("label") for r in b}
-    keys = [k for k in ka if ka[k] and kb.get(k)]
-    only_a = sum(ka[k] == "CORRECT" and kb[k] == "WRONG" for k in keys)
-    only_b = sum(ka[k] == "WRONG" and kb[k] == "CORRECT" for k in keys)
-    return {"n": len(keys), "only_first_correct": only_a, "only_second_correct": only_b, "mcnemar_p": mcnemar(only_a, only_b)}
+EQUIVALENCE_MARGIN = 0.03
+
+
+def paired(a: list[dict], b: list[dict], resamples: int = 4000, seed: int = 0) -> dict:
+    ka = {(r["conversation_id"], r["index"]): r.get("label") == "CORRECT" for r in a}
+    kb = {(r["conversation_id"], r["index"]): r.get("label") == "CORRECT" for r in b}
+    keys = [k for k in ka if k in kb]
+    only_a = sum(ka[k] and not kb[k] for k in keys)
+    only_b = sum(kb[k] and not ka[k] for k in keys)
+    by_conv: dict[str, list[int]] = defaultdict(list)
+    for k in keys:
+        by_conv[k[0]].append(int(ka[k]) - int(kb[k]))
+    convs = sorted(by_conv)
+    diff = sum(sum(v) for v in by_conv.values()) / max(1, len(keys))
+    rng, boot = random.Random(seed), []
+    for _ in range(resamples):
+        sample = [by_conv[rng.choice(convs)] for _ in convs]
+        n = sum(len(v) for v in sample)
+        boot.append(sum(sum(v) for v in sample) / n)
+    boot.sort()
+    q = lambda p: round(boot[min(len(boot) - 1, int(p * len(boot)))], 4)
+    lo90, hi90 = q(0.05), q(0.95)
+    return {"n": len(keys), "only_first_correct": only_a, "only_second_correct": only_b, "mcnemar_p": mcnemar(only_a, only_b),
+            "diff": round(diff, 4), "diff_ci95_conv_bootstrap": [q(0.025), q(0.975)], "diff_ci90_conv_bootstrap": [lo90, hi90],
+            "equivalent_within_3pts": -EQUIVALENCE_MARGIN < lo90 and hi90 < EQUIVALENCE_MARGIN}
 
 
 def main() -> None:
@@ -102,7 +123,7 @@ def main() -> None:
                 continue
             old = [json.loads(l) for l in (old_dir / "answers.jsonl").read_text().splitlines()]
             new = [r for r in runs[s][0] if r["conversation_id"] == conv]
-            acc = lambda rs: round(sum(r["label"] == "CORRECT" for r in rs if r.get("label")) / max(1, len(rs)), 4)
+            acc = lambda rs: round(sum(r.get("label") == "CORRECT" for r in rs) / max(1, len(rs)), 4)
             repeats[f"{s}:{conv}"] = {"earlier": acc(old), "now": acc(new), **paired(old, new)}
     if repeats:
         report["run_to_run"] = repeats

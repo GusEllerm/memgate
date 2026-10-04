@@ -7,7 +7,7 @@ embedder (BAAI/bge-small-en-v1.5), so the memory system is the only thing that v
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Protocol
 
 EMBEDDER = "BAAI/bge-small-en-v1.5"
@@ -36,13 +36,42 @@ class Session:
         return "\n".join(lines)
 
 
+def day(d: datetime | str | None) -> str | None:
+    """A date as "8 May 2023", the one form every system's dates are rendered in."""
+    if d is None or d == "":
+        return None
+    if isinstance(d, str):
+        d = datetime.fromisoformat(d.replace("Z", "+00:00"))
+    return f"{d.day} {d:%B %Y}"
+
+
+def period(start: datetime | str | None, end: datetime | str | None = None) -> str | None:
+    """An event's time as precisely as the system gave it: a day, "May 2022", "2022", or a range."""
+    if not start:
+        return day(end) if end else None
+    s = datetime.fromisoformat(start.replace("Z", "+00:00")) if isinstance(start, str) else start
+    e = (datetime.fromisoformat(end.replace("Z", "+00:00")) if isinstance(end, str) else end) if end else None
+    if e is None or e.date() == s.date():
+        return day(s)
+    if (s.month, s.day, e.month, e.day) == (1, 1, 12, 31) and s.year == e.year:
+        return str(s.year)
+    if s.day == 1 and (s.year, s.month) == (e.year, e.month) and (e + timedelta(days=1)).month != e.month:
+        return f"{s:%B %Y}"
+    return f"{day(s)} to {day(e)}"
+
+
 @dataclass
 class Memory:
+    """One retrieved memory. `said` is when what it records was said (the session it came from, as the
+    system reports it or as the harness attached it); `event` is when the thing it describes happened,
+    only for systems that work that out. Both are rendered the same way for every system."""
     text: str
-    when: str | None = None
+    said: str | None = None
+    event: str | None = None
 
     def render(self) -> str:
-        return f"[{self.when}] {self.text}" if self.when else self.text
+        parts = [f"said {self.said}"] * bool(self.said) + [f"event {self.event}"] * bool(self.event)
+        return f"[{'; '.join(parts)}] {self.text}" if parts else self.text
 
 
 class MemoryAdapter(Protocol):
@@ -69,4 +98,16 @@ def load_adapter(name: str, run_id: str, gateway: str, model: str) -> MemoryAdap
     if name in ("memgate", "memgate-nofilter"):
         from smbench.adapters.memgate import MemgateAdapter
         return MemgateAdapter(run_id=run_id, filtered=name == "memgate")
+    if name == "everos":
+        from smbench.adapters.everos import EverOSAdapter
+        return EverOSAdapter(run_id=run_id)
+    if name == "openviking":
+        from smbench.adapters.openviking import OpenVikingAdapter
+        return OpenVikingAdapter(run_id=run_id)
+    if name == "rag":
+        from smbench.adapters.rag import RagAdapter
+        return RagAdapter(run_id=run_id)
+    if name == "fullcontext":
+        from smbench.adapters.rag import FullContextAdapter
+        return FullContextAdapter(run_id=run_id)
     raise ValueError(f"unknown system {name!r}")
