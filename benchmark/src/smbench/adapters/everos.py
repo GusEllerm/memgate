@@ -80,8 +80,11 @@ class EverOSClient:
         if (sql / "system.db").exists():
             con = sqlite3.connect(f"file:{sql / 'system.db'}?mode=ro", uri=True)
             try:
-                pending = con.execute("select count(*) from md_change_state where status not in ('done', 'failed') "
-                                      "and md_path like ?", (f"{APP}/{self.project}/%",)).fetchone()[0]
+                pending = con.execute("select count(*) from md_change_state where md_path like ? "
+                                      "and (status not in ('done', 'failed') or (status = 'failed' and retryable = 1))",
+                                      (f"{APP}/{self.project}/%",)).fetchone()[0]
+                pending += con.execute("select count(*) from unprocessed_buffer where app_id = ? and project_id = ?",
+                                       (APP, self.project)).fetchone()[0]     # received, not yet extracted
             finally:
                 con.close()
         if (sql / "ome.db").exists():
@@ -102,8 +105,10 @@ class EverOSClient:
         if quiet < quiet_samples:
             print(f"WARNING EverOS still busy after {timeout:.0f} s", flush=True)
 
-    def failures(self) -> int:
-        """This project's strategy events whose retries are spent with no successful run (EverOS's harness's loss count)."""
+    def failures(self, session_prefix: str = "") -> int:
+        """This project's strategy events (those of sessions starting `session_prefix`, if given) whose retries are
+        spent with no successful run (EverOS's harness's loss count). Without a prefix, every conversation in the
+        project inherits earlier conversations' losses (several LongMemEval questions share a shard's project)."""
         db = self.root / ".index" / "sqlite" / "ome.db"
         if not db.exists():
             return 0
@@ -113,8 +118,10 @@ class EverOSClient:
                 "select count(*) from (select distinct f.event_id, f.strategy_name from run_record f "
                 "where f.status in ('failed','dead_letter','crashed') and f.attempt >= f.max_retries_snapshot "
                 "and json_extract(f.event_payload, '$.project_id') = ? "
+                "and coalesce(json_extract(f.event_payload, '$.session_id'), '') like ? "
                 "and not exists (select 1 from run_record s where s.event_id = f.event_id "
-                "and s.strategy_name = f.strategy_name and s.status = 'success'))", (self.project,)).fetchone()[0]
+                "and s.strategy_name = f.strategy_name and s.status = 'success'))",
+                (self.project, session_prefix + "%")).fetchone()[0]
         finally:
             con.close()
 
@@ -147,7 +154,7 @@ class EverOSAdapter:
         self.ev.wait()
 
     def finalize_report(self, conversation_id: str) -> dict:
-        return {"operations": {"failed": self.ev.failures()}}
+        return {"operations": {"failed": self.ev.failures(f"locomo_{conversation_id}_s")}}
 
     def _speaker_a(self, conversation_id: str) -> str:
         if conversation_id not in self._speakers and not conversation_id.startswith("conv-"):

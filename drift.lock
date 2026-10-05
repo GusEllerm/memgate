@@ -3,7 +3,7 @@ version = 1
 [[bindings]]
 doc = "docs/vault/Concepts/Benchmark Plan.md"
 target = "benchmark/src/smbench/locomo/run.py#Runner"
-sig = "7398e462c6774f6d"
+sig = "3a5a98b88135f43f"
 
 [[bindings]]
 doc = "docs/vault/Concepts/Benchmark Plan.md"
@@ -193,12 +193,12 @@ sig = "7898a79e545c71f2"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/everos.py#EverOSAdapter"
-sig = "7e0acf8d3a4f17b5"
+sig = "f1788e5e9c8a488e"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/everos.py#EverOSClient"
-sig = "e1804132a433fce8"
+sig = "da89dd7924719abc"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -353,7 +353,7 @@ sig = "6e465ac68558e20f"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/locomo/run.py#Runner"
-sig = "7398e462c6774f6d"
+sig = "3a5a98b88135f43f"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -478,7 +478,7 @@ sig = "a3252a9a5ff838e1"
 [[bindings]]
 doc = "docs/vault/Modules/LongMemEval Harness.md"
 target = "benchmark/src/smbench/adapters/everos.py#EverOSAdapter"
-sig = "7e0acf8d3a4f17b5"
+sig = "f1788e5e9c8a488e"
 
 [[bindings]]
 doc = "docs/vault/Modules/LongMemEval Harness.md"
@@ -513,7 +513,7 @@ sig = "6e465ac68558e20f"
 [[bindings]]
 doc = "docs/vault/Modules/LongMemEval Harness.md"
 target = "benchmark/src/smbench/locomo/run.py#Runner"
-sig = "7398e462c6774f6d"
+sig = "3a5a98b88135f43f"
 
 [[bindings]]
 doc = "docs/vault/Modules/LongMemEval Harness.md"
@@ -598,7 +598,7 @@ sig = "a239b48e47673e54"
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/adapters/everos.py#EverOSAdapter"
-sig = "7e0acf8d3a4f17b5"
+sig = "f1788e5e9c8a488e"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -644,6 +644,11 @@ sig = "bfc84c13aef01eee"
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/adapters/rag.py#RagPlusAdapter"
 sig = "df9ed816c10bbfd7"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/adapters/rag.py#RagRerankAdapter"
+sig = "bef3e174b7eb940c"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -1318,7 +1323,7 @@ sig = "19923e112fc28845"
 [[bindings]]
 doc = "docs/vault/Reference/EverOS.md"
 target = "benchmark/src/smbench/adapters/everos.py#EverOSAdapter"
-sig = "7e0acf8d3a4f17b5"
+sig = "f1788e5e9c8a488e"
 
 [[bindings]]
 doc = "docs/vault/Reference/OpenViking.md"

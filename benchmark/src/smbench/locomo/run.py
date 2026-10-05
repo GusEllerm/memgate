@@ -60,9 +60,16 @@ def _json_label(text: str) -> str | None:
 class Runner:
     def __init__(self, args: argparse.Namespace):
         self.args = args
-        self._reuse = {(r["conversation_id"], r["index"]): r
-                       for path in Path("results/locomo").glob(f"{args.reuse_from}-conv-*/answers.jsonl")
-                       for r in map(json.loads, path.read_text().splitlines())} if args.reuse_from else {}
+        self._reuse = {}                                  # --reuse-from: judged rows of runs with the same models
+        for path in Path("results/locomo").glob(f"{args.reuse_from}-conv-*/answers.jsonl") if args.reuse_from else []:
+            summary = path.parent / "summary.json"
+            meta = json.loads(summary.read_text()) if summary.exists() else {}
+            if (meta.get("answer_model"), meta.get("judge_model")) != (args.model, args.judge):
+                print(f"not reusing {path.parent.name}: other models or no summary", flush=True)
+                continue
+            for r in map(json.loads, path.read_text().splitlines()):
+                if r.get("label"):
+                    self._reuse[(r["conversation_id"], r["index"])] = r
         self.out = Path("results/locomo") / args.run_id
         self.out.mkdir(parents=True, exist_ok=True)
         self.state_path = self.out / "state.json"
