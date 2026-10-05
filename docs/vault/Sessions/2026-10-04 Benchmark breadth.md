@@ -137,6 +137,7 @@ From `benchmark/` (`scripts/jobs.py list` for live state, logs in `results/jobs/
 | labels-on | done | memgate on LoCoMo, filtered and unfiltered question passes on the shared bank (`labels-fair-2026-10-04`) |
 | ov-selective | done | OpenViking selective re-ingest with opaque peers (`sel-env-ov-2026-10-04c`), then paraphrase, indirect and multi probes |
 | lme5-rag (done), lme5-ragplus (done), lme5-rerank (D58, done), lme5-mem0, lme5-hindsight, lme5-ov, lme5b-ev (restarted 21:10 after D59) | running | LongMemEval, 30 questions (D56); rag-plus and Hindsight restarted 19:05 (D57) |
+| eq6000-a, eq6000-b | running | The 6,000-character LoCoMo point (`eqbudget6000-2026-10-04`, D57 M4, D60): a: rag, rag-plus, rag-rerank, then EverOS cut from its stored lists; b: Mem0, OpenViking, Hindsight, each a fresh k = 50 search from its original stores |
 | ragplus2-locomo | done | rag-plus LoCoMo re-searched with the D57 windows (`ragplus2-2026-10-04`), then its 2,500 budget re-answer |
 | eq2500-hs-m0, eq2500-rag, eq2500-ov, eq2500-ev | running | Equal-budget re-answers at 2,500 characters (D54) for Hindsight, Mem0, rag, OpenViking, EverOS (`eqbudget2500-2026-10-04`); rag-plus's comes from ragplus2-locomo |
 | ev-selective-quiet | done | EverOS selective re-probe and side-effect audit on a quiet server (`sel-env-ev-quiet-2026-10-04c`), then the harder probe styles (D47 H2) |
@@ -151,7 +152,6 @@ From `benchmark/` (`scripts/jobs.py list` for live state, logs in `results/jobs/
 | Next | Waits for | Why |
 | --- | --- | --- |
 | Aggregate `eqbudget2500-2026-10-04`, all six systems, with characters and items kept per system | the eq2500 jobs | D54 |
-| Second budget point: LoCoMo at 6,000 characters (D60: EverOS cut from its stored lists; the others a fresh k = 50 search with `--budget 6000`, plus rag-rerank) | the eq2500 jobs and ev-selective-quiet | D57 (M4) |
 | fullcontext on LoCoMo | the eq2500 jobs (gateway load) | D30 |
 | A fifth independent review of the changes since D53 | the equal-budget results | Gus's standing request |
 
