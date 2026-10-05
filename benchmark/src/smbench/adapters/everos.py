@@ -72,21 +72,29 @@ class EverOSClient:
         return (self.call("POST", "/api/v1/memory/search", body).get("data") or {}).get("episodes", [])
 
     def busy(self) -> tuple[int, int]:
-        """(indexing jobs pending, strategy runs in progress) across the whole store."""
-        pending = (self.call("GET", "/health").get("cascade") or {}).get("pending", 0)
-        db = self.root / ".index" / "sqlite" / "ome.db"
-        running = 0
-        if db.exists():
-            con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        """(index jobs pending, strategy runs in progress) for this project only. Server-wide counts made
+        concurrent runs wait for each other, and a run left "running" by a crashed server (D59) kept every
+        later wait busy until it timed out (D62)."""
+        sql = self.root / ".index" / "sqlite"
+        pending = running = 0
+        if (sql / "system.db").exists():
+            con = sqlite3.connect(f"file:{sql / 'system.db'}?mode=ro", uri=True)
             try:
-                running = con.execute("select count(*) from run_record where status = 'running'").fetchone()[0]
+                pending = con.execute("select count(*) from md_change_state where status not in ('done', 'failed') "
+                                      "and md_path like ?", (f"{APP}/{self.project}/%",)).fetchone()[0]
+            finally:
+                con.close()
+        if (sql / "ome.db").exists():
+            con = sqlite3.connect(f"file:{sql / 'ome.db'}?mode=ro", uri=True)
+            try:
+                running = con.execute("select count(*) from run_record where status = 'running' "
+                                      "and json_extract(event_payload, '$.project_id') = ?", (self.project,)).fetchone()[0]
             finally:
                 con.close()
         return pending, running
 
     def wait(self, quiet_samples: int = 3, interval: float = 5.0, timeout: float = 7200) -> None:
-        """Until the store is quiet `quiet_samples` times in a row. The check covers the whole store (other runs
-        on the same server count as busy), so it can wait longer than needed, never shorter."""
+        """Until this project's indexing and strategy runs are quiet `quiet_samples` times in a row."""
         t0, quiet = time.time(), 0
         while quiet < quiet_samples and time.time() - t0 < timeout:
             quiet = quiet + 1 if self.busy() == (0, 0) else 0
