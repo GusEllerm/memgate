@@ -92,7 +92,8 @@ class Runner:
     def ask(self, item: dict) -> dict:
         qid, abstention = item["question_id"], data.is_abstention(item)
         t0 = time.monotonic()
-        as_of = {"as_of": data.when(item["question_date"])} if "as_of" in inspect.signature(self.adapter.search).parameters else {}
+        as_of = ({"as_of": data.when(item["question_date"])}
+                 if not self.args.no_as_of and "as_of" in inspect.signature(self.adapter.search).parameters else {})
         found = [m.render() for m in self.adapter.search(qid, item["question"], self.args.k, **as_of)]
         t_search = time.monotonic() - t0
         mems = fit_budget(found, self.args.budget) if self.args.budget else found
@@ -110,7 +111,7 @@ class Runner:
                 "question": item["question"], "question_date": item["question_date"], "gold": str(item["answer"]),
                 "answer": answer.strip(), "answer_attempts": attempts, "correct": label, "judge_raw": judged[:300],
                 "retrieved": mems, "retrieved_chars": sum(len(m) for m in mems),
-                "found_chars": sum(len(m) for m in found), "budget": self.args.budget,
+                "found_chars": sum(len(m) for m in found), "budget": self.args.budget, "as_of": bool(as_of),
                 **({"found": found} if mems != found else {}),      # the whole ranked list, to re-cut at another budget
                 "search_s": round(t_search, 3)}
 
@@ -146,6 +147,8 @@ def main() -> None:
     p.add_argument("--k", type=int, default=20)
     p.add_argument("--budget", type=int, help="characters of rendered memories per question, the same for every system")
     p.add_argument("--skip-ingest", action="store_true")
+    p.add_argument("--no-as-of", action="store_true", help="don't pass the question date to search (Hindsight is the only "
+                                                            "system that takes one; measures what it adds)")
     p.add_argument("--store-from")
     p.add_argument("--gateway", default=GATEWAY)
     p.add_argument("--model", default=ANSWER_MODEL)
