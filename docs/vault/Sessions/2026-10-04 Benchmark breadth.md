@@ -118,6 +118,7 @@ Each row is Claude's call, made without Gus. Status is "proposed" until Gus rule
 - **LongMemEval, 30 questions (D56, `lme5-2026-10-04`; k = 50, 6,000 characters each):** five questions per type, so each type's score moves 20 points per question; read per-type numbers as anecdotes until every system is in.
   - rag: **63.3%** (19/30; task-averaged 63.3%), keeping a median 9.5 turns (5,995 characters) of 33,947 found. Single-session user 5/5, assistant 4/5, preference 2/5, multi-session 1/5, temporal 2/5, knowledge update 5/5; both abstention questions right.
   - rag-plus: **50.0%** (15/30), below rag (only rag-plus right 4, only rag right 8). Under the budget it shows one merged window (median 1 of about 12 found), most of one session, so questions that need several sessions suffer: knowledge update 1/5 vs rag's 5/5 (in four misses the window held only the later or only the earlier session; rag kept 2–5 sessions), multi-session 1/5. It does better where one session holds the answer (single-session assistant 5/5). Windows built for LoCoMo's short turns are a liability under a fixed budget on long histories (D58).
+  - rag-rerank (D58, rag-plus's stores, no windows): **70.0%** (21/30), keeping a median 6 turns. Against rag: only rag-rerank right 5, only rag 3; against rag-plus: 8 and 2 (exact McNemar p ≈ 0.11). Multi-session 3/5, temporal 5/5, knowledge update 4/5. On these 30 questions the windows cost rag-plus and the reranker may help, but no difference here is significant.
 
 ## Falda (back burner)
 
@@ -132,7 +133,7 @@ From `benchmark/` (`scripts/jobs.py list` for live state, logs in `results/jobs/
 | gateway | running | ALCF gateway, 12 concurrent (D50) |
 | labels-on | done | memgate on LoCoMo, filtered and unfiltered question passes on the shared bank (`labels-fair-2026-10-04`) |
 | ov-selective | done | OpenViking selective re-ingest with opaque peers (`sel-env-ov-2026-10-04c`), then paraphrase, indirect and multi probes |
-| lme5-rag (done), lme5-ragplus (done), lme5-rerank (D58), lme5-mem0, lme5-hindsight, lme5-ov, lme5-ev (from 19:40) | running | LongMemEval, 30 questions (D56); rag-plus and Hindsight restarted 19:05 (D57) |
+| lme5-rag (done), lme5-ragplus (done), lme5-rerank (D58, done), lme5-mem0, lme5-hindsight, lme5-ov, lme5-ev (from 19:40) | running | LongMemEval, 30 questions (D56); rag-plus and Hindsight restarted 19:05 (D57) |
 | ragplus2-locomo | running | rag-plus LoCoMo re-searched with the D57 windows (`ragplus2-2026-10-04`), then its 2,500 budget re-answer |
 | eq2500-hs-m0, eq2500-rag, eq2500-ov, eq2500-ev | running | Equal-budget re-answers at 2,500 characters (D54) for Hindsight, Mem0, rag, OpenViking, EverOS (`eqbudget2500-2026-10-04`); rag-plus's comes from ragplus2-locomo |
 | ev-selective-quiet | done | EverOS selective re-probe and side-effect audit on a quiet server (`sel-env-ev-quiet-2026-10-04c`), then the harder probe styles (D47 H2) |
