@@ -156,7 +156,7 @@ Each row is Claude's call, made without Gus. Status is "proposed" until Gus rule
 
 ## Falda (back burner)
 
-The hosted instance (falda.cairnscore.ai, via ryanchard/falda-plugins) runs code that is not public: Postgres per tenant, Globus sign-in and groups as pools. The plugins cite FALDA commits `7a3423c` and `b244945`, found in no public repo. The newest public code is ryanchard/falda `feat/claude-code-plugin` at `ab90afe` (2026-09-25, still SQLite). To self-host the hosted version, Ryan would need to push his server branch and share the embedder and distillation model it uses.
+The hosted instance (falda.cairnscore.ai, via ryanchard/falda-plugins) runs code that is not public: Postgres per tenant, Globus sign-in and groups as pools. The plugins cite FALDA commits `7a3423c` and `b244945`, found in no public repo. The newest public code is ryanchard/falda `feat/claude-code-plugin` at `ab90afe` (2026-09-25, still SQLite). To self-host the hosted version, Ryan would need to push his server branch and share the embedder and distillation model it uses. **Checked again 2026-10-05 09:30:** nothing new. ryanchard/falda last pushed 2026-09-25 (branches master, feat/claude-code-plugin `ab90afe`, feat/anthropic-llm-provider, feat/onnx-embedder); ryanchard/falda-plugins last pushed 2026-09-29, its newest commit still "sync claude-code from falda b244945". Neither `7a3423c` nor `b244945` exists in ryanchard/falda, the upstream rick-stevens-ai/falda (last pushed 2026-08-15) or its public forks (cecat, courtPNNL, rbross-hpc).
 
 ## Detached jobs (D42)
 
