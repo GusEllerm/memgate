@@ -114,6 +114,18 @@ Each row is Claude's call, made without Gus. Status is "proposed" until Gus rule
   - **Mem0 complete** (all 1,540, re-ingested with its NLP extra): **68.5%** vs Hindsight 69.7% (+1.2 for Hindsight, CI [−1.3, +3.6], p = 0.32: tied, though the interval reaches just past ±3, so not formally equivalent) and vs 69.4% without the extra (−0.8, equivalent within ±3); +6.0 over rag (CI [+2.3, +9.0]).
   - rag re-answered under the corrected harness, all 1,540 questions: **62.5%** vs 62.8% before (equivalent within ±3); Hindsight leads it by +7.2 (CI [+2.4, +11.3], McNemar p < 0.001) with nearly the same text per question (3,333 vs 3,273 characters). *Corrected (D53):* this is not "what extraction adds": Hindsight's lead includes its own retrieval stack (BM25, graph, reranker), and retrieval changes alone take rag up 8.7 points (rag-plus, below).
   - ~~EverOS at equal budget, 56.5%~~ *Withdrawn (D53 H1):* the cut kept whole episodes, 1.3 on average (an EverOS episode is about 1,900 characters), while Hindsight, Mem0 and rag were not cut. Redone for all six systems at 2,500 characters with the last item truncated (D54, running).
+  - **Equal budget, 2,500 characters, all six systems** (D54; `eqbudget2500-2026-10-04`, the last item truncated; rag-plus from its D57 lists; report `benchmark/reports/locomo-eqbudget2500-2026-10-04.json`). Characters kept are equal (mean 2,374–2,481); units are not (median items kept, distinct session dates):
+
+    | System | 2,500 chars | k = 20 | Items | Dates | Multi-hop | Temporal |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | rag-plus | **69.2%** | 71.2% | 4 windows | 4.2 | 34.0% | 74.1% |
+    | Hindsight | **68.3%** | 69.7% | 15 | 9.5 | 47.2% | 76.0% |
+    | Mem0 | **68.0%** | 68.5% | 16 | 10.9 | 40.4% | 78.2% |
+    | EverOS | 59.4% | 73.0% | 2 episodes | 1.7 | 20.6% | 69.8% |
+    | rag | 59.2% | 62.5% | 15 | 9.6 | 34.4% | 67.3% |
+    | OpenViking | 53.5% | 57.8% | 6 | 2.8 | 33.7% | 68.2% |
+
+    The top three are not distinguishable (Hindsight − Mem0 +0.3, t-CI [−3.9, +4.4], equivalent within ±3; rag-plus − Hindsight +0.9, − Mem0 +1.2, both n.s.); each leads rag, EverOS and OpenViking by 9–16 points (all t-CIs exclude 0). EverOS loses 13.6 points to the cut, most of it on multi-hop (44.0% → 20.6%): at this budget it shows about two episodes from under two sessions. Fact-list systems lose 0.5–1.4 points. **One operating point, and a low one that favours small items by construction (D57 M4)**; the 6,000-character point decides whether EverOS's k = 20 lead was the extra text.
   - **EverOS complete** (all 1,540; conv-42's last 18 questions re-asked after the outage): **73.0%** at its own k = 20, **18,952 characters per question, 4.5–6.3 times the others** (2.2 times OpenViking). Highest raw score: vs Hindsight +3.3 (t-CI [+0.1, +6.5]), vs Mem0 +4.5, vs rag-plus +1.8 (t-CI [−1.2, +4.8], n.s.). Not a like-for-like comparison until the equal-budget re-answer (D54).
   - **rag-plus complete** (all 1,540; D51): **71.2%** with 4,227 characters per question (27% more than Hindsight, 41% more than Mem0). It is **not distinguishable from Hindsight** (+1.5, t-CI [−2.8, +5.7]; McNemar p = 0.24, cluster-t p = 0.45; not equivalent within ±3 either), **a little above Mem0** (+2.7, t-CI [+0.5, +5.0], McNemar p = 0.02) and beats plain rag by 8.7. It leads single-hop (82.2% vs 75%; against Hindsight borderline under Holm, cluster-t p = 0.0085 vs 0.0083). *Corrected (D53 H3):* the category edges each belong to one system: Hindsight beats it on multi-hop (48.2% vs 39.7%; −8.5) and Mem0 on temporal (80.1% vs 74.5%; −5.6); the other two pairs are not significant. Both edges are borderline: with Holm over the eight category tests, cluster-t keeps Mem0's (p = 0.0011) and drops Hindsight's (p = 0.0113), McNemar the reverse (0.0079 and 0.0198) (D57). The multi-hop gap is also confounded: rag-plus's 10 windows cover 7.2 distinct sessions per question against 10.5–12.8 for the others. Better retrieval closes most of the memory systems' lead over plain rag; whether write-time reasoning adds anything beyond retrieval is not settled by these runs. Budget-matched re-answer running (D54).
   - **rag-plus with the D57 windows** (`ragplus2-2026-10-04`, re-searched; 1,267 of 1,540 lists unchanged kept their answers): **71.1%** vs 71.2% before (−0.1, CI [−0.5, +0.2], equivalent within ±3). Against Hindsight +1.4 (t-CI [−2.9, +5.6]), against Mem0 +2.6 (t-CI [+0.3, +4.9]): the conclusions above stand. Report: `benchmark/reports/locomo-ragplus2-2026-10-04.json`.
@@ -139,7 +151,7 @@ From `benchmark/` (`scripts/jobs.py list` for live state, logs in `results/jobs/
 | lme5-rag (done), lme5-ragplus (done), lme5-rerank (D58, done), lme5-mem0, lme5-hindsight, lme5-ov, lme5b-ev (restarted 21:10 after D59) | running | LongMemEval, 30 questions (D56); rag-plus and Hindsight restarted 19:05 (D57) |
 | eq6000-a, eq6000-b | running | The 6,000-character LoCoMo point (`eqbudget6000-2026-10-04`, D57 M4, D60): a: rag, rag-plus, rag-rerank, then EverOS cut from its stored lists; b: Mem0, OpenViking, Hindsight, each a fresh k = 50 search from its original stores |
 | ragplus2-locomo | done | rag-plus LoCoMo re-searched with the D57 windows (`ragplus2-2026-10-04`), then its 2,500 budget re-answer |
-| eq2500-hs-m0, eq2500-rag, eq2500-ov, eq2500-ev | running | Equal-budget re-answers at 2,500 characters (D54) for Hindsight, Mem0, rag, OpenViking, EverOS (`eqbudget2500-2026-10-04`); rag-plus's comes from ragplus2-locomo |
+| eq2500-hs-m0, eq2500-rag, eq2500-ov, eq2500-ev (and the split eq2500-hs, eq2500-m0) | done | Equal-budget re-answers at 2,500 characters (D54) for Hindsight, Mem0, rag, OpenViking, EverOS (`eqbudget2500-2026-10-04`); rag-plus's comes from ragplus2-locomo |
 | ev-selective-quiet | done | EverOS selective re-probe and side-effect audit on a quiet server (`sel-env-ev-quiet-2026-10-04c`), then the harder probe styles (D47 H2) |
 | mem0-locomo, ov-locomo, ev-locomo, ev-locomo-conv42/43, rag-locomo, ragplus-locomo, m0-selective, ev-selective | done | The `fair-2026-10-04` LoCoMo runs (all six systems complete) and the Mem0 and EverOS selective runs |
 | rebudget-3300, rebudget-3300-ragplus, rebudget-everos-top10 | stopped or superseded | Whole-item budget cuts (D53 H1); not reported |
@@ -151,7 +163,6 @@ From `benchmark/` (`scripts/jobs.py list` for live state, logs in `results/jobs/
 
 | Next | Waits for | Why |
 | --- | --- | --- |
-| Aggregate `eqbudget2500-2026-10-04`, all six systems, with characters and items kept per system | the eq2500 jobs | D54 |
 | fullcontext on LoCoMo | the eq2500 jobs (gateway load) | D30 |
 | A fifth independent review of the changes since D53 | the equal-budget results | Gus's standing request |
 
