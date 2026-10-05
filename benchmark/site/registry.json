@@ -33,7 +33,7 @@
   },
   {
    "label": "Noise",
-   "value": "One ingest per system (a second ingest of Hindsight, Mem0 and rag-plus is running); with identical retrieval about 7.5% of labels flip between answer runs"
+   "value": "Measured with a second ingest at 6,000 characters: rag-plus (no model at ingest) 72.9 → 72.6%, with 4.9% of labels flipping on identical inputs (answer and judge noise); Mem0 72.4 → 69.9% and Hindsight 70.0 → 71.0%, with about 17% of labels flipping and single conversations moving up to 10 points. Differences of 1–3 points between memory systems are within ingest noise."
   },
   {
    "label": "Load on ALCF",
@@ -383,6 +383,21 @@
    "conclusion": "The ranking holds when only content counts: rag-plus 73.3%, Mem0 71.6%, rag-rerank 70.5%, Hindsight 69.5%, EverOS 66.4%, rag 65.5%, OpenViking 57.5%."
   },
   {
+   "id": "locomo-rep2-2026-10-05",
+   "benchmark": "locomo",
+   "date": "2026-10-05",
+   "kind": "Second ingest, 6,000 characters",
+   "headline": false,
+   "report": "reports/locomo-rep2-2026-10-05.json",
+   "format": "aggregate",
+   "scope": "Hindsight, Mem0 and rag-plus ingested again from scratch and answered at the headline setting",
+   "wall_time": "about 1 h 40 min",
+   "requests": null,
+   "failed": null,
+   "tokens": "-",
+   "conclusion": "Run-to-run noise: rag-plus 72.6% (first ingest 72.9%), Mem0 69.9% (72.4%), Hindsight 71.0% (70.0%). Memory systems that extract with a model move 1–3 points between ingests, more than the gaps between the top systems."
+  },
+  {
    "id": "locomo-eq2500-2026-10-04",
    "benchmark": "locomo",
    "date": "2026-10-04",
@@ -496,6 +511,10 @@
   }
  ],
  "findings": [
+  {
+   "date": "2026-10-05",
+   "text": "A second ingest moves Mem0 by −2.5 points and Hindsight by +1.0 (about 17% of answers change verdict; single conversations move up to 10 points), against −0.3 for rag-plus, whose ingest uses no model. The top systems' differences at equal text are within this noise; averaged over two ingests, rag-plus 72.8%, Mem0 71.2%, Hindsight 70.5%."
+  },
   {
    "date": "2026-10-05",
    "text": "Full context, the whole conversation in the prompt (about 91,000 characters per question), scores 74.3% on LoCoMo: only 1.4 points above rag-plus at 6,000 characters and 1.9 above Mem0 (neither significant), 4.3 above Hindsight. It trails the memory systems on temporal questions (72.9% vs Mem0 81.9%)."

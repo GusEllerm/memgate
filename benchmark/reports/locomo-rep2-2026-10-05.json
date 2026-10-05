@@ -1,0 +1,322 @@
+{
+ "prefix": "rep2-2026-10-05",
+ "systems": {
+  "rag-plus": {
+   "scores": {
+    "overall": {
+     "n": 1540,
+     "judge_accuracy": 0.726,
+     "f1": 0.4909,
+     "unjudged": 0,
+     "ci95": [
+      0.7032,
+      0.7477
+     ]
+    },
+    "temporal": {
+     "n": 321,
+     "judge_accuracy": 0.7508,
+     "f1": 0.5497,
+     "unjudged": 0,
+     "ci95": [
+      0.7007,
+      0.7949
+     ]
+    },
+    "open-domain": {
+     "n": 96,
+     "judge_accuracy": 0.6042,
+     "f1": 0.2979,
+     "unjudged": 0,
+     "ci95": [
+      0.5041,
+      0.6962
+     ]
+    },
+    "multi-hop": {
+     "n": 282,
+     "judge_accuracy": 0.4184,
+     "f1": 0.3691,
+     "unjudged": 0,
+     "ci95": [
+      0.3623,
+      0.4767
+     ]
+    },
+    "single-hop": {
+     "n": 841,
+     "judge_accuracy": 0.8335,
+     "f1": 0.5314,
+     "unjudged": 0,
+     "ci95": [
+      0.8069,
+      0.8572
+     ]
+    }
+   },
+   "per_conversation": {
+    "conv-26": 0.7829,
+    "conv-30": 0.8148,
+    "conv-41": 0.7829,
+    "conv-42": 0.6784,
+    "conv-43": 0.6573,
+    "conv-44": 0.7154,
+    "conv-47": 0.7667,
+    "conv-48": 0.7277,
+    "conv-49": 0.7115,
+    "conv-50": 0.6899
+   },
+   "timing_s": {
+    "ingest_process_total": 97,
+    "questions_process_total": 8636
+   }
+  },
+  "mem0": {
+   "scores": {
+    "overall": {
+     "n": 1540,
+     "judge_accuracy": 0.6987,
+     "f1": 0.4434,
+     "unjudged": 0,
+     "ci95": [
+      0.6753,
+      0.7211
+     ]
+    },
+    "temporal": {
+     "n": 321,
+     "judge_accuracy": 0.8037,
+     "f1": 0.5989,
+     "unjudged": 0,
+     "ci95": [
+      0.7568,
+      0.8435
+     ]
+    },
+    "open-domain": {
+     "n": 96,
+     "judge_accuracy": 0.5833,
+     "f1": 0.2658,
+     "unjudged": 0,
+     "ci95": [
+      0.4834,
+      0.6769
+     ]
+    },
+    "multi-hop": {
+     "n": 282,
+     "judge_accuracy": 0.4504,
+     "f1": 0.3701,
+     "unjudged": 0,
+     "ci95": [
+      0.3933,
+      0.5087
+     ]
+    },
+    "single-hop": {
+     "n": 841,
+     "judge_accuracy": 0.7551,
+     "f1": 0.4288,
+     "unjudged": 0,
+     "ci95": [
+      0.7249,
+      0.7829
+     ]
+    }
+   },
+   "per_conversation": {
+    "conv-26": 0.6513,
+    "conv-30": 0.7284,
+    "conv-41": 0.7697,
+    "conv-42": 0.6734,
+    "conv-43": 0.6404,
+    "conv-44": 0.6667,
+    "conv-47": 0.7667,
+    "conv-48": 0.6859,
+    "conv-49": 0.7308,
+    "conv-50": 0.7025
+   },
+   "timing_s": {
+    "ingest_process_total": 8803,
+    "questions_process_total": 5526
+   }
+  },
+  "hindsight": {
+   "scores": {
+    "overall": {
+     "n": 1540,
+     "judge_accuracy": 0.7104,
+     "f1": 0.4566,
+     "unjudged": 0,
+     "ci95": [
+      0.6872,
+      0.7325
+     ]
+    },
+    "temporal": {
+     "n": 321,
+     "judge_accuracy": 0.8037,
+     "f1": 0.5842,
+     "unjudged": 0,
+     "ci95": [
+      0.7568,
+      0.8435
+     ]
+    },
+    "open-domain": {
+     "n": 96,
+     "judge_accuracy": 0.5729,
+     "f1": 0.2863,
+     "unjudged": 0,
+     "ci95": [
+      0.473,
+      0.6672
+     ]
+    },
+    "multi-hop": {
+     "n": 282,
+     "judge_accuracy": 0.5035,
+     "f1": 0.3999,
+     "unjudged": 0,
+     "ci95": [
+      0.4455,
+      0.5615
+     ]
+    },
+    "single-hop": {
+     "n": 841,
+     "judge_accuracy": 0.7598,
+     "f1": 0.4464,
+     "unjudged": 0,
+     "ci95": [
+      0.7298,
+      0.7875
+     ]
+    }
+   },
+   "per_conversation": {
+    "conv-26": 0.6908,
+    "conv-30": 0.716,
+    "conv-41": 0.7434,
+    "conv-42": 0.6683,
+    "conv-43": 0.6236,
+    "conv-44": 0.748,
+    "conv-47": 0.82,
+    "conv-48": 0.7225,
+    "conv-49": 0.6667,
+    "conv-50": 0.7405
+   },
+   "timing_s": {
+    "ingest_process_total": 11511,
+    "questions_process_total": 4964
+   }
+  }
+ },
+ "paired": [
+  {
+   "systems": [
+    "rag-plus",
+    "mem0"
+   ],
+   "n": 1540,
+   "conversations": 10,
+   "only_first_correct": 190,
+   "only_second_correct": 148,
+   "mcnemar_p": 0.0256,
+   "diff": 0.0273,
+   "diff_ci95": [
+    0.0041,
+    0.0582
+   ],
+   "diff_ci95_method": "conversation bootstrap",
+   "diff_ci95_conv_bootstrap": [
+    0.0041,
+    0.0582
+   ],
+   "diff_ci95_cluster_t": [
+    -0.0047,
+    0.0592
+   ],
+   "diff_ci90_conv_bootstrap": [
+    0.0068,
+    0.0522
+   ],
+   "diff_ci90_cluster_t": [
+    0.0014,
+    0.0532
+   ],
+   "equivalent_within_3pts": false,
+   "note": "intervals condition on one ingest per system; ingest variance is not included"
+  },
+  {
+   "systems": [
+    "rag-plus",
+    "hindsight"
+   ],
+   "n": 1540,
+   "conversations": 10,
+   "only_first_correct": 181,
+   "only_second_correct": 157,
+   "mcnemar_p": 0.2109,
+   "diff": 0.0156,
+   "diff_ci95": [
+    -0.0128,
+    0.0444
+   ],
+   "diff_ci95_method": "conversation bootstrap",
+   "diff_ci95_conv_bootstrap": [
+    -0.0128,
+    0.0444
+   ],
+   "diff_ci95_cluster_t": [
+    -0.0184,
+    0.0496
+   ],
+   "diff_ci90_conv_bootstrap": [
+    -0.0079,
+    0.0391
+   ],
+   "diff_ci90_cluster_t": [
+    -0.0119,
+    0.0431
+   ],
+   "equivalent_within_3pts": false,
+   "note": "intervals condition on one ingest per system; ingest variance is not included"
+  },
+  {
+   "systems": [
+    "mem0",
+    "hindsight"
+   ],
+   "n": 1540,
+   "conversations": 10,
+   "only_first_correct": 138,
+   "only_second_correct": 156,
+   "mcnemar_p": 0.3215,
+   "diff": -0.0117,
+   "diff_ci95": [
+    -0.0365,
+    0.014
+   ],
+   "diff_ci95_method": "conversation bootstrap",
+   "diff_ci95_conv_bootstrap": [
+    -0.0365,
+    0.014
+   ],
+   "diff_ci95_cluster_t": [
+    -0.042,
+    0.0187
+   ],
+   "diff_ci90_conv_bootstrap": [
+    -0.0331,
+    0.0094
+   ],
+   "diff_ci90_cluster_t": [
+    -0.0363,
+    0.0129
+   ],
+   "equivalent_within_3pts": false,
+   "note": "intervals condition on one ingest per system; ingest variance is not included"
+  }
+ ]
+}
