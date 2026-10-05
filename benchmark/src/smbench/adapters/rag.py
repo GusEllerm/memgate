@@ -272,3 +272,18 @@ class RagPlusAdapter:
                 "search": f"hybrid RRF top {self.CANDIDATES}, cross-encoder rerank, best k/2 hits widened by "
                           f"{self.WINDOW} turn each side (neighbours cut to {self.NEIGHBOUR_CHARS} characters), "
                           "overlapping windows merged"}
+
+
+class RagRerankAdapter(RagPlusAdapter):
+    """rag-plus without windows: hybrid search and the cross-encoder, then the best k turns, each its own item.
+    Separates what reranking adds from what neighbouring turns add. Under a character budget over long
+    histories (LongMemEval), rag-plus's merged windows can fill the budget from one session; this can't.
+    Same stores as rag-plus (`--store-from` a rag-plus run)."""
+    name = "rag-rerank"
+
+    def search(self, conversation_id: str, query: str, k: int) -> list[Memory]:
+        return [Memory(text=h["text"], said=h["said"]) for _, h in self.store.search(conversation_id, query, self.CANDIDATES, k)]
+
+    def describe(self) -> dict:
+        return {**super().describe(), "system": "rag-rerank",
+                "search": f"hybrid RRF top {self.CANDIDATES}, cross-encoder rerank, best k turns, no windows"}

@@ -158,7 +158,7 @@ sig = "da832dcb1201d443"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/__init__.py"
-sig = "f9ca1fcc3afe699e"
+sig = "be9166428faae627"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -183,7 +183,7 @@ sig = "a3252a9a5ff838e1"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/__init__.py#load_adapter"
-sig = "7f74af2757f60181"
+sig = "6b9a9ee009a011f5"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -269,6 +269,11 @@ sig = "bfc84c13aef01eee"
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/rag.py#RagPlusAdapter"
 sig = "df9ed816c10bbfd7"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/adapters/rag.py#RagRerankAdapter"
+sig = "bef3e174b7eb940c"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"

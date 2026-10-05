@@ -190,3 +190,12 @@ def test_openviking_resume_error_raises_instead_of_resending():
     with pytest.raises(urllib.error.HTTPError):
         ov.store("c-s1", "c", [("hi", "2023-01-01T00:00:00")], backoff=0)
     assert ov.call.posted == []
+
+
+def test_rag_rerank_returns_turns_not_windows():
+    import threading
+    from smbench.adapters.rag import RagRerankAdapter
+    turns = {(1, t): {"session": 1, "turn": t, "said": "d", "text": f"T{t}"} for t in range(6)}
+    a = RagRerankAdapter.__new__(RagRerankAdapter)
+    a.store, a._turns, a._lock = FakeHybridStore(turns, [(1, 3), (1, 4), (1, 0)]), {}, threading.Lock()
+    assert [m.text for m in a.search("c", "q", 20)] == ["T3", "T4", "T0"]       # adjacent hits stay separate items
