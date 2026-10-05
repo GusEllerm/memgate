@@ -1,0 +1,75 @@
+{
+ "prefix": "fair-2026-10-04",
+ "systems": {
+  "fullcontext": {
+   "scores": {
+    "overall": {
+     "n": 1540,
+     "judge_accuracy": 0.7429,
+     "f1": 0.489,
+     "unjudged": 0,
+     "ci95": [
+      0.7204,
+      0.7641
+     ]
+    },
+    "temporal": {
+     "n": 321,
+     "judge_accuracy": 0.729,
+     "f1": 0.5794,
+     "unjudged": 0,
+     "ci95": [
+      0.6779,
+      0.7747
+     ]
+    },
+    "open-domain": {
+     "n": 96,
+     "judge_accuracy": 0.5938,
+     "f1": 0.2892,
+     "unjudged": 0,
+     "ci95": [
+      0.4937,
+      0.6865
+     ]
+    },
+    "multi-hop": {
+     "n": 282,
+     "judge_accuracy": 0.4894,
+     "f1": 0.4044,
+     "unjudged": 0,
+     "ci95": [
+      0.4316,
+      0.5475
+     ]
+    },
+    "single-hop": {
+     "n": 841,
+     "judge_accuracy": 0.8502,
+     "f1": 0.5057,
+     "unjudged": 0,
+     "ci95": [
+      0.8245,
+      0.8727
+     ]
+    }
+   },
+   "per_conversation": {
+    "conv-26": 0.7697,
+    "conv-30": 0.7778,
+    "conv-41": 0.7763,
+    "conv-42": 0.7085,
+    "conv-43": 0.7247,
+    "conv-44": 0.748,
+    "conv-47": 0.7467,
+    "conv-48": 0.7487,
+    "conv-49": 0.75,
+    "conv-50": 0.7089
+   },
+   "timing_s": {
+    "ingest_process_total": 97,
+    "questions_process_total": 10329
+   }
+  }
+ }
+}

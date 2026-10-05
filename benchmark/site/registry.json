@@ -125,9 +125,9 @@
    "version": "-",
    "family": "The whole conversation in the prompt",
    "role": "Reference",
-   "status": "running",
+   "status": "benchmarked",
    "url": "",
-   "notes": "Ceiling reference on LoCoMo (fits the 65k window); LongMemEval histories don't fit."
+   "notes": "Ceiling reference on LoCoMo: about 91,000 characters per question (fits the 65k-token window); LongMemEval histories don't fit."
   },
   {
    "id": "memgate",
@@ -313,14 +313,14 @@
    "date": "2026-10-04",
    "kind": "Equal text, 6,000 characters",
    "headline": true,
-   "report": "reports/locomo-eqbudget6000-2026-10-04.json",
+   "report": "reports/locomo-eqbudget6000-fullcontext-2026-10-05.json",
    "format": "aggregate",
-   "scope": "10 conversations, 1,540 questions; every system's list filled to 6,000 characters (EverOS from its stored lists, the others a fresh k = 50 search)",
+   "scope": "10 conversations, 1,540 questions; every system's list filled to 6,000 characters (EverOS from its stored lists, the others a fresh k = 50 search); full context shown as the ceiling reference",
    "wall_time": "about 6 h",
    "requests": null,
    "failed": null,
    "tokens": "Answers and judging only; extraction from the systems' stores",
-   "conclusion": "At equal text, plain retrieval keeps pace: rag-plus 72.9%, Mem0 72.4% (equivalent within ±3), rag-rerank 71.4%, Hindsight 70.0%, EverOS 68.7%, rag 66.3%, OpenViking 57.3%."
+   "conclusion": "At equal text, plain retrieval keeps pace: rag-plus 72.9%, Mem0 72.4% (equivalent within ±3), rag-rerank 71.4%, Hindsight 70.0%, EverOS 68.7%, rag 66.3%, OpenViking 57.3%. Full context, the whole conversation (about 91,000 characters), reaches 74.3%, only 1.4 points above rag-plus."
   },
   {
    "id": "longmemeval-lme5-2026-10-04",
@@ -351,6 +351,21 @@
    "failed": null,
    "tokens": "-",
    "conclusion": "EverOS 73.0% leads but returns about 19,000 characters per question, 4.5–6.3 times the others; rag-plus 71.2%, Hindsight 69.7%, Mem0 68.5%, rag 62.5%, OpenViking 57.8%."
+  },
+  {
+   "id": "locomo-fullcontext-2026-10-05",
+   "benchmark": "locomo",
+   "date": "2026-10-05",
+   "kind": "Full context (reference)",
+   "headline": false,
+   "report": "reports/locomo-fullcontext-only-2026-10-05.json",
+   "format": "aggregate",
+   "scope": "The whole conversation in the prompt, about 91,000 characters per question (median)",
+   "wall_time": "about 1 h 15 min",
+   "requests": null,
+   "failed": null,
+   "tokens": "-",
+   "conclusion": "74.3%: the ceiling with every word available. Strongest on single-hop (85.0%), weaker than the memory systems on temporal questions (72.9% vs Mem0 81.9%)."
   },
   {
    "id": "locomo-content5000-2026-10-05",
@@ -396,21 +411,6 @@
    "failed": null,
    "tokens": "-",
    "conclusion": "memgate 69.2%, the same bank unfiltered 68.8%, isolated Hindsight 69.7%: all equivalent within ±3. The filter costs no recall on LoCoMo."
-  },
-  {
-   "id": "locomo-fullcontext-2026-10-05",
-   "benchmark": "locomo",
-   "date": "2026-10-05",
-   "kind": "Full context (running)",
-   "headline": false,
-   "report": null,
-   "format": "aggregate",
-   "scope": "The whole conversation in the prompt; ceiling reference",
-   "wall_time": "running",
-   "requests": null,
-   "failed": null,
-   "tokens": "-",
-   "conclusion": ""
   },
   {
    "id": "locomo-full-2026-09-28",
@@ -496,6 +496,10 @@
   }
  ],
  "findings": [
+  {
+   "date": "2026-10-05",
+   "text": "Full context, the whole conversation in the prompt (about 91,000 characters per question), scores 74.3% on LoCoMo: only 1.4 points above rag-plus at 6,000 characters and 1.9 above Mem0 (neither significant), 4.3 above Hindsight. It trails the memory systems on temporal questions (72.9% vs Mem0 81.9%)."
+  },
   {
    "date": "2026-10-05",
    "text": "On LoCoMo, at equal text no memory system beats the best plain retrieval (rag-plus 72.9%, Mem0 72.4%, Hindsight 70.0% at 6,000 characters). Counting content only, without the date labels, changes nothing."
