@@ -42,6 +42,7 @@ tags: [memgate, reference, survey, openviking]
 ## As benchmarked
 
 - **LoCoMo:** OpenViking's own importer's protocol (`OpenVikingAdapter` in [[LoCoMo Harness]]): one session per LoCoMo session, turns as user messages with per-message timestamps, memories into a peer scope per conversation, working memory off; search over memory records only (level 2), no threshold, no reranker, no query planner.
+- **LongMemEval:** the same protocol (every turn role=user "Speaker: text" from one peer). Real roles, the way OpenViking's chat-log importers replay Claude Code or Codex logs (`OpenVikingAdapter` with `roles=True`, system `openviking-roles`), extract nothing from role=assistant turns under the peer-only memory policy used here: in a smoke test the assistant's peer stayed empty and its recommendation was lost. Keeping assistant content with real roles needs self memory on, which is shared by every conversation under one user, so a user per question (2026-10-05, D65).
 - **Selective:** four permission strategies, each scope a peer directory ([[Selective Memory Benchmark]]).
 - **Measured:** about 33 s of extraction per LoCoMo session under the shared endpoint, about 7 memory files per session.
 

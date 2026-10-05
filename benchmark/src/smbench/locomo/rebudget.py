@@ -21,7 +21,7 @@ from pathlib import Path
 
 from openai import OpenAI
 
-from smbench.adapters import fit_budget
+from smbench.adapters import content_len, fit_budget
 from smbench.locomo import data
 from smbench.locomo.prompts import ANSWER, JUDGE
 from smbench.locomo.run import ANSWER_MODEL, GATEWAY, JUDGE_MODEL, _json_label
@@ -30,11 +30,12 @@ from smbench.locomo.metrics import f1
 RESULTS = Path("results/locomo")
 
 
-def cut(items: list[str], budget: int | None, top_k: int | None) -> list[str]:
-    """The first N items, or the items filling `budget` characters exactly (`fit_budget`: the last one truncated)."""
+def cut(items: list[str], budget: int | None, top_k: int | None, content: bool = False) -> list[str]:
+    """The first N items, or the items filling `budget` characters exactly (`fit_budget`: the last one truncated;
+    with `content`, the date prefixes don't count)."""
     if top_k:
         return items[:top_k]
-    return fit_budget(items, budget)
+    return fit_budget(items, budget, size=content_len if content else len)
 
 
 def main() -> None:
@@ -45,6 +46,9 @@ def main() -> None:
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--budget", type=int, help="characters of rendered memories per question")
     g.add_argument("--top-k", type=int, help="first N memories per question")
+    p.add_argument("--content", action="store_true", help="count only content against --budget, not the date prefixes")
+    p.add_argument("--lists-from", help="take each question's ranked list from this run prefix's rows (their \"found\" list "
+                                         "if kept, else \"retrieved\"); default: the source rows' own")
     p.add_argument("--workers", type=int, default=6)
     args = p.parse_args()
     llm = OpenAI(base_url=GATEWAY, api_key="gateway", timeout=900, max_retries=2,
@@ -61,11 +65,13 @@ def main() -> None:
                 break
         return text
 
-    def redo(row: dict) -> dict:
-        kept = cut(row["retrieved"], args.budget, args.top_k)
+    def redo(row: dict, ranked: list[str]) -> dict:
+        kept = cut(ranked, args.budget, args.top_k, args.content)
         out = {**row, "retrieved": kept, "retrieved_chars": sum(len(m) for m in kept),
+               "retrieved_content_chars": sum(content_len(m) for m in kept),
                "source_retrieved_chars": row.get("retrieved_chars", sum(len(m) for m in row["retrieved"])),
                "cut": kept != row["retrieved"]}
+        out.pop("found", None)
         if not out["cut"]:
             return out                                   # same memories: the earlier answer and label stand
         answer = chat(ANSWER_MODEL, ANSWER.format(speakers=speakers[row["conversation_id"]], memories="\n".join(kept) or "(none)",
@@ -85,13 +91,20 @@ def main() -> None:
             dst = RESULTS / src.name.replace(args.source, args.to, 1)
             dst.mkdir(parents=True, exist_ok=True)
             (dst / "state.json").write_text(json.dumps({"ingested": {}, "timings": {}, "rebudget": {
-                "source": src.name, "budget": args.budget, "top_k": args.top_k}}))
+                "source": src.name, "budget": args.budget, "top_k": args.top_k, "content": args.content,
+                "lists_from": args.lists_from}}))
             path = dst / "answers.jsonl"
             done = {(r["conversation_id"], r["index"]) for r in map(json.loads, path.read_text().splitlines())} if path.exists() else set()
             todo = [r for r in map(json.loads, (src / "answers.jsonl").read_text().splitlines())
                     if (r["conversation_id"], r["index"]) not in done]
+            lists = {}
+            if args.lists_from:
+                other = RESULTS / src.name.replace(args.source, args.lists_from, 1) / "answers.jsonl"
+                lists = {(r["conversation_id"], r["index"]): r.get("found", r["retrieved"])
+                         for r in map(json.loads, other.read_text().splitlines())}
+            ranked = [lists[(r["conversation_id"], r["index"])] if lists else r.get("found", r["retrieved"]) for r in todo]
             with ThreadPoolExecutor(args.workers) as pool, path.open("a") as f:
-                for row in pool.map(redo, todo):
+                for row in pool.map(redo, todo, ranked):
                     f.write(json.dumps(row) + "\n")
                     f.flush()
             print(f"{dst.name}: {len(todo)} rows", flush=True)

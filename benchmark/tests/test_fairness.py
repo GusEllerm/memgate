@@ -199,3 +199,26 @@ def test_rag_rerank_returns_turns_not_windows():
     a = RagRerankAdapter.__new__(RagRerankAdapter)
     a.store, a._turns, a._lock = FakeHybridStore(turns, [(1, 3), (1, 4), (1, 0)]), {}, threading.Lock()
     assert [m.text for m in a.search("c", "q", 20)] == ["T3", "T4", "T0"]       # adjacent hits stay separate items
+
+
+def test_content_len_ignores_only_the_date_prefix():
+    from smbench.adapters import content_len
+    assert content_len("[said 1 May 2023; event May 2023] Mel adopted a dog") == len("Mel adopted a dog")
+    assert content_len("[said 1 May 2023] A: hi\nB: [not a prefix] hello") == len("A: hi\nB: [not a prefix] hello")
+    assert content_len("no prefix here") == len("no prefix here")
+
+
+def test_fit_budget_by_content_gives_small_items_their_prefix_back():
+    from smbench.adapters import content_len
+    facts = [f"[said {d} May 2023] " + "x" * 80 for d in range(1, 40)]      # ~19% of each item is prefix
+    by_chars, by_content = fit_budget(facts, 2000), fit_budget(facts, 2000, size=content_len)
+    assert sum(map(len, by_chars)) <= 2000 and sum(map(content_len, by_content)) <= 2000
+    assert len(by_content) > len(by_chars)                                    # more facts fit
+    assert sum(map(content_len, by_content)) >= 2000 - 1 - 80                 # filled to the budget
+    assert by_content[-1].startswith("[said")                               # a truncated item keeps its date
+    odd = fit_budget(facts, 2050, size=content_len)                         # 50 characters of room: below min_tail
+    assert len(odd) == 25 and not odd[-1].endswith("…")
+    big = [f"[said {d} May 2023] " + "word " * 100 for d in range(1, 5)]    # 500 content characters each
+    cut_one = fit_budget(big, 1300, size=content_len)                       # 2 whole, 300 of room: third truncated
+    assert len(cut_one) == 3 and cut_one[-1].endswith("…") and cut_one[-1].startswith("[said")
+    assert 1250 <= sum(map(content_len, cut_one)) <= 1300

@@ -83,8 +83,7 @@ class OpenVikingClient:
             return self._settled(session_id)
         for i in range(0, len(messages), 100):
             self.call("POST", f"/api/v1/sessions/{session_id}/messages/batch",
-                      {"messages": [{"role": "user", "content": text, "peer_id": peer, "created_at": at}
-                                    for text, at in messages[i:i + 100]]})
+                      {"messages": [message(m, peer) for m in messages[i:i + 100]]})
         commit = self.call("POST", f"/api/v1/sessions/{session_id}/commit", {})
         task_id = commit.get("task_id")
         if not task_id:
@@ -141,6 +140,12 @@ class OpenVikingClient:
             return json.loads(r.read()).get("version")
 
 
+def message(m: tuple, peer: str) -> dict:
+    """(text, created_at) as role=user from `peer`, or (text, created_at, role, peer) as given."""
+    text, at, role, from_peer = (*m, "user", peer) if len(m) == 2 else m
+    return {"role": role, "content": text, "peer_id": from_peer, "created_at": at}
+
+
 def to_memory(hit: dict) -> Memory:
     m = _DATE_IN_URI.search(hit.get("uri", ""))
     said = day(f"{m.group(1)}-{m.group(2)}-{m.group(3)}") if m else None
@@ -151,15 +156,29 @@ def to_memory(hit: dict) -> Memory:
 class OpenVikingAdapter:
     name = "openviking"
 
-    def __init__(self, run_id: str, base_url: str | None = None):
+    def __init__(self, run_id: str, base_url: str | None = None, roles: bool = False):
+        """`roles`: user and assistant turns as role=user and role=assistant, each from its own peer, the way
+        OpenViking's own importers replay chat logs (ingest/normalize.py); for user-assistant histories
+        (LongMemEval). Without it, every turn is role=user "Speaker: text" from one peer, its LoCoMo importer's
+        protocol for two people talking (D63 M4)."""
         self.ov = OpenVikingClient(base_url or os.environ.get("OPENVIKING_URL", "http://127.0.0.1:1933"),
                                    user=re.sub(r"[^A-Za-z0-9_-]", "-", run_id))
+        self.roles = roles
         self.tasks: dict[str, dict[str, int]] = {}
+
+    def _peers(self, conversation_id: str) -> list[str]:
+        return [conversation_id, f"{conversation_id}-assistant"] if self.roles else [conversation_id]
 
     def ingest_session(self, session: Session) -> None:
         cid = session.conversation_id
-        msgs = [(f"{t.speaker}: {t.text}", (session.when + timedelta(seconds=i)).isoformat())
-                for i, t in enumerate(session.turns)]
+        if self.roles:
+            human, assistant = self._peers(cid)
+            msgs = [(t.text, (session.when + timedelta(seconds=i)).isoformat(),
+                     "assistant" if t.speaker == "Assistant" else "user", assistant if t.speaker == "Assistant" else human)
+                    for i, t in enumerate(session.turns)]
+        else:
+            msgs = [(f"{t.speaker}: {t.text}", (session.when + timedelta(seconds=i)).isoformat())
+                    for i, t in enumerate(session.turns)]
         task = self.ov.store(f"{cid}-s{session.index}", cid, msgs)
         counts = self.tasks.setdefault(cid, {})
         counts[task.get("status", "?")] = counts.get(task.get("status", "?"), 0) + 1
@@ -174,9 +193,15 @@ class OpenVikingAdapter:
         return {"operations": self.tasks.get(conversation_id, {})}
 
     def search(self, conversation_id: str, query: str, k: int) -> list[Memory]:
-        return [to_memory(h) for h in self.ov.find([self.ov.peer_dir(conversation_id)], query, k)]
+        return [to_memory(h) for h in self.ov.find([self.ov.peer_dir(p) for p in self._peers(conversation_id)], query, k)]
 
     def describe(self) -> dict:
+        if self.roles:
+            return {"system": "openviking-roles", "openviking": self.ov.version(), "source": "volcengine/OpenViking 0.4.23 (pip)",
+                    "ingest": "one session per conversation session; user turns role=user from peer <conversation>, assistant "
+                              "turns role=assistant from peer <conversation>-assistant (OpenViking's chat-log importers), "
+                              "plain text, created_at = session date + i s; working memory off; commit and wait",
+                    "search": "find over both peers' memory directories, level 2 records, limit k, no threshold, no reranker"}
         return {"system": "openviking", "openviking": self.ov.version(), "source": "volcengine/OpenViking 0.4.23 (pip)",
                 "ingest": "one session per LoCoMo session, turns as role=user 'Speaker: text' with created_at = session date + i s, "
                           "peer memory per conversation, working memory off, types entities/events/preferences/profile; "

@@ -6,6 +6,8 @@ embedder (BAAI/bge-small-en-v1.5), so the memory system is the only thing that v
 
 from __future__ import annotations
 
+import re
+
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Protocol
@@ -104,6 +106,9 @@ def load_adapter(name: str, run_id: str, gateway: str, model: str) -> MemoryAdap
     if name == "openviking":
         from smbench.adapters.openviking import OpenVikingAdapter
         return OpenVikingAdapter(run_id=run_id)
+    if name == "openviking-roles":
+        from smbench.adapters.openviking import OpenVikingAdapter
+        return OpenVikingAdapter(run_id=run_id, roles=True)
     if name == "rag":
         from smbench.adapters.rag import RagAdapter
         return RagAdapter(run_id=run_id)
@@ -128,21 +133,32 @@ def clip(text: str, limit: int) -> str:
     return (cut[:space] if space > len(cut) // 2 else cut) + "…"
 
 
-def fit_budget(texts: list[str], budget: int, min_tail: int = 200) -> list[str]:
+_DATE_PREFIX = re.compile(r"^\[[^\]\n]*\] ?")
+
+
+def content_len(text: str) -> int:
+    """Length of a rendered memory without the "[said …; event …]" prefix the harness adds (`Memory.render`)."""
+    m = _DATE_PREFIX.match(text)
+    return len(text) - (m.end() if m else 0)
+
+
+def fit_budget(texts: list[str], budget: int, min_tail: int = 200, size=len) -> list[str]:
     """Rendered memories in rank order filling exactly `budget` characters: whole items while they fit, then
     the next one truncated at a word boundary (marked "…") if at least `min_tail` characters remain (or if
     nothing fits whole). Never over the budget, so systems whose items are large (an EverOS episode is about
-    1,900 characters) get as much text as systems with small ones, not one item fewer."""
+    1,900 characters) get as much text as systems with small ones, not one item fewer. `size=content_len`
+    counts content only, so the date prefixes (13–20% of a fact list, 1–4% of windows and episodes) don't
+    count against the budget (D65)."""
     out, used = [], 0
     for t in texts:
         room = budget - used
         if room <= 0:
             break
-        if len(t) <= room:
+        if size(t) <= room:
             out.append(t)
-            used += len(t)
+            used += size(t)
             continue
         if room >= min_tail or not out:
-            out.append(clip(t, room))
+            out.append(clip(t, room + len(t) - size(t)))
         break
     return out
