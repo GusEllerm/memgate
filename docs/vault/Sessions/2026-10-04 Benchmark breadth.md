@@ -166,7 +166,7 @@ From `benchmark/` (`scripts/jobs.py list` for live state, logs in `results/jobs/
 | gateway | running | ALCF gateway: 12 concurrent at the weekend (D50), 6 from Monday 00:11 (D61) |
 | labels-on | done | memgate on LoCoMo, filtered and unfiltered question passes on the shared bank (`labels-fair-2026-10-04`) |
 | ov-selective | done | OpenViking selective re-ingest with opaque peers (`sel-env-ov-2026-10-04c`), then paraphrase, indirect and multi probes |
-| lme5-rag (done), lme5-ragplus (done), lme5-rerank (D58, done), lme5-mem0 (done), lme5-hindsight, lme5-ov (done), lme5b-ev (restarted 21:10 after D59) | running | LongMemEval, 30 questions (D56); rag-plus and Hindsight restarted 19:05 (D57) |
+| lme5-rag, lme5-ragplus, lme5-rerank (D58), lme5-mem0, lme5-ov: done; lme5-hindsight (22/30), lme5b-ev (16/30) | **paused 07:25 Monday** (Gus heading to the office) | LongMemEval, 30 questions (D56); rag-plus and Hindsight restarted 19:05 (D57) |
 | eq6000-a, eq6000-b, eq6000-fix | done | The 6,000-character LoCoMo point (`eqbudget6000-2026-10-04`, D57 M4, D60): a: rag, rag-plus, rag-rerank, then EverOS cut from its stored lists; b: Mem0, OpenViking, Hindsight, each a fresh k = 50 search from its original stores |
 | ragplus2-locomo | done | rag-plus LoCoMo re-searched with the D57 windows (`ragplus2-2026-10-04`), then its 2,500 budget re-answer |
 | eq2500-hs-m0, eq2500-rag, eq2500-ov, eq2500-ev (and the split eq2500-hs, eq2500-m0) | done | Equal-budget re-answers at 2,500 characters (D54) for Hindsight, Mem0, rag, OpenViking, EverOS (`eqbudget2500-2026-10-04`); rag-plus's comes from ragplus2-locomo |
@@ -186,4 +186,13 @@ From `benchmark/` (`scripts/jobs.py list` for live state, logs in `results/jobs/
 
 ## To resume
 
-Every LoCoMo, LongMemEval and rebudget run resumes where it stopped (state.json and answers.jsonl): re-run the job's command (`jobs.json` keeps it). Servers, from `benchmark/`: `scripts/serve_hindsight.sh`; memgate's `scripts/serve_hindsight_gated.sh` (port 8890); `scripts/serve_openviking.sh` with `OPENVIKING_WORKSPACE=results/openviking/main` (1933); `scripts/serve_everos.sh` with `EVEROS_ROOT=results/everos/main` (8420); embeddings `python -m smbench.embedserver` (8412) and `--port 8413 --pad-to 1024`; the gateway as the detached job "gateway".
+**Paused Monday 07:25** with two LongMemEval runs unfinished: Hindsight 22/30 (`lme5-2026-10-04-hindsight-s0..2`) and EverOS 16/30 (`lme5b-2026-10-04-everos-s0..1`). Everything else is complete. Where they stopped: Hindsight s0 and s1 had ingested their current question (waiting on consolidation), s2 was at session 7 of 72e3ee87 (a re-sent session replaces itself: same document ID); EverOS s0 at 5025383b session 29, which EverOS had already extracted, so it was added to state.json by hand to avoid a duplicate (backup in the session scratchpad); EverOS s1 at 7405e8b1 session 23, 12 messages received but not flushed (EverOS de-duplicates a re-send of unflushed messages).
+
+1. From `benchmark/`, check the servers answer: gateway 8411 (restart with `python3 scripts/jobs.py stop gateway` then `start gateway "exec $HOME/.local/bin/uv run smbench-gateway"`; 6 concurrent on weekdays), Hindsight 8888, EverOS 8420 (`curl -s 127.0.0.1:8420/health`: cascade healthy, pending 0), embeddings 8412 and 8413. If the machine slept or changed network, restart the gateway first.
+2. Resume (each skips what is done):
+   - `python3 scripts/jobs.py start lme5-hindsight "source scripts/bench_env.sh && SMBENCH_EXTRA_ARGS=\"--k 50 --budget 6000\" scripts/run_lme.sh hindsight lme5-2026-10-04 datasets/longmemeval/subset-5per-type-seed0.json 3"`
+   - `python3 scripts/jobs.py start lme5b-ev "source scripts/bench_env.sh && SMBENCH_EXTRA_ARGS=\"--k 50 --budget 6000\" SMBENCH_VENV=mem0 scripts/run_lme.sh everos lme5b-2026-10-04 datasets/longmemeval/subset-5per-type-seed0.json 2"`
+3. Watch with `python3 scripts/jobs.py watch`. Remaining at the last pace: Hindsight about 2 h per question per shard (8 questions over 3 shards, about 6 h), EverOS about 1 h (14 over 2 shards, about 7 h).
+4. Then: summarise LongMemEval for all seven systems; open decisions for Gus are listed under D63 (content-only budget; LongMemEval roles for OpenViking and EverOS).
+
+Servers, if they need starting: `scripts/serve_hindsight.sh`; memgate's `scripts/serve_hindsight_gated.sh` (8890); `scripts/serve_openviking.sh` with `OPENVIKING_WORKSPACE=results/openviking/main` (1933); the EverOS server as the job "everos-server" (`EVEROS_ROOT=results/everos/main scripts/serve_everos.sh`, 8420); embeddings `python -m smbench.embedserver` (8412) and `--port 8413 --pad-to 1024`.
