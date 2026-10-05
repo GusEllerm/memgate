@@ -91,6 +91,24 @@ Each row is Claude's call, made without Gus. Status is "proposed" until Gus rule
 | D65 | **The two optional re-runs (D63), Gus: "Lets do those reruns if they add validation value".** (1) **Content-only budget: run.** The LoCoMo conclusion rests on comparisons where date prefixes cost fact lists 13–20% of the budget and windows 1–4%; re-cutting with the prefixes not counted tests it. 5,000 content characters, the largest every system fills from its stored k = 50 lists on nearly every question (short of it: Hindsight 20, Mem0 3, rag-plus 9, rag 164, rag-rerank 113 of 1,540; shortfalls work against plain retrieval); EverOS from its k = 20 lists; `eqcontent5000-2026-10-04` (`fit_budget(size=content_len)`, `rebudget --content --lists-from`). (2) **LongMemEval with real roles for OpenViking: not run.** A smoke test showed OpenViking's peer-memory policy extracts nothing from role=assistant turns (the assistant's peer stayed empty, its recommendation lost), so real roles would drop what single-session-assistant questions ask; doing it properly needs a user per question with self memory on, a different isolation design. The concern it was meant to test, assistant suggestions filed as user preferences, was checked directly instead: OpenViking's preference records for the five preference questions read as the user's own statements, and its misses look like finding one preference among 16–27. EverOS not re-run either (its search reads only the user's episodes). `openviking-roles` is kept as an adapter option | Validation value per Gus's condition | Running both regardless | — |
 | D3 | The sweep uses five background agents: three for research (new systems; feasibility of the earlier deep-dive candidates, two groups) and two read-only fairness reviewers (LoCoMo harness, selective harness). Claude verifies every finding before acting on it | Gus asked for a multi-agent sweep; reviewers independent of the code's author catch assumptions the author can't see | One agent per system (too many); Claude alone (no independent review) | — |
 
+## Review with Gus (2026-10-05)
+
+Gus reviewed the decisions above as questions on Monday afternoon:
+
+| Question | Ruling |
+| --- | --- |
+| Which LoCoMo number leads (D19, D54, D60, D65) | **6,000 characters of equal text**; k = 20 shown beside it as "each system as shipped" |
+| Hindsight alone gets LongMemEval's question date (D57) | **Re-answer Hindsight's 30 questions without it** and report both |
+| LongMemEval size (D44, D56) | Keep 30 for now |
+| Systems to add (D2, D28–D30, D46) | **Full context on LoCoMo** as a ceiling reference |
+| OpenViking and EverOS get every LongMemEval turn as role=user (D65) | Accept and disclose |
+| Selective suite design (D7, D21–D27) | Accept all |
+| Harness fixes from the reviews (D8–D16, D47, D53, D57, D63) | Accept all |
+| Benchmark page (D39) | Update after the date check and full context |
+| Ingest noise (D17) | **Re-ingest LoCoMo once more for Hindsight, Mem0 and rag-plus** to get run-to-run intervals |
+| Branch (D1) | Keep local for now |
+| Infrastructure and incidents | Accept all |
+
 ## Log
 
 - Branch created; agents launched.
