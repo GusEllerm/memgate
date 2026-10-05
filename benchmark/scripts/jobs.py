@@ -79,13 +79,25 @@ def start(name: str, command: str) -> None:
     print(f"started {name} (pid {proc.pid})")
 
 
-def stop(name: str) -> None:
+def stop(name: str, wait: float = 120) -> None:
+    """SIGTERM the job's whole session and wait (up to `wait` s) until its process has exited, so a restart
+    under the same name isn't refused while the old one shuts down (the gateway drains requests for a while;
+    starting too early left it down for half a minute, 2026-10-05, D61)."""
     job = load()[name]
     try:
         os.killpg(job["pid"], signal.SIGTERM)          # the job's whole session
-        print(f"stopped {name}")
     except OSError as e:
         print(f"{name}: {e}")
+        return
+    deadline = time.monotonic() + wait
+    while time.monotonic() < deadline:
+        try:
+            os.kill(job["pid"], 0)
+        except OSError:
+            print(f"stopped {name}")
+            return
+        time.sleep(0.5)
+    print(f"{name}: still running after {wait:.0f} s")
 
 
 def show() -> None:
