@@ -31,5 +31,7 @@ export EVEROS_LLM__TIMEOUT_SECONDS=1200
 export EVEROS_EMBEDDING__MODEL=BAAI/bge-small-en-v1.5
 export EVEROS_EMBEDDING__BASE_URL=${SMBENCH_EMBED_1024:-http://127.0.0.1:8413/v1}
 export EVEROS_EMBEDDING__API_KEY=local
-ulimit -n 4096 || true
+# LanceDB keeps a file open per table version; after a day of runs on one root the server held 4,153 files and
+# its indexer failed with "Too many open files" (2026-10-04, D59), so the limit is set well above that.
+ulimit -n 65536 || ulimit -n 16384 || true
 exec .venvs/everos/bin/everos server start --root "$root" --port "${EVEROS_PORT:-8420}"

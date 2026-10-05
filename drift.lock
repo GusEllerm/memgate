@@ -143,7 +143,7 @@ sig = "81148524d7d614a1"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/scripts/serve_everos.sh"
-sig = "8f9717f4e7c591ab"
+sig = "c6bf37ec9e5a5d97"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
