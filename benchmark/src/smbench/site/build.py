@@ -37,8 +37,9 @@ def normalise(run: dict, benchmark: dict) -> dict:
     report = json.loads(Path(run["report"]).read_text())
     by_name = {c["name"].lower(): str(c["id"]) for c in benchmark.get("categories", [])}
     if run["format"] == "aggregate":
-        systems = {sid: (v["scores"], v.get("per_conversation", {})) for sid, v in report["systems"].items()}
-        paired = report.get("paired")
+        # "system@prefix" (taken from another run, e.g. hindsight@fair-2026-10-04) is shown as the system itself
+        systems = {sid.split("@")[0]: (v["scores"], v.get("per_conversation", {})) for sid, v in report["systems"].items()}
+        paired = report.get("paired") if isinstance(report.get("paired"), dict) else None
     elif run["format"] == "pilot":
         systems = {sid: (report[sid]["scores"], {}) for sid in ("hindsight", "mem0") if sid in report}
         p = report.get("paired", {})

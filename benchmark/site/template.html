@@ -6,7 +6,7 @@
 :root{
   --bg:#F4F6F3; --surface:#FFFFFF; --ink:#16201C; --muted:#56625C; --faint:#8A948F; --line:#DCE2DD; --grid:#E8ECE8;
   --accent:#1E5566; --accent-soft:#E2EEF1; --chip:#EEF1EE;
-  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#7b5bd6; --s6:#d6457f; --s7:#5b6b78; --s8:#9a7b4f; --s9:#1E5566;
   --display:"Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
   --body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -16,14 +16,14 @@
     color-scheme:dark;
     --bg:#101412; --surface:#171C1A; --ink:#E4EAE6; --muted:#9BA69F; --faint:#6E7872; --line:#29312D; --grid:#222926;
     --accent:#86C0CF; --accent-soft:#1B2B30; --chip:#1F2522;
-    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#9a7ef0; --s6:#e8649a; --s7:#8597a5; --s8:#c09a63; --s9:#86C0CF;
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#101412; --surface:#171C1A; --ink:#E4EAE6; --muted:#9BA69F; --faint:#6E7872; --line:#29312D; --grid:#222926;
   --accent:#86C0CF; --accent-soft:#1B2B30; --chip:#1F2522;
-  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#9a7ef0; --s6:#e8649a; --s7:#8597a5; --s8:#c09a63; --s9:#86C0CF;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:15.5px/1.55 var(--body);padding-inline:20px;padding-block:0 64px}
@@ -167,8 +167,9 @@ const pct = x => x == null ? "–" : (Math.round(x * 1000 + 1e-9) / 10).toFixed(
 const sys = Object.fromEntries(DATA.systems.map(x => [x.id, x]));
 const bench = Object.fromEntries(DATA.benchmarks.map(x => [x.id, x]));
 const color = id => sys[id] && sys[id].slot ? `var(--s${sys[id].slot})` : "var(--faint)";
-const STATUS_ICON = { complete: "●", benchmarked: "●", "in design": "◐", "in progress": "◐", "adapter planned": "○", planned: "○", "not scheduled": "·" };
-const status = t => el("span", { class: "status" }, el("i", { text: STATUS_ICON[t] || "○", "aria-hidden": "true" }), t);
+const STATUS_ICON = { complete: "●", benchmarked: "●", baseline: "●", running: "◐", "in design": "◐", "in progress": "◐", "adapter planned": "○", planned: "○", "back burner": "○", "not scheduled": "·", excluded: "×" };
+const statusIcon = t => STATUS_ICON[t] || (t.startsWith("complete") ? "●" : "○");
+const status = t => el("span", { class: "status" }, el("i", { text: statusIcon(t), "aria-hidden": "true" }), t);
 const swatch = id => el("span", { class: "swatch", style: `background:${color(id)}` });
 const publishedFor = (benchmarkId, sid) => DATA.published.filter(p => p.benchmark === benchmarkId && p.system === sid);
 const pubValue = (p, key) => { const v = key === "overall" ? p.overall : p.categories?.[key]; return v == null ? null : v / 100; };
@@ -177,8 +178,8 @@ const PUB_KIND = { paper: "paper", vendor: "vendor claim" };
 /* header */
 $("#summary").textContent = DATA.summary;
 $("#meta").append(el("span", { text: `Updated ${DATA.updated}` }),
-  el("span", { text: `${DATA.systems.filter(x => x.status === "benchmarked").length} of ${DATA.systems.length} systems benchmarked` }),
-  el("span", { text: `${DATA.benchmarks.filter(b => b.status === "complete").length} of ${DATA.benchmarks.length} benchmarks complete` }));
+  el("span", { text: `${DATA.systems.filter(x => x.role === "Memory system" && x.status === "benchmarked").length} memory systems and ${DATA.systems.filter(x => x.role === "Baseline").length} plain-retrieval baselines benchmarked` }),
+  el("span", { text: `${DATA.benchmarks.filter(b => b.status.startsWith("complete")).length} of ${DATA.benchmarks.length} benchmarks complete` }));
 $("#footer-updated").textContent = `Data as of ${DATA.updated}.`;
 
 /* headline cards */
@@ -290,7 +291,7 @@ function renderRun() {
     el("div", { class: "panel-head" },
       el("h3", { text: `${b.name}: ${run.kind.toLowerCase()} run, ${run.date}` }),
       el("div", { class: "meta" }, el("span", { text: run.scope }), el("span", { text: `wall time ${run.wall_time}` }),
-        el("span", { text: `${run.requests.toLocaleString()} requests, ${run.failed} failed` })),
+        run.requests != null ? el("span", { text: `${run.requests.toLocaleString()} requests, ${run.failed} failed` }) : null),
       el("p", { text: run.conclusion })),
     dotChart(run, res));
   const head = el("tr", {}, el("th", { text: "System" }), el("th", { class: "n", text: "Overall" }),
@@ -366,7 +367,7 @@ $("#runs-table").append(
   el("tbody", {}, ...DATA.runs.map(r => el("tr", {},
     el("td", { class: "mono small", text: r.date }), el("td", { text: bench[r.benchmark]?.name || r.benchmark }), el("td", { text: r.kind }),
     el("td", { class: "small", text: r.scope }), el("td", { class: "small", text: r.wall_time }),
-    el("td", { class: "n", text: `${r.requests.toLocaleString()} (${r.failed} failed)` }), el("td", { class: "small muted", text: r.tokens })))));
+    el("td", { class: "n", text: r.requests != null ? `${r.requests.toLocaleString()} (${r.failed} failed)` : "–" }), el("td", { class: "small muted", text: r.tokens })))));
 $("#findings-list").append(...[...DATA.findings].sort((a, b) => b.date.localeCompare(a.date))
   .map(f => el("li", {}, el("span", { class: "mono small muted", text: f.date }), el("span", { text: f.text }))));
 </script>

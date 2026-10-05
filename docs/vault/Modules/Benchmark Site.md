@@ -25,9 +25,9 @@ The built page, benchmark/site/build/smbench.html, is gitignored.
 ## How to update
 
 1. **Edit `benchmark/site/registry.json`:**
-   - a memory system goes in `systems`; its `slot` (1–4) fixes its chart colour;
+   - a memory system goes in `systems`; its `slot` (1–9, or null for grey) fixes its chart colour;
    - a benchmark goes in `benchmarks`, with its categories;
-   - a run goes in `runs`, pointing at its report JSON; `headline: true` puts it at the top of the page;
+   - a run goes in `runs`, pointing at its report JSON (or `null` while it is running); `headline: true` puts it at the top of the page; `requests` may be null when not counted;
    - vendor or paper figures go in `published`, each with a `kind` of `paper` or `vendor`. They appear inline in that benchmark's results, as a hollow ○ (paper) or ◇ (vendor claim) in the system's colour on the chart, and as indented rows under the system in the table;
    - dated lessons go in `findings`;
    - fixed settings go in `protocol`.
@@ -39,7 +39,7 @@ The built page, benchmark/site/build/smbench.html, is gitignored.
 ## Report formats
 
 `normalise` reads two formats:
-- **`aggregate`:** the output of `benchmark/src/smbench/locomo/aggregate.py`.
+- **`aggregate`:** the output of `benchmark/src/smbench/locomo/aggregate.py`; a system named `system@prefix` (taken from another run) is shown as the system itself. The LongMemEval report (`reports/longmemeval-lme5-2026-10-04.json`) is written in the same shape, its scores keyed by the lowercased category names.
 - **`pilot`:** the early single-conversation report.
 
 Category scores are matched to the benchmark's categories by name. A new benchmark whose report looks different needs a new format branch in `normalise`.
@@ -47,6 +47,6 @@ Category scores are matched to the benchmark's categories by name. A new benchma
 ## Design
 
 - **Results:** a dot at each accuracy with its 95% interval, per category and system, plus a table with the same numbers.
-- **Colours:** each system keeps one colour across every chart. Hindsight, Mem0, Falda and AgentCore take slots 1–4, and the palette was validated for colour-blind separation in light and dark.
+- **Colours:** each system keeps one colour across every chart. Since 2026-10-05: Hindsight, Mem0, OpenViking, EverOS, rag-plus, rag-rerank, rag, full context and memgate take slots 1–9; controls and checks are grey. Slots 1–4 were validated for colour-blind separation in light and dark; slots 5–9 (violet, raspberry, slate, bronze, the page accent) were not.
 - **Accessibility:** aqua and yellow fall below 3:1 contrast on light, so every chart has a legend, labels and a table view.
 - **Tooltips:** on every dot, reachable by keyboard.

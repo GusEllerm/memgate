@@ -97,13 +97,18 @@ sig = "50b1092f76bca827"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
+target = "benchmark/reports/longmemeval-lme5-2026-10-04.json"
+sig = "c18f0089bffe34b1"
+
+[[bindings]]
+doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/site/registry.json"
-sig = "ddef8eb17427dfe3"
+sig = "0250b5b2d1e0360b"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/site/template.html"
-sig = "06aef69f801f374f"
+sig = "00bdb9ed020f4155"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
@@ -118,7 +123,7 @@ sig = "a35d2274ba53ac1b"
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/src/smbench/site/build.py#normalise"
-sig = "cd1651d8ee453860"
+sig = "6d76809e0622d1bc"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"

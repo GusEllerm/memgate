@@ -104,7 +104,7 @@ Gus reviewed the decisions above as questions on Monday afternoon:
 | OpenViking and EverOS get every LongMemEval turn as role=user (D65) | Accept and disclose |
 | Selective suite design (D7, D21–D27) | Accept all |
 | Harness fixes from the reviews (D8–D16, D47, D53, D57, D63) | Accept all |
-| Benchmark page (D39) | Update after the date check and full context |
+| Benchmark page (D39) | Update after the date check and full context; Gus then asked for it at once: **republished 2026-10-05 16:10** (version 3) with the equal-text, content-only, as-shipped and labels-on LoCoMo runs, LongMemEval and the selective result; full context and the second ingest marked as running |
 | Ingest noise (D17) | **Re-ingest LoCoMo once more for Hindsight, Mem0 and rag-plus** to get run-to-run intervals |
 | Branch (D1) | Keep local for now |
 | Infrastructure and incidents | Accept all |
