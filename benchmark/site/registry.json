@@ -1,7 +1,7 @@
 {
  "title": "smbench",
  "summary": "Benchmarks for selective agent memory: memory systems and plain-retrieval baselines compared under one fixed protocol, so the memory layer is the only thing that varies. LoCoMo and LongMemEval measure efficacy; the selective-memory suite measures leaks.",
- "updated": "2026-10-05",
+ "updated": "2026-10-06",
  "protocol": [
   {
    "label": "Answer and memory-system model",
@@ -314,14 +314,14 @@
    "date": "2026-10-04",
    "kind": "Equal text, 6,000 characters",
    "headline": true,
-   "report": "reports/locomo-eqbudget6000-fullcontext-2026-10-05.json",
+   "report": "reports/locomo-eqbudget6000-falda-2026-10-06.json",
    "format": "aggregate",
-   "scope": "10 conversations, 1,540 questions; every system's list filled to 6,000 characters (EverOS from its stored lists, the others a fresh k = 50 search); full context shown as the ceiling reference",
+   "scope": "10 conversations, 1,540 questions; every system's list filled to 6,000 characters (EverOS from its stored lists, the others a fresh k = 50 search); full context shown as the ceiling reference; Falda (added 2026-10-06) from its own /recall at its default 6,000 characters, then the same 6,000-character cut (date prefixes count, so its tail is cut on every question)",
    "wall_time": "about 6 h",
    "requests": null,
    "failed": null,
    "tokens": "Answers and judging only; extraction from the systems' stores",
-   "conclusion": "At equal text, plain retrieval keeps pace: rag-plus 72.9%, Mem0 72.4% (equivalent within ±3), rag-rerank 71.4%, Hindsight 70.0%, EverOS 68.7%, rag 66.3%, OpenViking 57.3%. Full context, the whole conversation (about 91,000 characters), reaches 74.3%, only 1.4 points above rag-plus."
+   "conclusion": "At equal text, plain retrieval keeps pace: rag-plus 72.9%, Mem0 72.4% (equivalent within ±3), rag-rerank 71.4%, Hindsight 70.0%, EverOS 68.7%, rag 66.3%, OpenViking 57.3%. Full context, the whole conversation (about 91,000 characters), reaches 74.3%, only 1.4 points above rag-plus. Falda, added 2026-10-06, scores 49.2%, last and 8.1 points below OpenViking, chiefly on temporal questions (32.7%)."
   },
   {
    "id": "longmemeval-lme5-2026-10-04",
@@ -512,6 +512,10 @@
   }
  ],
  "findings": [
+  {
+   "date": "2026-10-06",
+   "text": "Falda, self-hosted from its hosted service's code on the same model and embedder, scores 49.2% on LoCoMo at 6,000 characters: last of the eight systems, 8.1 points below OpenViking (95% interval 5.1–11.3). It trails most on temporal questions (32.7% against 71–82%). Its distillation never sees dates; a memory's provenance is its whole 20-turn window, so most are dated with a range of sessions; and it keeps few memories (101 for conv-26's 419 turns), so its search returns over a third of the store on every question. Single-hop questions: 61.5% (others 59–84%)."
+  },
   {
    "date": "2026-10-05",
    "text": "A second ingest moves Mem0 by −2.5 points and Hindsight by +1.0 (about 17% of answers change verdict; single conversations move up to 10 points), against −0.3 for rag-plus, whose ingest uses no model. The top systems' differences at equal text are within this noise; averaged over two ingests, rag-plus 72.8%, Mem0 71.2%, Hindsight 70.5%."
