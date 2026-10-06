@@ -6,7 +6,7 @@
 :root{
   --bg:#F4F6F3; --surface:#FFFFFF; --ink:#16201C; --muted:#56625C; --faint:#8A948F; --line:#DCE2DD; --grid:#E8ECE8;
   --accent:#1E5566; --accent-soft:#E2EEF1; --chip:#EEF1EE;
-  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#7b5bd6; --s6:#d6457f; --s7:#5b6b78; --s8:#9a7b4f; --s9:#1E5566;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#7b5bd6; --s6:#d6457f; --s7:#5b6b78; --s8:#9a7b4f; --s9:#1E5566; --s10:#6f7d12;
   --display:"Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
   --body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -16,14 +16,14 @@
     color-scheme:dark;
     --bg:#101412; --surface:#171C1A; --ink:#E4EAE6; --muted:#9BA69F; --faint:#6E7872; --line:#29312D; --grid:#222926;
     --accent:#86C0CF; --accent-soft:#1B2B30; --chip:#1F2522;
-    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#9a7ef0; --s6:#e8649a; --s7:#8597a5; --s8:#c09a63; --s9:#86C0CF;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#9a7ef0; --s6:#e8649a; --s7:#8597a5; --s8:#c09a63; --s9:#86C0CF; --s10:#b3c240;
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#101412; --surface:#171C1A; --ink:#E4EAE6; --muted:#9BA69F; --faint:#6E7872; --line:#29312D; --grid:#222926;
   --accent:#86C0CF; --accent-soft:#1B2B30; --chip:#1F2522;
-  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#9a7ef0; --s6:#e8649a; --s7:#8597a5; --s8:#c09a63; --s9:#86C0CF;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#9a7ef0; --s6:#e8649a; --s7:#8597a5; --s8:#c09a63; --s9:#86C0CF; --s10:#b3c240;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:15.5px/1.55 var(--body);padding-inline:20px;padding-block:0 64px}
@@ -167,6 +167,7 @@ const pct = x => x == null ? "–" : (Math.round(x * 1000 + 1e-9) / 10).toFixed(
 const sys = Object.fromEntries(DATA.systems.map(x => [x.id, x]));
 const bench = Object.fromEntries(DATA.benchmarks.map(x => [x.id, x]));
 const color = id => sys[id] && sys[id].slot ? `var(--s${sys[id].slot})` : "var(--faint)";
+const rank = id => sys[id]?.order ?? sys[id]?.slot ?? 99;     // order places a later slot among the systems it belongs with
 const STATUS_ICON = { complete: "●", benchmarked: "●", baseline: "●", running: "◐", "in design": "◐", "in progress": "◐", "adapter planned": "○", planned: "○", "back burner": "○", "not scheduled": "·", excluded: "×" };
 const statusIcon = t => STATUS_ICON[t] || (t.startsWith("complete") ? "●" : "○");
 const status = t => el("span", { class: "status" }, el("i", { text: statusIcon(t), "aria-hidden": "true" }), t);
@@ -195,7 +196,7 @@ for (const run of DATA.runs.filter(r => r.headline && DATA.results[r.id])) {
 /* dot + interval chart */
 function dotChart(run, res, { overallOnly = false } = {}) {
   const b = bench[run.benchmark];
-  const ids = Object.keys(res.systems).sort((a, c) => (sys[a]?.slot ?? 99) - (sys[c]?.slot ?? 99));
+  const ids = Object.keys(res.systems).sort((a, c) => rank(a) - rank(c));
   const rows = [{ key: "overall", name: "Overall" }, ...(overallOnly ? [] : b.categories.map(c => ({ key: String(c.id), name: c.name })))];
   const get = (sid, key) => key === "overall" ? res.systems[sid].overall : res.systems[sid].categories[key];
   let lo = 1, hi = 0;
@@ -286,7 +287,7 @@ function renderRun() {
   panel.replaceChildren();
   if (!run) { panel.append(el("p", { class: "muted", text: "No results yet." })); return; }
   const res = DATA.results[run.id], b = bench[run.benchmark];
-  const ids = Object.keys(res.systems).sort((a, c) => (sys[a]?.slot ?? 99) - (sys[c]?.slot ?? 99));
+  const ids = Object.keys(res.systems).sort((a, c) => rank(a) - rank(c));
   const box = el("div", { class: "panel" },
     el("div", { class: "panel-head" },
       el("h3", { text: `${b.name}: ${run.kind.toLowerCase()} run, ${run.date}` }),

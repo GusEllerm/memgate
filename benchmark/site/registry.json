@@ -86,6 +86,18 @@
    "notes": "Episodes are about 1,900 characters, so k = 20 gives it several times the text of the others. Projects don't isolate its index: owners must be unique."
   },
   {
+   "id": "falda",
+   "name": "Falda",
+   "slot": 10,
+   "version": "falda-hosted ffbc238 (self-hosted, PGlite)",
+   "family": "Tiered memory: distilled atoms, episode scenes, core (Postgres + pgvector)",
+   "role": "Memory system",
+   "status": "running",
+   "url": "https://github.com/ryanchard/falda-hosted",
+   "notes": "Self-hosted from the hosted service's code, on the same model and embedder as every system. Distils 20 turns per pass; searched with its own /recall at a 6,000-character budget (its default). A pass fails when the model returns a memory type outside Falda's five; Falda retries it, and the adapter asks again for a window whose job dies.",
+   "order": 4.5
+  },
+  {
    "id": "rag-plus",
    "name": "rag-plus",
    "slot": 5,
@@ -161,17 +173,6 @@
    "status": "benchmarked",
    "url": "",
    "notes": ""
-  },
-  {
-   "id": "falda",
-   "name": "Falda",
-   "slot": null,
-   "version": "public: ryanchard/falda ab90afe",
-   "family": "Tiered memory (SQLite); hosted version on Postgres",
-   "role": "Candidate",
-   "status": "back burner",
-   "url": "https://github.com/ryanchard/falda-plugins",
-   "notes": "The hosted server code isn't public (checked 2026-10-05)."
   },
   {
    "id": "honcho",

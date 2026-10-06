@@ -254,3 +254,15 @@ def test_falda_pass_events_read_from_the_log(tmp_path):
     assert [e["turns"] for e in passes_reported(log, "a:self", 0)] == [20, 0]
     assert [e["turns"] for e in passes_reported(log, "a:self", offset)] == [0]
     assert episode_id("conv-26-s1").startswith("episode:") and len(episode_id("conv-26-s1")) == len("episode:") + 24
+
+
+def test_lme_pairs_count_disagreements_and_holm_adjusts():
+    from smbench.longmemeval.aggregate import holm, paired
+    row = lambda q, ok: {"question_id": q, "correct": ok}
+    a = [row("q1", True), row("q2", True), row("q3", False), row("q4", None)]     # unjudged counts as wrong
+    b = [row("q1", True), row("q2", False), row("q3", True), row("q4", True), row("q5", True)]
+    p = paired(a, b, resamples=200)
+    assert (p["n"], p["only_first_correct"], p["only_second_correct"], p["diff"]) == (4, 1, 2, -0.25)
+    pairs = [{"mcnemar_p": 0.01}, {"mcnemar_p": 0.04}, {"mcnemar_p": 0.03}]
+    holm(pairs)
+    assert [x["mcnemar_p_holm"] for x in pairs] == [0.03, 0.06, 0.06]             # 3×0.01, max(2×0.03, ·), max(1×0.04, 0.06)
