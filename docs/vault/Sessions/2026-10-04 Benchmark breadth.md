@@ -236,6 +236,7 @@ From `benchmark/` (`scripts/jobs.py list` for live state, logs in `results/jobs/
 | Falda's LoCoMo report: its 6,000 point added to the headline report; 2,500 and content-only 5,000 by `rebudget` from its lists | falda-locomo | D67 |
 | An independent review of the Falda integration and the 60-question pool | the above | Gus's standing request |
 | Republish the artifact | the reports | |
+| A FALDA diagnostic for Gus and Ryan: failed passes by invented type, dead jobs, stalled stores with their stuck windows and the turns left undistilled (server logs, `falda.distill_jobs`) | all FALDA runs | D69 ruling |
 
 ## To resume
 
