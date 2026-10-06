@@ -222,3 +222,35 @@ def test_fit_budget_by_content_gives_small_items_their_prefix_back():
     cut_one = fit_budget(big, 1300, size=content_len)                       # 2 whole, 300 of room: third truncated
     assert len(cut_one) == 3 and cut_one[-1].endswith("…") and cut_one[-1].startswith("[said")
     assert 1250 <= sum(map(content_len, cut_one)) <= 1300
+
+
+def test_falda_tenant_names_are_valid_and_distinct():
+    import re
+    from smbench.adapters.falda import tenant_name
+    ok = re.compile(r"^[a-z0-9][a-z0-9._@-]{0,127}$")
+    a, b = tenant_name("Fair-2026-10-04-falda-conv-26", "conv-26"), tenant_name("fair-2026-10-04-falda-conv-30", "conv-30")
+    assert ok.match(a) and ok.match(b) and a != b and a == a.lower()
+    long = tenant_name("x" * 200, "q1")
+    assert ok.match(long) and len(long) <= 128
+
+
+def test_falda_said_renders_one_date_or_a_range():
+    from datetime import datetime
+    from smbench.adapters.falda import said
+    assert said([]) is None
+    assert said([datetime(2023, 5, 8, 13), datetime(2023, 5, 8, 18)]) == "8 May 2023"
+    assert said([datetime(2023, 6, 9), datetime(2023, 5, 8)]) == "8 May 2023 to 9 June 2023"
+
+
+def test_falda_pass_events_read_from_the_log(tmp_path):
+    import json
+    from smbench.adapters.falda import episode_id, passes_reported
+    log = tmp_path / "falda.log"
+    log.write_text("boot line\n" + json.dumps({"event": "distill.pass", "store_key": "a:self", "status": "done", "turns": 20}) + "\n")
+    offset = log.stat().st_size
+    with log.open("a") as f:
+        f.write(json.dumps({"event": "distill.pass", "store_key": "b:self", "status": "done", "turns": 7}) + "\n")
+        f.write(json.dumps({"event": "distill.pass", "store_key": "a:self", "status": "done", "turns": 0}) + "\n")
+    assert [e["turns"] for e in passes_reported(log, "a:self", 0)] == [20, 0]
+    assert [e["turns"] for e in passes_reported(log, "a:self", offset)] == [0]
+    assert episode_id("conv-26-s1").startswith("episode:") and len(episode_id("conv-26-s1")) == len("episode:") + 24

@@ -106,6 +106,9 @@ def load_adapter(name: str, run_id: str, gateway: str, model: str) -> MemoryAdap
     if name == "openviking":
         from smbench.adapters.openviking import OpenVikingAdapter
         return OpenVikingAdapter(run_id=run_id)
+    if name == "falda":
+        from smbench.adapters.falda import FaldaAdapter
+        return FaldaAdapter(run_id)
     if name == "openviking-roles":
         from smbench.adapters.openviking import OpenVikingAdapter
         return OpenVikingAdapter(run_id=run_id, roles=True)

@@ -152,6 +152,11 @@ sig = "c6bf37ec9e5a5d97"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/scripts/serve_falda.sh"
+sig = "4aa012f158349894"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/scripts/serve_hindsight.sh"
 sig = "8d938a20a1d319b6"
 
@@ -163,7 +168,7 @@ sig = "da832dcb1201d443"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/__init__.py"
-sig = "3552a0bde0c97348"
+sig = "c0f35f17cc135a86"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -193,7 +198,7 @@ sig = "ad1c0c1687cdb397"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/__init__.py#load_adapter"
-sig = "c9cbdd21fc77e206"
+sig = "c33c74ca489b0a91"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -209,6 +214,11 @@ sig = "f1788e5e9c8a488e"
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/everos.py#EverOSClient"
 sig = "da89dd7924719abc"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/adapters/falda.py#FaldaAdapter"
+sig = "1163a4cbb20c76b0"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
