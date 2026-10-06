@@ -382,6 +382,16 @@ sig = "f1a063aa36c67517"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/longmemeval/aggregate.py#load"
+sig = "3cda30e46294df9a"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
+target = "benchmark/src/smbench/longmemeval/aggregate.py#paired"
+sig = "018b63daaf74f25e"
+
+[[bindings]]
+doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/longmemeval/data.py#load"
 sig = "037477d5026e9fa9"
 
