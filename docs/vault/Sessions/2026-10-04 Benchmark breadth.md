@@ -202,6 +202,8 @@ The hosted instance (falda.cairnscore.ai, via ryanchard/falda-plugins) runs code
 
 
 **2026-10-06:** ryanchard/falda-hosted (private) holds the hosted server's code; FALDA is now in the benchmark (D67).
+
+**Early LoCoMo observations (2026-10-06 12:30, 4 of 10 conversations, 547 questions, all at 6,000 characters):** FALDA 47.3% against rag-plus 74.2, Mem0 70.0, EverOS 67.1, Hindsight 66.4, OpenViking 57.8. By category: temporal 31% (others 67–83), single-hop 57% (others 57–83), multi-hop 36%, open-domain 67%. **What its search returns** (conv-26, 20 questions): about 38 atoms (3,600 characters), 2 scenes (1,200) and a core excerpt (1,200) per question. The store holds only 101 atoms and 25 scenes for 419 turns, so each recall returns over a third of all atoms. Retrieval is not the limit; distillation keeps one memory per four turns and drops episodic detail and relative dates. Of the 20 turns behind each pass, the memories keep only durable facts, preferences and patterns. That is FALDA's design, aimed at a developer's working memory, not at conversational recall. Also: an atom updated or merged later keeps every source session, so some are dated across months ("said 20 January 2023 to 9 July 2023").
 ## Detached jobs (D42)
 
 From `benchmark/` (`scripts/jobs.py list` for live state, logs in `results/jobs/`; environment from `scripts/bench_env.sh`). As of 2026-10-06 09:15:
