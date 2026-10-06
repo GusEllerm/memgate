@@ -49,27 +49,31 @@ def sessions(item: dict) -> list[Session]:
     return out
 
 
-def subset(items: list[dict], per_type: int, seed: int = 0) -> list[str]:
-    """`per_type` questions of each type, drawn with a fixed seed (abstention questions included as they fall)."""
+def subset(items: list[dict], per_type: int, seed: int = 0, exclude: set[str] = frozenset()) -> list[str]:
+    """`per_type` questions of each type, drawn with a fixed seed (abstention questions included as they fall),
+    leaving out `exclude` (an earlier subset, so a second draw adds new questions)."""
     rng = random.Random(seed)
     out = []
     for t in TYPES:
-        ids = sorted(x["question_id"] for x in items if x["question_type"] == t)
+        ids = sorted(x["question_id"] for x in items if x["question_type"] == t and x["question_id"] not in exclude)
         out += sorted(rng.sample(ids, min(per_type, len(ids))))
     return out
 
 
-def subset_path(per_type: int, seed: int = 0) -> Path:
-    return SUBSETS / f"subset-{per_type}per-type-seed{seed}.json"
+def subset_path(per_type: int, seed: int = 0, exclude: Path | None = None) -> Path:
+    name = f"subset-{per_type}per-type-seed{seed}"
+    return SUBSETS / (f"{name}-excluding-{exclude.stem.removeprefix('subset-')}.json" if exclude else f"{name}.json")
 
 
-def write_subset(per_type: int, seed: int = 0) -> Path:
+def write_subset(per_type: int, seed: int = 0, exclude: Path | None = None) -> Path:
     items = load()
-    ids = subset(items, per_type, seed)
+    excluded = set(json.loads(exclude.read_text())["question_ids"]) if exclude else set()
+    ids = subset(items, per_type, seed, excluded)
     by_id = {x["question_id"]: x for x in items}
-    path = subset_path(per_type, seed)
+    path = subset_path(per_type, seed, exclude)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"source": "longmemeval_s_cleaned.json", "sha256": SHA256, "per_type": per_type, "seed": seed,
+                                "excludes": exclude.name if exclude else None,
                                 "abstention": sum(is_abstention(by_id[i]) for i in ids), "question_ids": ids}, indent=1))
     return path
 
