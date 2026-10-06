@@ -39,12 +39,22 @@ def save(reg: dict) -> None:
     tmp.replace(REGISTRY)
 
 
-def alive(pid: int) -> bool:
+def alive(job: dict) -> bool:
+    """The job's own process is still running: its pid exists and was not taken over by a later process (macOS
+    reuses pids; a reused one made a job finished two days earlier read as running, 2026-10-06)."""
     try:
-        os.kill(pid, 0)
-        return True
+        os.kill(job["pid"], 0)
     except OSError:
         return False
+    out = subprocess.run(["ps", "-o", "lstart=", "-p", str(job["pid"])], capture_output=True, text=True,
+                         env={**os.environ, "LC_ALL": "C"}).stdout.split()
+    for fmt in ("%a %b %d %H:%M:%S %Y", "%a %d %b %H:%M:%S %Y"):     # C locale, or day before month
+        try:
+            began = datetime.strptime(" ".join(out), fmt)
+        except ValueError:
+            continue
+        return abs((began - datetime.fromisoformat(job["started"])).total_seconds()) < 60
+    return True                                                       # unreadable start time: trust the pid
 
 
 def state(name: str, job: dict) -> str:
@@ -52,7 +62,7 @@ def state(name: str, job: dict) -> str:
     if exit_file.exists():
         code = exit_file.read_text().strip()
         return "done" if code == "0" else f"failed ({code})"
-    return "running" if alive(job["pid"]) else "gone (no exit code)"
+    return "running" if alive(job) else "gone (no exit code)"
 
 
 def last_line(name: str) -> str:
@@ -84,6 +94,9 @@ def stop(name: str, wait: float = 120) -> None:
     under the same name isn't refused while the old one shuts down (the gateway drains requests for a while;
     starting too early left it down for half a minute, 2026-10-05, D61)."""
     job = load()[name]
+    if not alive(job):
+        print(f"{name}: not running")
+        return
     try:
         os.killpg(job["pid"], signal.SIGTERM)          # the job's whole session
     except OSError as e:
