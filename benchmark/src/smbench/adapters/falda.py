@@ -91,12 +91,14 @@ class FaldaClient:
             if res.get("deferred_embeddings"):
                 print(f"WARNING FALDA stored {res['deferred_embeddings']} turns without embeddings ({tenant})", flush=True)
 
-    def distill_all(self, tenant: str, max_passes: int = 10_000, max_dead: int = 3) -> dict:
-        """Ask for passes until one takes no turns. Returns {passes, turns, failed, dead}. FALDA fails a whole 20-turn
-        window when one extracted candidate is invalid (e.g. a type outside its five) and retries the job up to 8
-        times; a job that still fails is dead and the window is left undistilled. FALDA's own background sweep would
-        ask for it again later, so this asks again too, up to `max_dead` dead jobs per store, then raises."""
-        store_key, done = f"{tenant}:self", {"passes": 0, "turns": 0, "failed": 0, "dead": 0}
+    def distill_all(self, tenant: str, max_passes: int = 10_000, max_dead: int = 2) -> dict:
+        """Ask for passes until one takes no turns. Returns {passes, turns, failed, dead, stalled}. FALDA fails a whole
+        20-turn window when one extracted candidate is invalid (e.g. a type outside its five) and retries the job up to
+        8 times over about 45 minutes; a job that still fails is dead, and the window and every later turn stay
+        undistilled (the watermark only moves past a successful pass). FALDA's own background sweep would ask again
+        later, so this asks again too, up to `max_dead` dead jobs per store; then the store is left as FALDA would
+        leave it (`stalled`) and the questions are answered from what it distilled."""
+        store_key, done = f"{tenant}:self", {"passes": 0, "turns": 0, "failed": 0, "dead": 0, "stalled": False}
         for _ in range(max_passes):
             offset = self.log.stat().st_size
             job = self.call(tenant, "/distill", {})
@@ -110,7 +112,9 @@ class FaldaClient:
                 done["dead"] += 1
                 print(f"WARNING FALDA job dead for {tenant} ({done['dead']}/{max_dead}): {str(status.get('error'))[:200]}", flush=True)
                 if done["dead"] >= max_dead:
-                    raise RuntimeError(f"FALDA distillation dead {max_dead} times for {tenant}: {status.get('error')}")
+                    print(f"WARNING FALDA {tenant} stalled after {max_dead} dead jobs; answering from what it distilled", flush=True)
+                    done["stalled"] = True
+                    return done
                 continue
             events = []
             for _ in range(30):                       # the event is logged right after the job completes

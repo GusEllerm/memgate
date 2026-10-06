@@ -266,3 +266,40 @@ def test_lme_pairs_count_disagreements_and_holm_adjusts():
     pairs = [{"mcnemar_p": 0.01}, {"mcnemar_p": 0.04}, {"mcnemar_p": 0.03}]
     holm(pairs)
     assert [x["mcnemar_p_holm"] for x in pairs] == [0.03, 0.06, 0.06]             # 3×0.01, max(2×0.03, ·), max(1×0.04, 0.06)
+
+
+class _FakeFalda:
+    """A FALDA server reduced to its distillation queue: each job ends with the next outcome in `script`
+    ("dead", or a number of turns), logging a distill.pass event as the server does."""
+
+    def __init__(self, log, script):
+        from smbench.adapters.falda import FaldaClient
+        self.client, self.script, self.n = FaldaClient("http://falda.invalid", log), list(script), 0
+        self.client.call = self.call
+
+    def call(self, tenant, path, body):
+        import json
+        if path == "/distill":
+            self.n += 1
+            return {"job_id": f"job-{self.n}"}
+        outcome = self.script.pop(0)
+        if outcome == "dead":
+            return {"status": "dead", "error": "invalid candidate fields: {\"type\":\"solution\"}"}
+        with self.client.log.open("a") as f:
+            f.write(json.dumps({"event": "distill.pass", "store_key": f"{tenant}:self", "status": "done", "turns": outcome}) + "\n")
+        return {"status": "done"}
+
+
+def test_falda_asks_again_after_a_dead_job_then_finishes(tmp_path):
+    log = tmp_path / "falda.log"
+    log.write_text("")
+    fake = _FakeFalda(log, [20, "dead", 20, 7, 0])
+    assert fake.client.distill_all("t") == {"passes": 4, "turns": 47, "failed": 0, "dead": 1, "stalled": False}
+
+
+def test_falda_store_left_stalled_after_repeated_dead_jobs(tmp_path):
+    log = tmp_path / "falda.log"
+    log.write_text("")
+    fake = _FakeFalda(log, [20, "dead", "dead", 20])
+    assert fake.client.distill_all("t", max_dead=2) == {"passes": 1, "turns": 20, "failed": 0, "dead": 2, "stalled": True}
+    assert fake.script == [20]                                   # stopped asking
