@@ -1,8 +1,8 @@
 ---
 type: reference
-status: draft
+status: active
 authority: reference
-summary: "What the benchmark saw of FALDA (falda-hosted ffbc238, self-hosted, gpt-oss-120b): last on LoCoMo (54.0% at 6,000 characters, distilled per session; 49.2% when distilled at the end of ingest), weakest on temporal questions; strict candidate validation fails whole windows; provenance is per window and dates never reach the distiller. For Gus and Ryan. LongMemEval pending."
+summary: "What the benchmark saw of FALDA (falda-hosted ffbc238, self-hosted, gpt-oss-120b): last on LoCoMo (54.0% at 6,000 characters, distilled per session; 49.2% when distilled at the end of ingest) and on LongMemEval (29 of 60), weakest on temporal and detail questions; strict candidate validation fails whole windows; provenance is per window and dates never reach the distiller. For Gus and Ryan."
 created: 2026-10-07
 updated: 2026-10-07
 tags: [memgate, reference, benchmark, falda]
@@ -10,7 +10,7 @@ tags: [memgate, reference, benchmark, falda]
 
 # FALDA benchmark diagnostic (October 2026)
 
-*Written 2026-10-07 for Gus and Ryan Chard (FALDA's author), from the runs in [[2026-10-04 Benchmark breadth]] (D67–D78). See [[Falda]] for what FALDA is. Draft: LongMemEval results are pending.*
+*Written 2026-10-07 for Gus and Ryan Chard (FALDA's author), from the runs in [[2026-10-04 Benchmark breadth]] (D67–D78). See [[Falda]] for what FALDA is. *
 
 ## Setup
 
@@ -70,6 +70,20 @@ FALDA is last in every view. It is level with OpenViking within the interval: 3.
    - Upstream outages: an empty or failed model reply refunds the attempt, and the breaker pauses and probes, so the ten minutes of upstream trouble on 2026-10-06 cost FALDA no dead jobs.
    - A server that crashed on a full disk recovered its stranded job on restart.
 
-## Pending
+## LongMemEval (60 questions, 10 per type, per session)
 
-LongMemEval (60 questions, per session): results, stalled stores, and distilled against ingested turns per question.
+| System | Correct (of 60) |
+| --- | --- |
+| EverOS | 50 |
+| Mem0 | 49 |
+| Hindsight | 48 |
+| rag-rerank | 48 |
+| rag | 45 |
+| OpenViking | 43 |
+| rag-plus | 32 |
+| **FALDA** | **29** (48.3%) |
+
+FALDA is last, significantly below Hindsight, Mem0, EverOS and rag-rerank after Holm correction. By type, it scores 4 to 6 of 10, against 8 to 10 for the leaders on single-session, temporal and knowledge-update questions.
+
+- **Distillation:** 59 of 60 histories distilled completely (5,782 passes; 73 failed, every one an invented type). One store (9ee3ecd6) stalled at 88 of 476 turns after two dead jobs on the same window. No system answered that question correctly; without it FALDA has 29 of 59.
+- **Why:** these histories are about 500 turns of user–assistant chat, and the questions ask for specific details (what the assistant recommended, a number the user gave, the latest value of something). They are the same kind of detail that distillation leaves out, and the same dates that never reach the distiller.
