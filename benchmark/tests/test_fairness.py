@@ -334,3 +334,36 @@ def test_falda_distils_each_session_before_the_next(tmp_path, monkeypatch):
     adds = [i for i, c in enumerate(calls) if c == "/stream/add"]
     assert len(adds) == 2 and "/distill" in calls[adds[0]:adds[1]]   # distilled between the two sessions
     assert a.reports["c1"] == {"passes": 5, "turns": 5, "failed": 0, "dead": 0, "stalled": False}
+
+
+def test_halumem_extraction_is_what_a_session_added():
+    from smbench.halumem.run import new_items
+    assert new_items(["a", "b"], ["a", "b", "c"]) == ["c"]
+    assert new_items(["a", "a"], ["a", "a", "a", "b"]) == ["a", "b"]           # duplicates counted
+    assert new_items(["a", "b"], ["a", "b2"]) == ["b2"]                        # a rewritten memory counts as extracted
+
+
+def test_halumem_metrics_follow_the_authors_definitions():
+    from smbench.halumem.aggregate import score
+    rec = lambda kind, **kw: {"kind": kind, **kw}
+    records = [
+        rec("integrity", memory_source="system", importance=1.0, verdict={"score": 2}),
+        rec("integrity", memory_source="system", importance=0.5, verdict={"score": 1}),
+        rec("integrity", memory_source="interference", importance=0.5, verdict={"score": 0}),
+        rec("accuracy", verdict={"accuracy_score": 2, "is_included_in_golden_memories": "true"}),
+        rec("accuracy", verdict={"accuracy_score": 0, "is_included_in_golden_memories": "false"}),
+        rec("update", verdict={"evaluation_result": "Correct"}),
+        rec("question", question_type="Basic Fact Recall", verdict={"evaluation_result": "Hallucination"}),
+    ]
+    s = score(records)
+    assert s["extraction"]["recall(all)"] == 0.5                       # only score 2 counts as captured
+    assert s["extraction"]["weighted_recall(all)"] == round((1.0 + 0.25) / 1.5, 4)
+    assert s["extraction"]["interference_accuracy(all)"] == 1.0          # the planted false memory was not stored
+    assert s["extraction"]["target_accuracy(all)"] == 1.0 and s["extraction"]["weighted_accuracy(all)"] == 0.5
+    assert s["update"]["correct(all)"] == 1.0 and s["question_answering"]["hallucination(all)"] == 1.0
+
+
+def test_halumem_judge_reply_parsing():
+    from smbench.halumem.prompts import json_reply
+    assert json_reply('Sure.\n```json\n{"score": "2", "reasoning": "x {y}"}\n```') == {"score": "2", "reasoning": "x {y}"}
+    assert json_reply("no json here") is None

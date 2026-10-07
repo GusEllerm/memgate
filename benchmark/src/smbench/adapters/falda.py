@@ -223,6 +223,18 @@ class FaldaAdapter:
                 self._atoms[tenant] = atoms
             return self._atoms[tenant]
 
+    def memories(self, conversation_id: str) -> list[str]:
+        """Every active atom in the conversation's store (HaluMem's extraction step); scenes and the core are
+        summaries built from atoms, so they are not counted as extracted memories."""
+        tenant = self._tenant(conversation_id)
+        server, out, offset = self._server(tenant), [], 0
+        while True:
+            page = server.call(tenant, "/atoms/query", {"limit": 500, "offset": offset})
+            out += [a["content"] for a in page.get("items", []) if a.get("status", "active") == "active"]
+            offset += len(page.get("items", []))
+            if not page.get("items") or offset >= int(page.get("total") or 0):
+                return out
+
     def _date(self, tenant: str, session_id: str) -> datetime | None:
         with self._lock:
             known = self._dates.setdefault(tenant, {})

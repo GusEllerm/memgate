@@ -23,6 +23,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import timedelta
+from pathlib import Path
 
 from smbench.adapters import Memory, Session, day
 
@@ -194,6 +195,21 @@ class OpenVikingAdapter:
 
     def search(self, conversation_id: str, query: str, k: int) -> list[Memory]:
         return [to_memory(h) for h in self.ov.find([self.ov.peer_dir(p) for p in self._peers(conversation_id)], query, k)]
+
+    def memories(self, conversation_id: str) -> list[str]:
+        """Every memory OpenViking wrote for the conversation (HaluMem's extraction step), read from the workspace
+        (the HTTP listing stops above the memory files): each bullet of a list file (a profile) is one memory, and
+        any other memory file's body is one; the MEMORY_FIELDS metadata comment is left out."""
+        data = Path(os.environ.get("OPENVIKING_WORKSPACE", "results/openviking/main")) / "data" / "viking" / "smbench" / "user" / self.ov.user
+        out = []
+        for peer in self._peers(conversation_id):
+            for f in sorted((data / "peers" / peer / "memories").rglob("*.md")):
+                if f.name.startswith("."):
+                    continue
+                body = re.sub(r"<!--.*?-->", "", f.read_text(errors="replace"), flags=re.S).strip()
+                bullets = [line[2:].strip() for line in body.splitlines() if line.startswith("- ")]
+                out += bullets or ([re.sub(r"^#.*\n", "", body).strip()] if body else [])
+        return [m for m in out if m]
 
     def describe(self) -> dict:
         if self.roles:

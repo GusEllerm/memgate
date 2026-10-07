@@ -172,6 +172,15 @@ class EverOSAdapter:
     def search(self, conversation_id: str, query: str, k: int) -> list[Memory]:
         return [to_memory(ep) for ep in self.ev.search(owner(self._speaker_a(conversation_id), conversation_id), query, k)]
 
+    def memories(self, conversation_id: str) -> list[str]:
+        """Every atomic fact EverOS extracted under speaker A's owner (HaluMem's extraction step), read from its
+        Markdown store; episodes are the narratives the facts come from and search returns, so they are not counted."""
+        d = self.ev.root / APP / self.ev.project / "users" / owner(self._speaker_a(conversation_id), conversation_id) / ".atomic_facts"
+        facts = []
+        for f in sorted(d.glob("*.md")) if d.exists() else []:
+            facts += [m.strip() for m in re.findall(r"### Fact\n(.*?)(?=\n<!-- /entry)", f.read_text(errors="replace"), flags=re.S)]
+        return [x for x in facts if x]
+
     def describe(self) -> dict:
         return {"system": "everos", "everos": self.ev.version(), "source": "EverMind-AI/EverOS 1.4.1 (pip)",
                 "ingest": "one session per LoCoMo session, turns as role=user under each speaker's owner, timestamp + i*30 s, "

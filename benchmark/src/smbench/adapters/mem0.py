@@ -91,6 +91,11 @@ class Mem0Adapter:
             out.append(Memory(text=text, said=md.get("said") or _said_from_text(md.get("date"))))
         return out
 
+    def memories(self, conversation_id: str) -> list[str]:
+        """Every memory Mem0 holds for the conversation (HaluMem's extraction step)."""
+        res = self.memory.get_all(filters={"user_id": conversation_id}, top_k=100_000)
+        return [r["memory"] for r in res.get("results", [])]
+
     def describe(self) -> dict:
         return {"system": "mem0", "mem0ai": importlib.metadata.version("mem0ai"),
                 "fastembed": importlib.metadata.version("fastembed"), "embedder": EMBEDDER,

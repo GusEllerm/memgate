@@ -110,6 +110,10 @@ class RagAdapter:
     def search(self, conversation_id: str, query: str, k: int) -> list[Memory]:
         return [Memory(text=p["text"], said=_said(p)) for p in self.store.search(conversation_id, query, k)]
 
+    def memories(self, conversation_id: str) -> list[str]:
+        """Everything stored for the conversation (HaluMem's extraction step): every turn, as stored."""
+        return [p["text"] for p in self.store.all(conversation_id)]
+
     def describe(self) -> dict:
         return {"system": "rag", **self.store.describe(),
                 "ingest": "one item per turn ('Speaker: text', image captions kept), dated with its session's date",
@@ -198,6 +202,8 @@ class HybridStore:
 
     def all(self, collection: str) -> list[dict]:
         with self._lock:
+            if not self.client.collection_exists(collection):
+                return []
             out, offset = [], None
             while True:
                 pts, offset = self.client.scroll(collection, limit=1000, offset=offset, with_payload=True)
@@ -243,6 +249,10 @@ class RagPlusAdapter:
         self.store.add(session.conversation_id, [
             {"key": t.dia_id, "text": f"{t.speaker}: {t.text}", "said": day(session.when), "session": session.index, "turn": i}
             for i, t in enumerate(session.turns)])
+
+    def memories(self, conversation_id: str) -> list[str]:
+        """Everything stored for the conversation (HaluMem's extraction step): every turn, as stored."""
+        return [p["text"] for p in self.store.all(conversation_id)]
 
     def finalize(self, conversation_id: str) -> None:
         return None

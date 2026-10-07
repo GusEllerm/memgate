@@ -82,6 +82,17 @@ class HindsightAdapter:
         return [Memory(text=r.text, said=day(r.mentioned_at), event=period(r.occurred_start, r.occurred_end))
                 for r in resp.results[:k]]
 
+    def memories(self, conversation_id: str) -> list[str]:
+        """Every memory unit in the conversation's bank that is not invalidated (HaluMem's extraction step):
+        world and experience facts and consolidated observations, the units recall returns."""
+        bank, out, offset = self._bank(conversation_id), [], 0
+        while True:
+            page = self.client.list_memories(bank_id=bank, limit=1000, offset=offset)
+            out += [it.text for it in page.items if not it.invalidated_at]
+            offset += len(page.items)
+            if not page.items or offset >= (page.total or 0):
+                return out
+
     def describe(self) -> dict:
         return {"system": "hindsight", "hindsight_api": importlib.metadata.version("hindsight-api"),
                 "hindsight_client": importlib.metadata.version("hindsight-client"),
