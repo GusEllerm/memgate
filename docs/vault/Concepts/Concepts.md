@@ -4,6 +4,7 @@ Ideas that span modules. Name code where you make a claim about it.
 
 - [[Context-Scoped Memory Permissions]]
 - [[Evaluation Criteria]]
+- [[Scientific Campaign Memory Benchmark]]
 - [[Label Rule Table]]
 - [[Label and Memory Types]]
 - [[Benchmark Plan]]
