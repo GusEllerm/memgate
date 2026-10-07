@@ -1,7 +1,7 @@
 {
  "title": "smbench",
  "summary": "Benchmarks for selective agent memory: memory systems and plain-retrieval baselines compared under one fixed protocol, so the memory layer is the only thing that varies. LoCoMo and LongMemEval measure efficacy; the selective-memory suite measures leaks.",
- "updated": "2026-10-06",
+ "updated": "2026-10-07",
  "protocol": [
   {
    "label": "Answer and memory-system model",
@@ -94,7 +94,7 @@
    "role": "Memory system",
    "status": "running",
    "url": "https://github.com/ryanchard/falda-hosted",
-   "notes": "Self-hosted from the hosted service's code, on the same model and embedder as every system; searched with its own /recall at a 6,000-character budget (its default; it ignores k). Each session is distilled before the next, as Falda's sweep would in use: LoCoMo 54.0% at 6,000, 54.4% content-only, 53.2% as shipped, 51.6% at 2,500. A first run that distilled at the end of ingest (windows crossing sessions) gave 49.2% at 6,000, 48.9% content-only, 48.2% as shipped, 46.3% at 2,500. A pass fails when the model returns a memory type outside Falda's five or no JSON; Falda retries it, and a store whose window keeps failing is answered from what it distilled.",
+   "notes": "Self-hosted from the hosted service's code, on the same model and embedder as every system; searched with its own /recall at a 6,000-character budget (its default; it ignores k). Each session is distilled before the next, as Falda's sweep would in use: LoCoMo 54.0% at 6,000, 54.4% content-only, 53.2% as shipped, 51.6% at 2,500. LongMemEval: 29 of 60 (one store stalled). A first run that distilled at the end of ingest (windows crossing sessions) gave 49.2% at 6,000, 48.9% content-only, 48.2% as shipped, 46.3% at 2,500. A pass fails when the model returns a memory type outside Falda's five or no JSON; Falda retries it, and a store whose window keeps failing is answered from what it distilled.",
    "order": 4.5
   },
   {
@@ -324,11 +324,26 @@
    "conclusion": "At equal text, plain retrieval keeps pace: rag-plus 72.9%, Mem0 72.4% (equivalent within ±3), rag-rerank 71.4%, Hindsight 70.0%, EverOS 68.7%, rag 66.3%, OpenViking 57.3%. Full context, the whole conversation (about 91,000 characters), reaches 74.3%, only 1.4 points above rag-plus. Falda (added 2026-10-06), distilling each session before the next as it would in use, scores 54.0%: last, 3.3 points below OpenViking (95% interval −0.3 to 7.1, so not distinguishable at this size) and 12 to 19 points below the rest; temporal 44.2%. A first schedule that distilled only at the end of ingest gave it 49.2%."
   },
   {
+   "id": "longmemeval-lme60-2026-10-07",
+   "benchmark": "longmemeval",
+   "date": "2026-10-07",
+   "kind": "60 questions, 6,000 characters",
+   "headline": true,
+   "report": "reports/longmemeval-lme60-2026-10-07.json",
+   "format": "aggregate",
+   "scope": "60 questions (10 per type: the seed-0 draw plus 30 more drawn from the rest with seed 1), about 50 sessions each; k = 50 cut to 6,000 characters. Overall is type-balanced, not LongMemEval's official mix. Significance: exact McNemar, Holm-adjusted across all pairs. EverOS: 46 questions on a root shared with its other runs, 14 on a fresh one (D74). Falda: each session distilled before the next; one of its 60 stores stalled",
+   "wall_time": "about two days of shared gateway time",
+   "requests": null,
+   "failed": null,
+   "tokens": "-",
+   "conclusion": "At 60 questions the leaders no longer separate: EverOS 50, Mem0 49, Hindsight 48 (47 without the question date), rag-rerank 48, rag 45, OpenViking 43; none differs significantly from another after Holm correction. rag-plus (32) and Falda (29) fall significantly behind several of them. Hindsight's 28 of 30 on the first draw was followed by 20 of 30 on the second; a fresh ingest of four of those questions changed one verdict."
+  },
+  {
    "id": "longmemeval-lme5-2026-10-04",
    "benchmark": "longmemeval",
    "date": "2026-10-05",
-   "kind": "30 questions, 6,000 characters",
-   "headline": true,
+   "kind": "First 30 questions, 6,000 characters",
+   "headline": false,
    "report": "reports/longmemeval-lme5-2026-10-04.json",
    "format": "aggregate",
    "scope": "30 questions (5 per type, seed 0), about 50 sessions each; k = 50 cut to 6,000 characters",
@@ -513,6 +528,10 @@
  ],
  "findings": [
   {
+   "date": "2026-10-07",
+   "text": "LongMemEval at 60 questions (10 per type) overturns the 30-question picture: the memory systems no longer all lead plain retrieval. EverOS 50, Mem0 49, Hindsight 48 and rag-rerank 48 of 60 are level, and rag (45) and OpenViking (43) are not significantly behind them after Holm correction. Only rag-plus (32) and Falda (29) fall significantly behind. The second 30 questions were harder for Hindsight (20 of 30, against 28 of the first 30)."
+  },
+  {
    "date": "2026-10-06",
    "text": "Falda scores 54.0% on LoCoMo at 6,000 characters when it distils each session before the next, as its 5-minute sweep would in use: last of the eight systems, level with OpenViking within the interval (3.3 points behind, 95% −0.3 to 7.1) and 12 to 19 points behind the rest. Temporal questions: 44.2% against 71–82% for the others. Its first run distilled only at the end of ingest, so windows crossed sessions and most memories mixed two sessions and carried a two-session date range: 49.2%, temporal 32.7%. An independent review found that; the schedule alone moved it 4.8 points (240 questions gained, 166 lost)."
   },
@@ -530,7 +549,7 @@
   },
   {
    "date": "2026-10-05",
-   "text": "On LongMemEval the picture reverses: every memory system scored above every plain-retrieval baseline (22–28 of 30 against 15–21), mostly on multi-session and preference questions. Only Hindsight's lead is significant at 30 questions."
+   "text": "On LongMemEval the picture reverses: every memory system scored above every plain-retrieval baseline (22–28 of 30 against 15–21), mostly on multi-session and preference questions. Only Hindsight's lead is significant at 30 questions. (Superseded at 60 questions, 2026-10-07.)"
   },
   {
    "date": "2026-10-05",
