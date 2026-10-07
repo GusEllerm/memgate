@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Stop the benchmark before it fills the disk: Gus's drive must never run low (2026-10-06, D71).
+
+    python3 scripts/diskguard.py [--warn-gb 100] [--floor-gb 75] [--interval 60]
+
+Run it as a job beside every benchmark run (`scripts/jobs.py start diskguard "exec python3 scripts/diskguard.py"`).
+Every interval it reads the free space on the volume holding results/. Below --warn-gb it warns, again for every
+5 GB lost. Below --floor-gb it stops every running benchmark job (runners first, then servers), says what it
+stopped, and exits. Every 10 minutes it reports free space and, per running job, the bytes of files deleted but
+still held open by the job's processes (`lsof +L1`): space a server keeps until it restarts. On 2026-10-06 the
+EverOS server held about 123 GB that way.
+"""
+
+from __future__ import annotations
+
+import argparse
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import jobs  # noqa: E402
+
+GB = 1024 ** 3
+
+
+def is_server(name: str) -> bool:
+    return name.startswith(("gateway", "embed-")) or name.endswith("-server") or (name.startswith("falda-") and name[6:].isdigit())
+
+
+def running() -> dict[str, dict]:
+    reg = jobs.load()
+    return {n: j for n, j in reg.items() if n != "diskguard" and jobs.state(n, j) == "running"}
+
+
+def held(pid: int) -> int:
+    """Bytes of deleted files still open in the job's process group."""
+    out = subprocess.run(["lsof", "-a", "+L1", "-nP", "-g", str(pid), "-F", "s"], capture_output=True, text=True).stdout
+    return sum(int(line[1:]) for line in out.splitlines() if line.startswith("s") and line[1:].isdigit())
+
+
+def say(text: str) -> None:
+    print(f"{datetime.now():%H:%M:%S} {text}", flush=True)
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--warn-gb", type=float, default=100)
+    p.add_argument("--floor-gb", type=float, default=75)
+    p.add_argument("--interval", type=float, default=60)
+    args = p.parse_args()
+    warned_at, last_report = None, 0.0
+    while True:
+        free = shutil.disk_usage(jobs.ROOT).free / GB
+        if free < args.floor_gb:
+            say(f"DISKGUARD free {free:.1f} GB < floor {args.floor_gb:.0f} GB: stopping every benchmark job")
+            live = running()
+            for name in sorted(live, key=is_server):                  # runners first, then servers
+                jobs.stop(name)
+            say(f"DISKGUARD stopped {', '.join(sorted(live)) or 'nothing'}; free now {shutil.disk_usage(jobs.ROOT).free / GB:.1f} GB")
+            return
+        if free < args.warn_gb and (warned_at is None or free < warned_at - 5):
+            say(f"DISKGUARD WARNING free {free:.1f} GB (stops everything below {args.floor_gb:.0f} GB)")
+            warned_at = free
+        if time.monotonic() - last_report >= 600:
+            holders = {n: held(j["pid"]) for n, j in running().items()}
+            top = ", ".join(f"{n} {b / GB:.1f}" for n, b in sorted(holders.items(), key=lambda kv: -kv[1]) if b >= 0.1 * GB)
+            say(f"free {free:.1f} GB; deleted-but-open GB: {top or 'none over 0.1'}")
+            last_report = time.monotonic()
+        time.sleep(args.interval)
+
+
+if __name__ == "__main__":
+    main()
