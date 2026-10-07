@@ -94,7 +94,7 @@
    "role": "Memory system",
    "status": "running",
    "url": "https://github.com/ryanchard/falda-hosted",
-   "notes": "Self-hosted from the hosted service's code, on the same model and embedder as every system; searched with its own /recall at a 6,000-character budget (its default; it ignores k). First runs sent every session, then distilled at the end, so windows crossed sessions (LoCoMo 49.2% at 6,000, 48.9% content-only, 48.2% as shipped, 46.3% at 2,500). A re-run distils each session before the next, as Falda's sweep would in use. A pass fails when the model returns a memory type outside Falda's five or no JSON; Falda retries it, and a store whose window keeps failing is answered from what it distilled.",
+   "notes": "Self-hosted from the hosted service's code, on the same model and embedder as every system; searched with its own /recall at a 6,000-character budget (its default; it ignores k). Each session is distilled before the next, as Falda's sweep would in use: LoCoMo 54.0% at 6,000. A first run that distilled at the end of ingest (windows crossing sessions) gave 49.2% at 6,000, 48.9% content-only, 48.2% as shipped, 46.3% at 2,500. A pass fails when the model returns a memory type outside Falda's five or no JSON; Falda retries it, and a store whose window keeps failing is answered from what it distilled.",
    "order": 4.5
   },
   {
@@ -314,14 +314,14 @@
    "date": "2026-10-04",
    "kind": "Equal text, 6,000 characters",
    "headline": true,
-   "report": "reports/locomo-eqbudget6000-falda-2026-10-06.json",
+   "report": "reports/locomo-eqbudget6000-faldaps-2026-10-07.json",
    "format": "aggregate",
-   "scope": "10 conversations, 1,540 questions; every system's list filled to 6,000 characters (EverOS from its stored lists, the others a fresh k = 50 search); full context shown as the ceiling reference; Falda (added 2026-10-06) from its own /recall at its default 6,000 characters, then the same 6,000-character cut (date prefixes count, so its tail is cut on every question)",
+   "scope": "10 conversations, 1,540 questions; every system's list filled to 6,000 characters (EverOS from its stored lists, the others a fresh k = 50 search); full context shown as the ceiling reference; Falda (added 2026-10-06; each session distilled before the next) from its own /recall at its default 6,000 characters, then the same 6,000-character cut (date prefixes count, so its tail is cut on most questions)",
    "wall_time": "about 6 h",
    "requests": null,
    "failed": null,
    "tokens": "Answers and judging only; extraction from the systems' stores",
-   "conclusion": "At equal text, plain retrieval keeps pace: rag-plus 72.9%, Mem0 72.4% (equivalent within ±3), rag-rerank 71.4%, Hindsight 70.0%, EverOS 68.7%, rag 66.3%, OpenViking 57.3%. Full context, the whole conversation (about 91,000 characters), reaches 74.3%, only 1.4 points above rag-plus. Falda, added 2026-10-06, scored 49.2% (temporal 32.7%) on a first schedule that distilled at the end of ingest; a per-session re-run is under way."
+   "conclusion": "At equal text, plain retrieval keeps pace: rag-plus 72.9%, Mem0 72.4% (equivalent within ±3), rag-rerank 71.4%, Hindsight 70.0%, EverOS 68.7%, rag 66.3%, OpenViking 57.3%. Full context, the whole conversation (about 91,000 characters), reaches 74.3%, only 1.4 points above rag-plus. Falda (added 2026-10-06), distilling each session before the next as it would in use, scores 54.0%: last, 3.3 points below OpenViking (95% interval −0.3 to 7.1, so not distinguishable at this size) and 12 to 19 points below the rest; temporal 44.2%. A first schedule that distilled only at the end of ingest gave it 49.2%."
   },
   {
    "id": "longmemeval-lme5-2026-10-04",
@@ -514,7 +514,7 @@
  "findings": [
   {
    "date": "2026-10-06",
-   "text": "Falda's first LoCoMo run (49.2% at 6,000 characters, last; temporal 32.7%) used a distillation schedule that disadvantaged it. The harness sent each conversation's sessions first and asked Falda to distil at the end, so its 20-turn windows crossed sessions, while in use its 5-minute sweep would distil each session before the next arrived, and every other system here extracts one session at a time. Most of its memories therefore mixed two sessions and carried a two-session date range. An independent review found this; a re-run distilling each session before the next is under way and will replace these numbers."
+   "text": "Falda scores 54.0% on LoCoMo at 6,000 characters when it distils each session before the next, as its 5-minute sweep would in use: last of the eight systems, level with OpenViking within the interval (3.3 points behind, 95% −0.3 to 7.1) and 12 to 19 points behind the rest. Temporal questions: 44.2% against 71–82% for the others. Its first run distilled only at the end of ingest, so windows crossed sessions and most memories mixed two sessions and carried a two-session date range: 49.2%, temporal 32.7%. An independent review found that; the schedule alone moved it 4.8 points (240 questions gained, 166 lost)."
   },
   {
    "date": "2026-10-05",
