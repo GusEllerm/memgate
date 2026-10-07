@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Run a self-hosted FALDA server (ryanchard/falda-hosted, built in FALDA_SRC) for the benchmark:
 #   scripts/serve_falda.sh <shard>        # shard 0 listens on 8430, shard 1 on 8431, ...
+#   SMBENCH_FALDA_PROFILE=science scripts/serve_falda.sh <shard>   # FALDA's science profile: 8440 + shard,
+#                                          # its own stores under results/falda/science/ (docs/MODEL.md §8.11)
 # Each shard is its own process with its own embedded Postgres (PGlite) under results/falda/shard<N>, because
 # one FALDA process distils one store at a time; the adapter spreads conversations over the shards.
 # Model calls go through the local ALCF gateway (gpt-oss-120b, as on the hosted service); embeddings come from
@@ -10,11 +12,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 shard=${1:-0}
 src=${FALDA_SRC:-$HOME/Projects/falda-hosted}
-root=$(mkdir -p "results/falda/shard$shard" && cd "results/falda/shard$shard" && pwd)
+profile=${SMBENCH_FALDA_PROFILE:-default}
+if [ "$profile" = science ]; then base=8440 dir="results/falda/science/shard$shard"; else base=8430 dir="results/falda/shard$shard"; fi
+root=$(mkdir -p "$dir" && cd "$dir" && pwd)
 tokens="$root/tokens.json"
 [ -f "$tokens" ] || printf '{"tokens": {"%s": {"tenants": ["*"], "pools": []}}}\n' "${FALDA_BENCH_TOKEN:-smbench-local}" > "$tokens"
 unset FALDA_DATABASE_URL
-export FALDA_ROOT="$root" FALDA_TOKENS="$tokens" FALDA_PORT=$((8430 + shard)) FALDA_BIND=127.0.0.1
+if [ "$profile" = science ]; then export FALDA_PROFILE=science; else unset FALDA_PROFILE; fi
+export FALDA_ROOT="$root" FALDA_TOKENS="$tokens" FALDA_PORT=$((base + shard)) FALDA_BIND=127.0.0.1
 export FALDA_LLM_PROVIDER=openai FALDA_LLM_BASE_URL=${SMBENCH_GATEWAY:-http://127.0.0.1:8411/v1} FALDA_LLM_API_KEY=gateway
 export FALDA_LLM_MODEL=${SMBENCH_MODEL:-openai/gpt-oss-120b} FALDA_LLM_TIMEOUT_MS=1200000   # time queued at the gateway counts
 export FALDA_EMBED=remote FALDA_EMBED_STRICT=1 FALDA_EMBED_BASE_URL=${SMBENCH_EMBED:-http://127.0.0.1:8412/v1}

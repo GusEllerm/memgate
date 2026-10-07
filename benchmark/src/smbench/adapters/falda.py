@@ -253,6 +253,7 @@ class FaldaAdapter:
 
     def describe(self) -> dict:
         return {"system": "falda", "source": "ryanchard/falda-hosted feat/hosted-service (self-hosted, PGlite)",
+                "profile": os.environ.get("SMBENCH_FALDA_PROFILE", "default"),
                 "ingest": "/stream/add per session: role = speaker, timestamp = session date + i s, one session_id per session; "
                           + ("each session distilled before the next (passes of up to 20 turns until one takes none)" if self.per_session
                              else "every session sent, then distilled at the end (windows cross sessions)") + "; default profile",
