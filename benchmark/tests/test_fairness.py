@@ -303,3 +303,13 @@ def test_falda_store_left_stalled_after_repeated_dead_jobs(tmp_path):
     fake = _FakeFalda(log, [20, "dead", "dead", 20])
     assert fake.client.distill_all("t", max_dead=2) == {"passes": 1, "turns": 20, "failed": 0, "dead": 2, "stalled": True}
     assert fake.script == [20]                                   # stopped asking
+
+
+def test_rebudget_renders_a_said_range_as_one_end():
+    from smbench.locomo.rebudget import one_date
+    items = ["[said 20 January 2023 to 9 July 2023] Jon lost his job.", "[said 8 May 2023] Caroline went.",
+             "[said 1 May 2023 to 3 May 2023; event 2 May 2023] Both.", "no prefix"]
+    assert one_date(items, "first") == ["[said 20 January 2023] Jon lost his job.", "[said 8 May 2023] Caroline went.",
+                                        "[said 1 May 2023; event 2 May 2023] Both.", "no prefix"]
+    assert one_date(items, "last")[0] == "[said 9 July 2023] Jon lost his job."
+    assert one_date(items, None) == items

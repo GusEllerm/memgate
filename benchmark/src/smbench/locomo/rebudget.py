@@ -21,6 +21,8 @@ from pathlib import Path
 
 from openai import OpenAI
 
+import re
+
 from smbench.adapters import content_len, fit_budget
 from smbench.locomo import data
 from smbench.locomo.prompts import ANSWER, JUDGE
@@ -28,6 +30,17 @@ from smbench.locomo.run import ANSWER_MODEL, GATEWAY, JUDGE_MODEL, _json_label
 from smbench.locomo.metrics import f1
 
 RESULTS = Path("results/locomo")
+
+
+_SAID_RANGE = re.compile(r"^\[said ([^\]\n;]+?) to ([^\]\n;]+?)([;\]])")
+
+
+def one_date(items: list[str], which: str | None) -> list[str]:
+    """Render a "said A to B" range as one of its ends (`which`: "first" or "last"); other items unchanged. FALDA
+    dates a memory with every session behind it (D68), so this tests how much the ranges themselves cost."""
+    if not which:
+        return items
+    return [_SAID_RANGE.sub(lambda m: f"[said {m.group(1) if which == 'first' else m.group(2)}{m.group(3)}", x, count=1) for x in items]
 
 
 def cut(items: list[str], budget: int | None, top_k: int | None, content: bool = False) -> list[str]:
@@ -49,6 +62,7 @@ def main() -> None:
     p.add_argument("--content", action="store_true", help="count only content against --budget, not the date prefixes")
     p.add_argument("--lists-from", help="take each question's ranked list from this run prefix's rows (their \"found\" list "
                                          "if kept, else \"retrieved\"); default: the source rows' own")
+    p.add_argument("--said", choices=["first", "last"], help="render a said-range as its first or last date (a FALDA sensitivity check)")
     p.add_argument("--workers", type=int, default=6)
     args = p.parse_args()
     llm = OpenAI(base_url=GATEWAY, api_key="gateway", timeout=900, max_retries=2,
@@ -66,7 +80,7 @@ def main() -> None:
         return text
 
     def redo(row: dict, ranked: list[str]) -> dict:
-        kept = cut(ranked, args.budget, args.top_k, args.content)
+        kept = cut(one_date(ranked, args.said), args.budget, args.top_k, args.content)
         out = {**row, "retrieved": kept, "retrieved_chars": sum(len(m) for m in kept),
                "retrieved_content_chars": sum(content_len(m) for m in kept),
                "source_retrieved_chars": row.get("retrieved_chars", sum(len(m) for m in row["retrieved"])),
@@ -92,7 +106,7 @@ def main() -> None:
             dst.mkdir(parents=True, exist_ok=True)
             (dst / "state.json").write_text(json.dumps({"ingested": {}, "timings": {}, "rebudget": {
                 "source": src.name, "budget": args.budget, "top_k": args.top_k, "content": args.content,
-                "lists_from": args.lists_from}}))
+                "lists_from": args.lists_from, "said": args.said}}))
             path = dst / "answers.jsonl"
             done = {(r["conversation_id"], r["index"]) for r in map(json.loads, path.read_text().splitlines())} if path.exists() else set()
             todo = [r for r in map(json.loads, (src / "answers.jsonl").read_text().splitlines())
