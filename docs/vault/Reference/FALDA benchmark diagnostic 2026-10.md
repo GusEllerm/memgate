@@ -57,10 +57,10 @@ FALDA is last in every view. It is level with OpenViking within the interval: 3.
 
    FALDA retries the job 8 times (about 45 minutes with backoff). A job that still fails is dead, and the watermark never moves past that window, so every later turn stays undistilled; the sweep only re-asks the same window. Failure rate: 1.1% of passes per session, 9.3% at the end of ingest, which also had 42 "no JSON objects" failures repeating on the same windows. Three LongMemEval stores at the end of ingest each lost one job, with one more allowed before the harness answers from what was distilled.
 
-   FALDA's science profile already reads a type it doesn't know as "fact" with that tag (`validateCandidate`); the default profile does not.
+   FALDA's science profile rescues only its five tag names (episode, negative, best-known, coverage, hypothesis) when the model puts one in `type`, reading it as "fact" plus that tag (`validateCandidate`). None of the invented types seen here is one of them, so the science profile would fail these windows too.
 
    **Suggestions:**
-   - Do the same in the default profile, or drop the one invalid candidate instead of failing the window.
+   - Read any type outside the five as "fact" in both profiles, or drop the one invalid candidate instead of failing the window.
    - Let a dead window be skipped, with a record, rather than stopping the store.
 2. **Dates never reach the distiller.** The extraction prompt shows "role: content" without timestamps, so relative dates ("yesterday", "last week") are lost and memories carry no time of their own. This is the main cause of the temporal gap that remains in the per-session run (44% against 71–82%). **Suggestion:** put each turn's timestamp, or at least the session date, in the extraction prompt, and ask for absolute dates.
 3. **Provenance is per window, not per memory.** An atom's `source_turn_ids` is every turn in its window. When a window crosses sessions (end-of-ingest schedule, or a live session that spans days), the memory can only be dated with a range. A memory updated or merged later accumulates every source session, so a few are dated across months. Per session, 8.5% of retrieved memories still carry a range; at the end of ingest it was about two-thirds. **Suggestion:** have extraction return the turn ids each candidate rests on.
