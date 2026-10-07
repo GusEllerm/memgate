@@ -94,7 +94,7 @@
    "role": "Memory system",
    "status": "running",
    "url": "https://github.com/ryanchard/falda-hosted",
-   "notes": "Self-hosted from the hosted service's code, on the same model and embedder as every system. Distils 20 turns per pass; searched with its own /recall at a 6,000-character budget (its default). A pass fails when the model returns a memory type outside Falda's five; Falda retries it, and the adapter asks again for a window whose job dies.",
+   "notes": "Self-hosted from the hosted service's code, on the same model and embedder as every system. Distils 20 turns per pass; searched with its own /recall at a 6,000-character budget (its default; it ignores k). Its memories carry their whole distillation window's sessions, so most are dated with a range. A pass fails when the model returns a memory type outside Falda's five or no JSON; Falda retries it, and a store whose window keeps failing is answered from what it distilled. LoCoMo: 49.2% at 6,000, 48.9% content-only, 48.2% as shipped, 46.3% at 2,500.",
    "order": 4.5
   },
   {
@@ -344,14 +344,14 @@
    "date": "2026-10-04",
    "kind": "As shipped, k = 20",
    "headline": false,
-   "report": "reports/locomo-fair-2026-10-04.json",
+   "report": "reports/locomo-k20-falda-2026-10-06.json",
    "format": "aggregate",
-   "scope": "10 conversations, 1,540 questions; k = 20 items each, whatever their size",
+   "scope": "10 conversations, 1,540 questions; k = 20 items each, whatever their size; Falda (added 2026-10-06) ignores k and returns its own 6,000-character recall, shown here whole (about 7,500 characters with date labels)",
    "wall_time": "-",
    "requests": null,
    "failed": null,
    "tokens": "-",
-   "conclusion": "EverOS 73.0% leads but returns about 19,000 characters per question, 4.5–6.3 times the others; rag-plus 71.2%, Hindsight 69.7%, Mem0 68.5%, rag 62.5%, OpenViking 57.8%."
+   "conclusion": "EverOS 73.0% leads but returns about 19,000 characters per question, 4.5–6.3 times the others; rag-plus 71.2%, Hindsight 69.7%, Mem0 68.5%, rag 62.5%, OpenViking 57.8%. Falda as shipped: 48.2%."
   },
   {
    "id": "locomo-fullcontext-2026-10-05",
@@ -374,14 +374,14 @@
    "date": "2026-10-05",
    "kind": "Content only, 5,000 characters",
    "headline": false,
-   "report": "reports/locomo-eqcontent5000-2026-10-04.json",
+   "report": "reports/locomo-eqcontent5000-falda-2026-10-06.json",
    "format": "aggregate",
    "scope": "As the 6,000 run, but the date labels the harness adds don't count against the budget",
    "wall_time": "about 3 h",
    "requests": null,
    "failed": null,
    "tokens": "-",
-   "conclusion": "The ranking holds when only content counts: rag-plus 73.3%, Mem0 71.6%, rag-rerank 70.5%, Hindsight 69.5%, EverOS 66.4%, rag 65.5%, OpenViking 57.5%."
+   "conclusion": "The ranking holds when only content counts: rag-plus 73.3%, Mem0 71.6%, rag-rerank 70.5%, Hindsight 69.5%, EverOS 66.4%, rag 65.5%, OpenViking 57.5%. Falda 48.9%, so the date labels are not what holds it back (49.2% when they count)."
   },
   {
    "id": "locomo-rep2-2026-10-05",
@@ -404,14 +404,14 @@
    "date": "2026-10-04",
    "kind": "Equal text, 2,500 characters",
    "headline": false,
-   "report": "reports/locomo-eqbudget2500-2026-10-04.json",
+   "report": "reports/locomo-eqbudget2500-falda-2026-10-06.json",
    "format": "aggregate",
-   "scope": "Stored k = 20 lists filled to 2,500 characters",
+   "scope": "Stored k = 20 lists filled to 2,500 characters; Falda (added 2026-10-06) from its 6,000-character lists",
    "wall_time": "about 5 h",
    "requests": null,
    "failed": null,
    "tokens": "-",
-   "conclusion": "rag-plus 69.2%, Hindsight 68.3%, Mem0 68.0% tie; EverOS 59.4% (about two episodes fit), rag 59.2%, OpenViking 53.5%. A low budget that favours small items."
+   "conclusion": "rag-plus 69.2%, Hindsight 68.3%, Mem0 68.0% tie; EverOS 59.4% (about two episodes fit), rag 59.2%, OpenViking 53.5%. A low budget that favours small items. Falda 46.3%."
   },
   {
    "id": "locomo-labels-2026-10-04",
