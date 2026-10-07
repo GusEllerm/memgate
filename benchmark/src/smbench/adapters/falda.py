@@ -6,10 +6,13 @@ on the shard it was assigned to (the least loaded when it first appeared). SMBEN
 the log is the server's stdout, where each distillation pass reports how many turns it took.
 
 Protocol (FALDA's own capture path, as the hosted plugin does it): every turn goes to /stream/add with the
-speaker as its role and its session's date as its timestamp, one session_id per session. FALDA's distillation
+speaker as its role and its session's date as its timestamp, one session_id per session. Each session is then
+distilled before the next is sent (passes of up to 20 turns until one finds nothing new), as FALDA's 5-minute
+sweep would do in use, where sessions are hours or days apart; every other system also extracts one session at
+a time. Sending every session first and distilling at the end (the first runs, `SMBENCH_FALDA_DISTILL=end`) cuts
+windows across sessions, so memories mix sessions and carry their dates as ranges (D76). FALDA's distillation
 prompt shows only "role: content", so it never sees dates; the memories it makes carry their source sessions,
-and the harness renders those sessions' dates as "said" (the same rendering every system gets). Distillation
-takes 20 turns per pass, so `finalize` asks for passes until one finds nothing new. Search is /recall, FALDA's
+and the harness renders those sessions' dates as "said" (the same rendering every system gets). Search is /recall, FALDA's
 own cross-tier retrieval (pinned and query-ranked atoms, then scenes, then a core excerpt), at a character
 budget: SMBENCH_FALDA_BUDGET, default 6,000, which is FALDA's own default.
 """
@@ -143,6 +146,7 @@ class FaldaAdapter:
         self.run_id = run_id
         self.servers = servers()
         self.budget = int(os.environ.get("SMBENCH_FALDA_BUDGET", "6000"))
+        self.per_session = os.environ.get("SMBENCH_FALDA_DISTILL", "session") == "session"
         self.reports: dict[str, dict] = {}
         self._dates: dict[str, dict[str, datetime]] = {}           # tenant -> session_id -> date
         self._atoms: dict[str, dict[str, list[str]]] = {}          # tenant -> atom id -> source session ids
@@ -183,12 +187,24 @@ class FaldaAdapter:
                   "timestamp": datetime.fromtimestamp(base.timestamp() + i, timezone.utc).isoformat().replace("+00:00", "Z")}
                  for i, t in enumerate(session.turns)]
         self._server(tenant).add(tenant, sid, turns)
+        if self.per_session:
+            self._distill(session.conversation_id)
 
-    def finalize(self, conversation_id: str) -> None:
+    def _distill(self, conversation_id: str) -> None:
+        """Distil what the store has not yet distilled, adding to the conversation's report. A stalled store (its
+        window died repeatedly) is not asked again: FALDA would stay stuck on that window (D69)."""
         tenant = self._tenant(conversation_id)
-        self.reports[conversation_id] = self._server(tenant).distill_all(tenant)
+        total = self.reports.setdefault(conversation_id, {"passes": 0, "turns": 0, "failed": 0, "dead": 0, "stalled": False})
+        if not total["stalled"]:
+            done = self._server(tenant).distill_all(tenant)
+            for key in ("passes", "turns", "failed", "dead"):
+                total[key] += done[key]
+            total["stalled"] = done["stalled"]
         with self._lock:                                            # atoms changed: drop the provenance cache
             self._atoms.pop(tenant, None)
+
+    def finalize(self, conversation_id: str) -> None:
+        self._distill(conversation_id)
 
     def finalize_report(self, conversation_id: str) -> dict:
         return {"operations": self.reports.get(conversation_id, {})}
@@ -238,7 +254,8 @@ class FaldaAdapter:
     def describe(self) -> dict:
         return {"system": "falda", "source": "ryanchard/falda-hosted feat/hosted-service (self-hosted, PGlite)",
                 "ingest": "/stream/add per session: role = speaker, timestamp = session date + i s, one session_id per session; "
-                          "distillation asked for until a pass takes no turns (20 turns per pass); default profile",
+                          + ("each session distilled before the next (passes of up to 20 turns until one takes none)" if self.per_session
+                             else "every session sent, then distilled at the end (windows cross sessions)") + "; default profile",
                 "models": "gpt-oss-120b through the gateway (FALDA sets reasoning_effort=low and temperature 0 for it); "
                           "bge-small 384-d embeddings from the local server",
                 "search": f"/recall, budget {self.budget} characters (atoms, scenes, core excerpt in FALDA's order); "

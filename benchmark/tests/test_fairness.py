@@ -313,3 +313,24 @@ def test_rebudget_renders_a_said_range_as_one_end():
                                         "[said 1 May 2023; event 2 May 2023] Both.", "no prefix"]
     assert one_date(items, "last")[0] == "[said 9 July 2023] Jon lost his job."
     assert one_date(items, None) == items
+
+
+def test_falda_distils_each_session_before_the_next(tmp_path, monkeypatch):
+    """Every other system extracts one session at a time; FALDA's sweep would too, sessions being days apart (D76)."""
+    from datetime import datetime
+    from smbench.adapters import Session, Turn
+    from smbench.adapters.falda import FaldaAdapter
+    log = tmp_path / "falda.log"
+    log.write_text("")
+    monkeypatch.setenv("SMBENCH_FALDA_SERVERS", f"http://falda.invalid|{log}")
+    monkeypatch.chdir(tmp_path)
+    a = FaldaAdapter("run")
+    fake = _FakeFalda(log, [3, 0, 2, 0, 0])                      # session 1: 3 turns then none; session 2: 2 then none; finalize: none
+    a.servers, calls, distil = [fake.client], [], fake.call
+    fake.client.call = lambda tenant, path, body: calls.append(path) or ({} if path == "/stream/add" else distil(tenant, path, body))
+    for i, n in enumerate((3, 2)):
+        a.ingest_session(Session("c1", i + 1, datetime(2023, 5, 8 + i), "", ("A", "B"), [Turn("A", f"t{j}", f"D{i}:{j}") for j in range(n)]))
+    a.finalize("c1")
+    adds = [i for i, c in enumerate(calls) if c == "/stream/add"]
+    assert len(adds) == 2 and "/distill" in calls[adds[0]:adds[1]]   # distilled between the two sessions
+    assert a.reports["c1"] == {"passes": 5, "turns": 5, "failed": 0, "dead": 0, "stalled": False}
