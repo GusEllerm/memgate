@@ -19,6 +19,8 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from smbench.halumem.judge import sampled
+
 RESULTS = Path("results/halumem")
 
 
@@ -90,6 +92,8 @@ def score(records: list[dict]) -> dict:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--runs", nargs="+", required=True, help="NAME=RUN[,RUN...]")
+    p.add_argument("--accuracy-sample", type=float, default=1.0,
+                   help="count only accuracy verdicts inside this stable sample (the judge's), so systems judged at different rates compare")
     p.add_argument("--out", type=Path)
     args = p.parse_args()
     report = {"systems": {}}
@@ -99,7 +103,8 @@ def main() -> None:
         for run in runs.split(","):
             path = RESULTS / run / "judged.jsonl"
             records += [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
-        report["systems"][name] = {"runs": runs.split(","), **score(records)}
+        records = [r for r in records if r["kind"] != "accuracy" or sampled(r["key"], args.accuracy_sample)]
+        report["systems"][name] = {"runs": runs.split(","), "accuracy_sample": args.accuracy_sample, **score(records)}
     text = json.dumps(report, indent=1)
     if args.out:
         args.out.write_text(text)

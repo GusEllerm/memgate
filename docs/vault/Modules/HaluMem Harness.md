@@ -26,7 +26,7 @@ tags: [module, benchmark, halumem]
   4. **Questions:** answer the session's questions from k = 50 memories cut to 6,000 characters (`fit_budget`), with the shared LongMemEval answer prompt dated to the session's end.
 
   Results go to `results/halumem/<run>/sessions.jsonl`; state.json makes runs resumable.
-- **Judge:** `benchmark/src/smbench/halumem/judge.py` applies the authors' four prompts with the benchmark's judge model, giving integrity, accuracy, update and question verdicts. `--accuracy-sample` judges a stable fraction of extracted memories, for systems that store every turn.
+- **Judge:** `benchmark/src/smbench/halumem/judge.py` applies the authors' four prompts with the benchmark's judge model, giving integrity, accuracy, update and question verdicts. `--accuracy-sample` judges a stable fraction of extracted memories (a hash of the item's key, so a smaller sample is a subset of a larger one); the full runs use 25% for every system, and `aggregate --accuracy-sample` counts only that sample, so systems judged at different rates compare.
 - **Metrics:** `benchmark/src/smbench/halumem/aggregate.py` ports the authors' `aggregate_eval_results`:
   - recall and weighted recall;
   - target and weighted accuracy;
