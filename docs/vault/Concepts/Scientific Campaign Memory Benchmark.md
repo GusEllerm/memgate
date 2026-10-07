@@ -74,6 +74,8 @@ Each gate states what must be shown and a threshold fixed now, before any system
 - **G5b — Power.** Enough campaigns and facts to detect a 5-point EP difference with 80% power, with intervals clustered by campaign.
 - **G5c — Generator robustness.** Rankings are stable across generator seeds, and across the model that writes the sessions (ρ ≥ 0.8). The writing model is different from the systems' extraction model, or both cases are tested, so no system gains from sharing its writer.
 
+- **G5d — Answer-model robustness.** System rankings hold (ρ ≥ 0.8) when a second answer model replaces gpt-oss-120b, on at least a subset. NeurIPS reviewers will ask whether the result is an artefact of one model.
+
 ### Shortcuts
 
 - **G6 — Not answerable without memory.** Worlds are counterfactual (shifted laws, perturbed response surfaces), so the answer model with no memory scores near chance on recall probes.
@@ -93,9 +95,27 @@ Each gate states what must be shown and a threshold fixed now, before any system
 3. **The full build:** G2, G3, G5 and G7, then G9.
 4. **Release:** G8.
 
+## Venue and timeline
+
+**Target: NeurIPS 2027, Datasets & Benchmarks track** (Gus, 2026-10-07). DiscoveryWorld is the closest precedent and was accepted there in 2024. The track expects:
+- data available at submission, with a datasheet, Croissant metadata, an open licence, hosting and a maintenance plan (G8);
+- evaluation across many systems;
+- convincing validity evidence, where G2, G2b and G3 carry the paper.
+
+The deadline is typically mid-May; confirm when the call is out.
+
+| When | Work |
+| --- | --- |
+| Oct–Nov 2026 | G0 pilot on real records; pre-registration; recruit domain partners and expert annotators (the critical path) |
+| Dec 2026–Jan 2027 | Generator and ledgers; prototype at 5% scale; G1, G4, G6 |
+| Feb–Mar 2027 | Full build over three domains; expert audits (G1, G2); system runs |
+| Apr 2027 | G3b, G5 (with G5d), analysis, G9 |
+| May 2027 | Paper; public release; datasheet |
+
+Fallbacks: an ICLR 2027 workshop (around February) for early feedback, or ICLR 2028.
+
 ## Open questions for Gus
 
 - Gate thresholds: are these the right bars?
 - Domains: which three, and can we get real records with expert annotators? Candidates: a materials or chemistry lab, ML tuning logs, DiscoveryWorld human playlogs.
-- Venue: NeurIPS Datasets and Benchmarks, or ACL/EMNLP resources. This sets the expected scale and validation style.
 - Systems: the current set plus domain-tuned configurations (FALDA science profile, Hindsight with a domain mission, tuned extraction prompts) and hybrids (domain memory with general memory).
