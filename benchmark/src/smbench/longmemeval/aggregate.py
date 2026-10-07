@@ -116,6 +116,8 @@ def main() -> None:
         if len(set(map(str, v.values()))) > 1:
             raise SystemExit(f"systems differ in {k}: {v}")
     report = {"prefixes": args.prefixes, "subsets": [str(s) for s in args.subsets], "questions": len(expected),
+              "overall_is": "type-balanced (the subsets draw equally per type), not LongMemEval's official mix; prefer task_averaged",
+              "significance": "exact McNemar, Holm-adjusted across all pairs (mcnemar_p_holm); diff_ci95 is a paired bootstrap, unadjusted",
               **{k: next(iter(v.values())) for k, v in shared.items()},
               "k": {n: s.get("k") for n, (_, s, _) in loaded.items()},
               "runs": {n: runs for n, (_, _, runs) in loaded.items()},
