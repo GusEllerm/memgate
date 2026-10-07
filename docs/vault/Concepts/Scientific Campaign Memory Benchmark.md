@@ -12,6 +12,9 @@ tags: [benchmark, proposal, scientific-memory, validation]
 
 *Started 2026-10-07 with Gus ([[2026-10-04 Benchmark breadth]] D83). Survey behind it: [[Memory Benchmark Landscape 2026-10]]. Nothing is built yet. This note fixes the goals and the validation gates first.*
 
+> [!note] Moved to its own project
+> On 2026-10-07 Gus judged this different enough in scope and position to stand apart. It continues in `/Users/gusellerm/Projects/scientific-benchmark-design`, whose `handover.md` carries this proposal, its provenance and what to reuse from here. This note stays as the record of where it began.
+
 ## Goal
 
 Measure whether a memory system distils the **epistemically correct knowledge state** of a scientific campaign, and gives it back **in the context where it is needed**.
