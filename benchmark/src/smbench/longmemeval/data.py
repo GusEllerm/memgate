@@ -60,20 +60,32 @@ def subset(items: list[dict], per_type: int, seed: int = 0, exclude: set[str] = 
     return out
 
 
-def subset_path(per_type: int, seed: int = 0, exclude: Path | None = None) -> Path:
+def _excludes(exclude: Path | list[Path] | None) -> list[Path]:
+    return [] if exclude is None else [exclude] if isinstance(exclude, Path) else list(exclude)
+
+
+def subset_path(per_type: int, seed: int = 0, exclude: Path | list[Path] | None = None) -> Path:
     name = f"subset-{per_type}per-type-seed{seed}"
-    return SUBSETS / (f"{name}-excluding-{exclude.stem.removeprefix('subset-')}.json" if exclude else f"{name}.json")
+    ex = _excludes(exclude)
+    if not ex:
+        return SUBSETS / f"{name}.json"
+    if len(ex) == 1:
+        return SUBSETS / f"{name}-excluding-{ex[0].stem.removeprefix('subset-')}.json"
+    short = "+".join(e.stem.removeprefix("subset-").split("-excluding-")[0] for e in ex)
+    return SUBSETS / f"{name}-excluding-{short}.json"
 
 
-def write_subset(per_type: int, seed: int = 0, exclude: Path | None = None) -> Path:
+def write_subset(per_type: int, seed: int = 0, exclude: Path | list[Path] | None = None) -> Path:
+    """Draw and save a subset; `exclude` is one earlier subset or several (a third draw excludes both earlier ones)."""
     items = load()
-    excluded = set(json.loads(exclude.read_text())["question_ids"]) if exclude else set()
+    ex = _excludes(exclude)
+    excluded = {q for e in ex for q in json.loads(e.read_text())["question_ids"]}
     ids = subset(items, per_type, seed, excluded)
     by_id = {x["question_id"]: x for x in items}
     path = subset_path(per_type, seed, exclude)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"source": "longmemeval_s_cleaned.json", "sha256": SHA256, "per_type": per_type, "seed": seed,
-                                "excludes": exclude.name if exclude else None,
+                                "excludes": ([e.name for e in ex] if len(ex) > 1 else ex[0].name) if ex else None,
                                 "abstention": sum(is_abstention(by_id[i]) for i in ids), "question_ids": ids}, indent=1))
     return path
 
