@@ -245,14 +245,14 @@ From `benchmark/` (`scripts/jobs.py list` for live state, logs in `results/jobs/
 
 ## Queue (what runs next, and when)
 
+**Everything ran (2026-10-07 07:45): LoCoMo for nine systems and full context, LongMemEval at 60 questions for nine systems, FALDA per session on both, the re-cuts, and Hindsight's fault check. Every server, the gateway and the disk guard are stopped.**
+
 | Next | Waits for | Why |
 | --- | --- | --- |
-| Hindsight's no-date pass on the 30 new questions (`--no-as-of`, `SMBENCH_STORE_FROM=lme5x-2026-10-06`, prefix `lme5xnodate-2026-10-06`) | lmex-hindsight | D57, as for the first 30 |
-| Pool LongMemEval at 60 (`smbench.longmemeval.aggregate`, both subsets; EverOS from `lme5b` + `lme5x`), report and site | all lmex jobs, then Falda's LongMemEval | D66 |
-| Falda's LoCoMo report: its 6,000 point added to the headline report; 2,500 and content-only 5,000 by `rebudget` from its lists | falda-locomo | D67 |
-| An independent review of the Falda integration and the 60-question pool | the above | Gus's standing request |
-| Republish the artifact | the reports | |
-| A FALDA diagnostic for Gus and Ryan: failed passes by invented type, dead jobs, stalled stores with their stuck windows and the turns left undistilled (server logs, `falda.distill_jobs`) | all FALDA runs | D69 ruling |
+| Gus: thin Time Machine local snapshots or let them expire (free space 76 GB, mostly pinned by snapshots of rewritten files) | Gus | D78 |
+| Gus and Ryan: the FALDA diagnostic ([[FALDA benchmark diagnostic 2026-10]]) | Gus | D69 ruling |
+| An eighth review, of the per-session FALDA runs and the 60-question pool (optional) | Gus's word | Standing request |
+| Selective suite for FALDA (tenants, pools) | Gus's word | Not yet run |
 
 ## To resume
 
