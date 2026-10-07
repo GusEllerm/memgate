@@ -29,7 +29,7 @@
   },
   {
    "label": "Accuracy",
-   "value": "LLM-judge accuracy with 95% Wilson intervals; differences between systems with intervals clustered by LoCoMo conversation (bootstrap, and cluster t on 9 df) and an exact McNemar test; equivalence by TOST at ±3 points"
+   "value": "LLM-judge accuracy with 95% Wilson intervals; differences between systems with intervals clustered by LoCoMo conversation (bootstrap, and cluster t on 9 df) and an exact McNemar test; equivalence by TOST at ±3 points; on LongMemEval each question is its own store, so pairs use an exact McNemar test with Holm adjustment over all pairs"
   },
   {
    "label": "Noise",
@@ -92,7 +92,7 @@
    "version": "falda-hosted ffbc238 (self-hosted, PGlite)",
    "family": "Tiered memory: distilled atoms, episode scenes, core (Postgres + pgvector)",
    "role": "Memory system",
-   "status": "running",
+   "status": "benchmarked",
    "url": "https://github.com/ryanchard/falda-hosted",
    "notes": "Self-hosted from the hosted service's code, on the same model and embedder as every system; searched with its own /recall at a 6,000-character budget (its default; it ignores k). Each session is distilled before the next, as Falda's sweep would in use: LoCoMo 54.0% at 6,000, 54.4% content-only, 53.2% as shipped, 51.6% at 2,500. LongMemEval: 29 of 60 (one store stalled). A first run that distilled at the end of ingest (windows crossing sessions) gave 49.2% at 6,000, 48.9% content-only, 48.2% as shipped, 46.3% at 2,500. A pass fails when the model returns a memory type outside Falda's five or no JSON; Falda retries it, and a store whose window keeps failing is answered from what it distilled.",
    "order": 4.5
@@ -252,8 +252,8 @@
    "id": "longmemeval",
    "name": "LongMemEval",
    "kind": "Efficacy",
-   "status": "complete (30 questions)",
-   "measures": "Long chat histories (about 50 sessions, 115k tokens per question): updates, preferences, temporal reasoning, abstention. A seeded subset, 5 questions per type.",
+   "status": "complete (60 questions)",
+   "measures": "Long chat histories (about 50 sessions, 115k tokens per question): updates, preferences, temporal reasoning, abstention. Two seeded subsets, 10 questions per type in all.",
    "dataset": "LongMemEval-S, 2025-09 cleaned (MIT)",
    "url": "https://github.com/xiaowu0162/LongMemEval",
    "categories": [
@@ -282,7 +282,7 @@
      "name": "Knowledge update"
     }
    ],
-   "note": "Five questions per type, so each type's score moves 20 points per question; read the types as anecdotes and the overall as the result."
+   "note": "Ten questions per type, so each type's score moves 10 points per question; read the types as anecdotes and the overall (type-balanced, not the official mix) as the result. Significance: exact McNemar, Holm-adjusted over all pairs."
   },
   {
    "id": "selective",
@@ -316,12 +316,12 @@
    "headline": true,
    "report": "reports/locomo-eqbudget6000-faldaps-2026-10-07.json",
    "format": "aggregate",
-   "scope": "10 conversations, 1,540 questions; every system's list filled to 6,000 characters (EverOS from its stored lists, the others a fresh k = 50 search); full context shown as the ceiling reference; Falda (added 2026-10-06; each session distilled before the next) from its own /recall at its default 6,000 characters, then the same 6,000-character cut (date prefixes count, so its tail is cut on most questions)",
+   "scope": "10 conversations, 1,540 questions; every system's list filled to 6,000 characters (EverOS from its stored lists, the others a fresh k = 50 search); full context shown as the ceiling reference; Falda (added 2026-10-06; each session distilled before the next) from its own /recall at its default 6,000 characters, then the same 6,000-character cut (date prefixes count, so its tail is cut on every question)",
    "wall_time": "about 6 h",
    "requests": null,
    "failed": null,
    "tokens": "Answers and judging only; extraction from the systems' stores",
-   "conclusion": "At equal text, plain retrieval keeps pace: rag-plus 72.9%, Mem0 72.4% (equivalent within ±3), rag-rerank 71.4%, Hindsight 70.0%, EverOS 68.7%, rag 66.3%, OpenViking 57.3%. Full context, the whole conversation (about 91,000 characters), reaches 74.3%, only 1.4 points above rag-plus. Falda (added 2026-10-06), distilling each session before the next as it would in use, scores 54.0%: last, 3.3 points below OpenViking (95% interval −0.3 to 7.1, so not distinguishable at this size) and 12 to 19 points below the rest; temporal 44.2%. A first schedule that distilled only at the end of ingest gave it 49.2%."
+   "conclusion": "At equal text, plain retrieval keeps pace: rag-plus 72.9%, Mem0 72.4% (equivalent within ±3), rag-rerank 71.4%, Hindsight 70.0%, EverOS 68.7%, rag 66.3%, OpenViking 57.3%. Full context, the whole conversation (about 91,000 characters), reaches 74.3%, only 1.4 points above rag-plus. Falda (added 2026-10-06), distilling each session before the next as it would in use, scores 54.0%: last, 3.3 points below OpenViking (95% interval −0.3 to 7.1, not distinguishable here; it is behind OpenViking in the content-only and as-shipped views) and 12 to 19 points below the rest; temporal 44.2%. A first schedule that distilled only at the end of ingest gave it 49.2%."
   },
   {
    "id": "longmemeval-lme60-2026-10-07",
@@ -336,7 +336,7 @@
    "requests": null,
    "failed": null,
    "tokens": "-",
-   "conclusion": "At 60 questions the leaders no longer separate: EverOS 50, Mem0 49, Hindsight 48 (47 without the question date), rag-rerank 48, rag 45, OpenViking 43; none differs significantly from another after Holm correction. rag-plus (32) and Falda (29) fall significantly behind several of them. Hindsight's 28 of 30 on the first draw was followed by 20 of 30 on the second; a fresh ingest of four of those questions changed one verdict."
+   "conclusion": "At 60 questions the leaders no longer separate: EverOS 50, Mem0 49, Hindsight 48 (47 without the question date), rag-rerank 48, rag 45, OpenViking 43; none differs significantly from another after Holm correction. rag-plus (32) and Falda (29) fall significantly behind several of them (eight Holm-significant pairs in all). Hindsight's 28 of 30 on the first draw was followed by 20 of 30 on the second; a fresh ingest of four of those questions changed one verdict."
   },
   {
    "id": "longmemeval-lme5-2026-10-04",
@@ -361,7 +361,7 @@
    "headline": false,
    "report": "reports/locomo-k20-faldaps-2026-10-07.json",
    "format": "aggregate",
-   "scope": "10 conversations, 1,540 questions; k = 20 items each, whatever their size; Falda (added 2026-10-06) ignores k and returns its own 6,000-character recall, shown here whole (about 7,500 characters with date labels)",
+   "scope": "10 conversations, 1,540 questions; k = 20 items each, whatever their size; Falda (added 2026-10-06) ignores k and returns its own 6,000-character recall, shown here whole (about 7,000 characters with date labels)",
    "wall_time": "-",
    "requests": null,
    "failed": null,
@@ -529,11 +529,15 @@
  "findings": [
   {
    "date": "2026-10-07",
-   "text": "LongMemEval at 60 questions (10 per type) overturns the 30-question picture: the memory systems no longer all lead plain retrieval. EverOS 50, Mem0 49, Hindsight 48 and rag-rerank 48 of 60 are level, and rag (45) and OpenViking (43) are not significantly behind them after Holm correction. Only rag-plus (32) and Falda (29) fall significantly behind. The second 30 questions were harder for Hindsight (20 of 30, against 28 of the first 30)."
+   "text": "LongMemEval at 60 questions (10 per type) overturns the 30-question picture: the memory systems no longer all lead plain retrieval. EverOS 50, Mem0 49, Hindsight 48 and rag-rerank 48 of 60 are level, with rag 45 and OpenViking 43 not significantly behind them. After Holm correction over all pairs, only eight differences are significant: Falda (29) below Hindsight, Hindsight without the date, Mem0, EverOS and rag-rerank, and rag-plus (32) below Mem0, EverOS and rag-rerank. The second 30 questions were harder for Hindsight (20 of 30, against 28 of the first 30)."
   },
   {
-   "date": "2026-10-06",
-   "text": "Falda scores 54.0% on LoCoMo at 6,000 characters when it distils each session before the next, as its 5-minute sweep would in use: last of the eight systems, level with OpenViking within the interval (3.3 points behind, 95% −0.3 to 7.1) and 12 to 19 points behind the rest. Temporal questions: 44.2% against 71–82% for the others. Its first run distilled only at the end of ingest, so windows crossed sessions and most memories mixed two sessions and carried a two-session date range: 49.2%, temporal 32.7%. An independent review found that; the schedule alone moved it 4.8 points (240 questions gained, 166 lost)."
+   "date": "2026-10-07",
+   "text": "Falda scores 54.0% on LoCoMo at 6,000 characters when it distils each session before the next, as its 5-minute sweep would in use: last of the eight systems and 12 to 19 points behind the leaders. Against OpenViking it is not distinguishable at 6,000 (3.3 points behind, 95% −0.3 to 7.1) or 2,500 characters, but it is behind in the content-only (3.1, 0.3 to 6.2) and as-shipped (4.6, 0.4 to 9.1) views. Temporal questions: 44.2% against 71–82% for the others. Its first run distilled only at the end of ingest, so windows crossed sessions and most memories carried a two-session date range: 49.2%, temporal 32.7%. An independent review found that. The per-session re-run scored 4.8 points higher; a re-ingest alone moves other model-based systems 1–3 points, so the schedule is the likely main cause, not necessarily the only one."
+  },
+  {
+   "date": "2026-10-07",
+   "text": "Eight independent read-only reviews checked the harness for unequal treatment; every finding was fixed or disclosed (decisions D1–D81 in the session note). The seventh found that Falda's first runs distilled on a schedule unfair to it; they were re-run."
   },
   {
    "date": "2026-10-05",
@@ -566,10 +570,6 @@
   {
    "date": "2026-10-04",
    "text": "With labels on, memgate scored 69.2% on LoCoMo against 69.7% for isolated Hindsight and 68.8% for the same shared bank without the filter: all equivalent within ±3."
-  },
-  {
-   "date": "2026-10-04",
-   "text": "Six independent read-only reviews checked the harness for unequal treatment; every finding was fixed or disclosed (decisions D1–D65 in the session note)."
   },
   {
    "date": "2026-09-28",

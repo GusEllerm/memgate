@@ -174,6 +174,7 @@ class Runner:
         for r in rows:
             if r.get("label") is None:
                 r["judge_raw"], r["label"] = (lambda j: ((j[0] or "")[:500], j[1]))(self._judge(r["question"], r["gold"], r["answer"]))
+                r["rejudged"] = True                      # audit trail: graded again after an empty or unreadable judge reply
                 fixed += r["label"] is not None
         path.write_text("".join(json.dumps(r) + "\n" for r in rows))
         return fixed

@@ -256,7 +256,8 @@ class FaldaAdapter:
                 "profile": os.environ.get("SMBENCH_FALDA_PROFILE", "default"),
                 "ingest": "/stream/add per session: role = speaker, timestamp = session date + i s, one session_id per session; "
                           + ("each session distilled before the next (passes of up to 20 turns until one takes none)" if self.per_session
-                             else "every session sent, then distilled at the end (windows cross sessions)") + "; default profile",
+                             else "every session sent, then distilled at the end (windows cross sessions)")
+                          + f"; {os.environ.get('SMBENCH_FALDA_PROFILE', 'default')} profile",
                 "models": "gpt-oss-120b through the gateway (FALDA sets reasoning_effort=low and temperature 0 for it); "
                           "bge-small 384-d embeddings from the local server",
                 "search": f"/recall, budget {self.budget} characters (atoms, scenes, core excerpt in FALDA's order); "
