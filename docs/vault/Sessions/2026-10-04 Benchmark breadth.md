@@ -254,7 +254,10 @@ From `benchmark/` (`scripts/jobs.py list` for live state, logs in `results/jobs/
 | Gus: thin Time Machine local snapshots or let them expire (free space 76 GB, mostly pinned by snapshots of rewritten files) | Gus | D78 |
 | Gus and Ryan: the FALDA diagnostic ([[FALDA benchmark diagnostic 2026-10]]) | Gus | D69 ruling |
 | An eighth review, of the per-session FALDA runs and the 60-question pool (optional) | Gus's word | Standing request |
-| Selective suite for FALDA (tenants, pools) | Gus's word | Not yet run |
+| Selective suite for FALDA (tenants, pools), with a native FALDA strategy beside the four (Gus, 2026-10-07: "a native falda stratgy is a good idea to measure"); lower priority than generalising the benchmark set | Gus's word | Not yet run |
+| **Scientific-knowledge memory benchmark** (Gus, 2026-10-07: systems that "distill the correct epistemological knowledge for a specific domain"; measure *encoding probability*, the chance the correct facts are caught, and *scientific recall*, the chance the correct facts are recalled in context x; domain-tuned memory, possibly beside a general memory system). Two research agents surveying existing benchmarks (scientific and general agent-memory, 2024–26) | their reports | Gus's priority: generalise the benchmark set |
+| More LongMemEval questions | discussion with Gus | Gus |
+| FALDA science profile on LoCoMo (`faldasci-2026-10-07`), running | — | D80 |
 
 ## To resume
 
