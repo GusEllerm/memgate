@@ -71,10 +71,12 @@ class EverOSClient:
             body["filters"] = filters
         return (self.call("POST", "/api/v1/memory/search", body).get("data") or {}).get("episodes", [])
 
-    def busy(self) -> tuple[int, int]:
-        """(index jobs pending, strategy runs in progress) for this project only. Server-wide counts made
+    def busy(self, session_prefix: str = "") -> tuple[int, int]:
+        """(index jobs pending, strategy runs in progress) for this project only, and for the received-but-unextracted
+        messages and running strategy runs, only for sessions starting `session_prefix`. Server-wide counts made
         concurrent runs wait for each other, and a run left "running" by a crashed server (D59) kept every
-        later wait busy until it timed out (D62)."""
+        later wait busy until it timed out (D62); messages of a conversation abandoned mid-ingest (the stop of
+        2026-10-06, D74) stay in the buffer until their session is flushed, and blocked the next conversation's wait."""
         sql = self.root / ".index" / "sqlite"
         pending = running = 0
         if (sql / "system.db").exists():
@@ -83,24 +85,26 @@ class EverOSClient:
                 pending = con.execute("select count(*) from md_change_state where md_path like ? "
                                       "and (status not in ('done', 'failed') or (status = 'failed' and retryable = 1))",
                                       (f"{APP}/{self.project}/%",)).fetchone()[0]
-                pending += con.execute("select count(*) from unprocessed_buffer where app_id = ? and project_id = ?",
-                                       (APP, self.project)).fetchone()[0]     # received, not yet extracted
+                pending += con.execute("select count(*) from unprocessed_buffer where app_id = ? and project_id = ? "
+                                       "and session_id like ?", (APP, self.project, session_prefix + "%")).fetchone()[0]  # received, not yet extracted
             finally:
                 con.close()
         if (sql / "ome.db").exists():
             con = sqlite3.connect(f"file:{sql / 'ome.db'}?mode=ro", uri=True)
             try:
                 running = con.execute("select count(*) from run_record where status = 'running' "
-                                      "and json_extract(event_payload, '$.project_id') = ?", (self.project,)).fetchone()[0]
+                                      "and json_extract(event_payload, '$.project_id') = ? "
+                                      "and coalesce(json_extract(event_payload, '$.session_id'), '') like ?",
+                                      (self.project, session_prefix + "%")).fetchone()[0]
             finally:
                 con.close()
         return pending, running
 
-    def wait(self, quiet_samples: int = 3, interval: float = 5.0, timeout: float = 7200) -> None:
-        """Until this project's indexing and strategy runs are quiet `quiet_samples` times in a row."""
+    def wait(self, session_prefix: str = "", quiet_samples: int = 3, interval: float = 5.0, timeout: float = 7200) -> None:
+        """Until this project's indexing and the sessions' strategy runs are quiet `quiet_samples` times in a row."""
         t0, quiet = time.time(), 0
         while quiet < quiet_samples and time.time() - t0 < timeout:
-            quiet = quiet + 1 if self.busy() == (0, 0) else 0
+            quiet = quiet + 1 if self.busy(session_prefix) == (0, 0) else 0
             time.sleep(interval)
         if quiet < quiet_samples:
             print(f"WARNING EverOS still busy after {timeout:.0f} s", flush=True)
@@ -151,7 +155,7 @@ class EverOSAdapter:
         self.ev.add(f"locomo_{cid}_s{session.index}", msgs)
 
     def finalize(self, conversation_id: str) -> None:
-        self.ev.wait()
+        self.ev.wait(f"locomo_{conversation_id}_s")
 
     def finalize_report(self, conversation_id: str) -> dict:
         return {"operations": {"failed": self.ev.failures(f"locomo_{conversation_id}_s")}}

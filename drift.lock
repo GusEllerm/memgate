@@ -208,12 +208,12 @@ sig = "7898a79e545c71f2"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/everos.py#EverOSAdapter"
-sig = "f1788e5e9c8a488e"
+sig = "4e781128fecb7a38"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/everos.py#EverOSClient"
-sig = "da89dd7924719abc"
+sig = "71191ed2e183245a"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -508,7 +508,7 @@ sig = "ad1c0c1687cdb397"
 [[bindings]]
 doc = "docs/vault/Modules/LongMemEval Harness.md"
 target = "benchmark/src/smbench/adapters/everos.py#EverOSAdapter"
-sig = "f1788e5e9c8a488e"
+sig = "4e781128fecb7a38"
 
 [[bindings]]
 doc = "docs/vault/Modules/LongMemEval Harness.md"
@@ -633,7 +633,12 @@ sig = "a239b48e47673e54"
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/adapters/everos.py#EverOSAdapter"
-sig = "f1788e5e9c8a488e"
+sig = "4e781128fecb7a38"
+
+[[bindings]]
+doc = "docs/vault/Modules/Selective Memory Benchmark.md"
+target = "benchmark/src/smbench/adapters/falda.py#FaldaAdapter"
+sig = "1163a4cbb20c76b0"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -1358,7 +1363,7 @@ sig = "19923e112fc28845"
 [[bindings]]
 doc = "docs/vault/Reference/EverOS.md"
 target = "benchmark/src/smbench/adapters/everos.py#EverOSAdapter"
-sig = "f1788e5e9c8a488e"
+sig = "4e781128fecb7a38"
 
 [[bindings]]
 doc = "docs/vault/Reference/OpenViking.md"
