@@ -7,8 +7,8 @@ Run it as a job beside every benchmark run (`scripts/jobs.py start diskguard "ex
 Every interval it reads the free space on the volume holding results/. Below --warn-gb it warns, again for every
 5 GB lost. Below --floor-gb it stops every running benchmark job (runners first, then servers), says what it
 stopped, and exits. Every 10 minutes it reports free space and, per running job, the bytes of files deleted but
-still held open by the job's processes (`lsof +L1`): space a server keeps until it restarts. On 2026-10-06 the
-EverOS server held about 123 GB that way.
+still held open by the job's processes (`lsof +L1`): space a server keeps until it restarts. On 2026-10-06 about
+123 GB came back when the servers stopped: files EverOS held open, and Time Machine snapshots macOS thinned (D74).
 """
 
 from __future__ import annotations

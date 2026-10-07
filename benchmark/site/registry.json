@@ -94,7 +94,7 @@
    "role": "Memory system",
    "status": "running",
    "url": "https://github.com/ryanchard/falda-hosted",
-   "notes": "Self-hosted from the hosted service's code, on the same model and embedder as every system. Distils 20 turns per pass; searched with its own /recall at a 6,000-character budget (its default; it ignores k). Its memories carry their whole distillation window's sessions, so most are dated with a range. A pass fails when the model returns a memory type outside Falda's five or no JSON; Falda retries it, and a store whose window keeps failing is answered from what it distilled. LoCoMo: 49.2% at 6,000, 48.9% content-only, 48.2% as shipped, 46.3% at 2,500.",
+   "notes": "Self-hosted from the hosted service's code, on the same model and embedder as every system; searched with its own /recall at a 6,000-character budget (its default; it ignores k). First runs sent every session, then distilled at the end, so windows crossed sessions (LoCoMo 49.2% at 6,000, 48.9% content-only, 48.2% as shipped, 46.3% at 2,500). A re-run distils each session before the next, as Falda's sweep would in use. A pass fails when the model returns a memory type outside Falda's five or no JSON; Falda retries it, and a store whose window keeps failing is answered from what it distilled.",
    "order": 4.5
   },
   {
@@ -321,7 +321,7 @@
    "requests": null,
    "failed": null,
    "tokens": "Answers and judging only; extraction from the systems' stores",
-   "conclusion": "At equal text, plain retrieval keeps pace: rag-plus 72.9%, Mem0 72.4% (equivalent within ±3), rag-rerank 71.4%, Hindsight 70.0%, EverOS 68.7%, rag 66.3%, OpenViking 57.3%. Full context, the whole conversation (about 91,000 characters), reaches 74.3%, only 1.4 points above rag-plus. Falda, added 2026-10-06, scores 49.2%, last and 8.1 points below OpenViking, chiefly on temporal questions (32.7%)."
+   "conclusion": "At equal text, plain retrieval keeps pace: rag-plus 72.9%, Mem0 72.4% (equivalent within ±3), rag-rerank 71.4%, Hindsight 70.0%, EverOS 68.7%, rag 66.3%, OpenViking 57.3%. Full context, the whole conversation (about 91,000 characters), reaches 74.3%, only 1.4 points above rag-plus. Falda, added 2026-10-06, scored 49.2% (temporal 32.7%) on a first schedule that distilled at the end of ingest; a per-session re-run is under way."
   },
   {
    "id": "longmemeval-lme5-2026-10-04",
@@ -351,7 +351,7 @@
    "requests": null,
    "failed": null,
    "tokens": "-",
-   "conclusion": "EverOS 73.0% leads but returns about 19,000 characters per question, 4.5–6.3 times the others; rag-plus 71.2%, Hindsight 69.7%, Mem0 68.5%, rag 62.5%, OpenViking 57.8%. Falda as shipped: 48.2%."
+   "conclusion": "EverOS 73.0% leads but returns about 19,000 characters per question, 4.5–6.3 times the others; rag-plus 71.2%, Hindsight 69.7%, Mem0 68.5%, rag 62.5%, OpenViking 57.8%. Falda as shipped: 48.2% (first schedule; re-run under way)."
   },
   {
    "id": "locomo-fullcontext-2026-10-05",
@@ -381,7 +381,7 @@
    "requests": null,
    "failed": null,
    "tokens": "-",
-   "conclusion": "The ranking holds when only content counts: rag-plus 73.3%, Mem0 71.6%, rag-rerank 70.5%, Hindsight 69.5%, EverOS 66.4%, rag 65.5%, OpenViking 57.5%. Falda 48.9%, so the date labels are not what holds it back (49.2% when they count)."
+   "conclusion": "The ranking holds when only content counts: rag-plus 73.3%, Mem0 71.6%, rag-rerank 70.5%, Hindsight 69.5%, EverOS 66.4%, rag 65.5%, OpenViking 57.5%. Falda 48.9% (first schedule; re-run under way), so the date labels are not what held it back (49.2% when they count)."
   },
   {
    "id": "locomo-rep2-2026-10-05",
@@ -411,7 +411,7 @@
    "requests": null,
    "failed": null,
    "tokens": "-",
-   "conclusion": "rag-plus 69.2%, Hindsight 68.3%, Mem0 68.0% tie; EverOS 59.4% (about two episodes fit), rag 59.2%, OpenViking 53.5%. A low budget that favours small items. Falda 46.3%."
+   "conclusion": "rag-plus 69.2%, Hindsight 68.3%, Mem0 68.0% tie; EverOS 59.4% (about two episodes fit), rag 59.2%, OpenViking 53.5%. A low budget that favours small items. Falda 46.3% (first schedule; re-run under way)."
   },
   {
    "id": "locomo-labels-2026-10-04",
@@ -514,7 +514,7 @@
  "findings": [
   {
    "date": "2026-10-06",
-   "text": "Falda, self-hosted from its hosted service's code on the same model and embedder, scores 49.2% on LoCoMo at 6,000 characters: last of the eight systems, 8.1 points below OpenViking (95% interval 5.1–11.3). It trails most on temporal questions (32.7% against 71–82%). Its distillation never sees dates; a memory's provenance is its whole 20-turn window, so most are dated with a range of sessions; and it keeps few memories (101 for conv-26's 419 turns), so its search returns over a third of the store on every question. Single-hop questions: 61.5% (others 59–84%)."
+   "text": "Falda's first LoCoMo run (49.2% at 6,000 characters, last; temporal 32.7%) used a distillation schedule that disadvantaged it. The harness sent each conversation's sessions first and asked Falda to distil at the end, so its 20-turn windows crossed sessions, while in use its 5-minute sweep would distil each session before the next arrived, and every other system here extracts one session at a time. Most of its memories therefore mixed two sessions and carried a two-session date range. An independent review found this; a re-run distilling each session before the next is under way and will replace these numbers."
   },
   {
    "date": "2026-10-05",
