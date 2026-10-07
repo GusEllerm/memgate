@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Stop the benchmark before it fills the disk: Gus's drive must never run low (2026-10-06, D71).
 
-    python3 scripts/diskguard.py [--warn-gb 100] [--floor-gb 75] [--interval 60]
+    python3 scripts/diskguard.py [--warn-gb 100] [--floor-gb 75] [--thin-below-gb 90] [--interval 60]
 
 Run it as a job beside every benchmark run (`scripts/jobs.py start diskguard "exec python3 scripts/diskguard.py"`).
 Every interval it reads the free space on the volume holding results/. Below --warn-gb it warns, again for every
 5 GB lost. Below --floor-gb it stops every running benchmark job (runners first, then servers), says what it
-stopped, and exits. Every 10 minutes it reports free space and, per running job, the bytes of files deleted but
+stopped, and exits. Below --thin-below-gb (Gus, 2026-10-07: thin local snapshots when low) it asks Time Machine to
+thin its on-machine hourly snapshots (`tmutil thinlocalsnapshots / 60000000000 4`; backups on the backup disk are
+untouched), at most once every 30 minutes, and reports what came back. Every 10 minutes it reports free space and, per running job, the bytes of files deleted but
 still held open by the job's processes (`lsof +L1`): space a server keeps until it restarts. On 2026-10-06 about
 123 GB came back when the servers stopped: files EverOS held open, and Time Machine snapshots macOS thinned (D74).
 """
@@ -50,9 +52,10 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--warn-gb", type=float, default=100)
     p.add_argument("--floor-gb", type=float, default=75)
+    p.add_argument("--thin-below-gb", type=float, default=0, help="thin Time Machine local snapshots below this (0: never)")
     p.add_argument("--interval", type=float, default=60)
     args = p.parse_args()
-    warned_at, last_report = None, 0.0
+    warned_at, last_report, last_thin = None, 0.0, -1e9
     while True:
         free = shutil.disk_usage(jobs.ROOT).free / GB
         if free < args.floor_gb:
@@ -62,6 +65,12 @@ def main() -> None:
                 jobs.stop(name)
             say(f"DISKGUARD stopped {', '.join(sorted(live)) or 'nothing'}; free now {shutil.disk_usage(jobs.ROOT).free / GB:.1f} GB")
             return
+        if free < args.thin_below_gb and time.monotonic() - last_thin >= 1800:
+            out = subprocess.run(["tmutil", "thinlocalsnapshots", "/", "60000000000", "4"], capture_output=True, text=True)
+            last_thin = time.monotonic()
+            after = shutil.disk_usage(jobs.ROOT).free / GB
+            say(f"DISKGUARD thinned local snapshots: free {free:.1f} -> {after:.1f} GB ({(out.stdout + out.stderr).strip().splitlines()[-1:] or ['ok']})")
+            free = after
         if free < args.warn_gb and (warned_at is None or free < warned_at - 5):
             say(f"DISKGUARD WARNING free {free:.1f} GB (stops everything below {args.floor_gb:.0f} GB)")
             warned_at = free
