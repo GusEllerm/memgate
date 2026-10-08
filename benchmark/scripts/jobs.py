@@ -46,6 +46,9 @@ def alive(job: dict) -> bool:
         os.kill(job["pid"], 0)
     except OSError:
         return False
+    stat = subprocess.run(["ps", "-o", "stat=", "-p", str(job["pid"])], capture_output=True, text=True).stdout.strip()
+    if not stat or stat.startswith("Z"):                # exited but not yet reaped by the process that started it (D95)
+        return False
     out = subprocess.run(["ps", "-o", "lstart=", "-p", str(job["pid"])], capture_output=True, text=True,
                          env={**os.environ, "LC_ALL": "C"}).stdout.split()
     for fmt in ("%a %b %d %H:%M:%S %Y", "%a %d %b %H:%M:%S %Y"):     # C locale, or day before month

@@ -64,6 +64,18 @@ def pending_index(root: Path) -> int:
         con.close()
 
 
+def reap() -> None:
+    """Collect exited children (the servers and runners this process started), so none lingers as a zombie."""
+    import os
+    while True:
+        try:
+            pid, _ = os.waitpid(-1, os.WNOHANG)
+        except ChildProcessError:
+            return
+        if pid == 0:
+            return
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--server", required=True)
@@ -87,6 +99,7 @@ def main() -> None:
                     break
                 time.sleep(15)
             jobs.stop(args.server, wait=600)          # waits for the server itself, not only its shell (D92)
+            reap()                                    # a server this process started is its child (D95)
             jobs.start(args.server, server["command"])
             healthy = False
             for _ in range(60):
@@ -101,6 +114,7 @@ def main() -> None:
                 return
             jobs.start(args.runner, reg[args.runner]["command"])
             say(f"RECYCLE done: {args.server} restarted, {args.runner} resumed")
+        reap()
         time.sleep(args.interval)
     say(f"{args.runner} finished; recycler exits")
 
