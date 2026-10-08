@@ -51,6 +51,18 @@ def running_strategies(root: Path) -> int:
         con.close()
 
 
+def pending_index(root: Path) -> int:
+    db = root / ".index" / "sqlite" / "system.db"
+    if not db.exists():
+        return 0
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    try:
+        return con.execute("select count(*) from md_change_state where status not in ('done', 'failed') "
+                           "or (status = 'failed' and retryable = 1)").fetchone()[0]
+    finally:
+        con.close()
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--server", required=True)
@@ -67,8 +79,10 @@ def main() -> None:
         if h > args.max_held_gb:
             say(f"RECYCLE {args.server} holds {h:.1f} GB of deleted files: restarting")
             jobs.stop(args.runner)
-            for _ in range(240):
-                if running_strategies(args.root) == 0:
+            quiet = 0                                  # the server keeps extracting what was flushed: wait until it is
+            for _ in range(480):                       # idle three samples in a row, or a stop orphans runs (D93)
+                quiet = quiet + 1 if running_strategies(args.root) == 0 and pending_index(args.root) == 0 else 0
+                if quiet >= 3:
                     break
                 time.sleep(15)
             jobs.stop(args.server, wait=600)          # waits for the server itself, not only its shell (D92)

@@ -263,7 +263,7 @@ sig = "8181db69062c10fe"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/everos.py#EverOSClient"
-sig = "71191ed2e183245a"
+sig = "7e90a97680b88d6d"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"

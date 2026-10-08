@@ -25,12 +25,13 @@ import sqlite3
 import time
 import urllib.error
 import urllib.request
-from datetime import timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from smbench.adapters import Memory, Session, day
 
 APP = "smbench"
+ORPHAN_MINUTES = 90     # a strategy run "running" longer than this was left by a server that stopped mid-run (D93)
 
 
 def owner(speaker: str, conversation_id: str) -> str:
@@ -94,8 +95,10 @@ class EverOSClient:
             try:
                 running = con.execute("select count(*) from run_record where status = 'running' "
                                       "and json_extract(event_payload, '$.project_id') = ? "
-                                      "and coalesce(json_extract(event_payload, '$.session_id'), '') like ?",
-                                      (self.project, session_prefix + "%")).fetchone()[0]
+                                      "and coalesce(json_extract(event_payload, '$.session_id'), '') like ? "
+                                      "and started_at > ?",       # older is an orphan of a stopped server (D93)
+                                      (self.project, session_prefix + "%",
+                                       (datetime.now(timezone.utc) - timedelta(minutes=ORPHAN_MINUTES)).isoformat())).fetchone()[0]
             finally:
                 con.close()
         return pending, running
