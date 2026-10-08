@@ -8,7 +8,10 @@ Every interval it reads the free space on the volume holding results/. Below --w
 5 GB lost. Below --floor-gb it stops every running benchmark job (runners first, then servers), says what it
 stopped, and exits. Below --thin-below-gb (Gus, 2026-10-07: thin local snapshots when low) it asks Time Machine to
 thin its on-machine hourly snapshots (`tmutil thinlocalsnapshots / 60000000000 4`; backups on the backup disk are
-untouched), at most once every --thin-every-min minutes (default 30), and reports what came back. Every 10 minutes it reports free space and, per running job, the bytes of files deleted but
+untouched), at most once every --thin-every-min minutes (default 30), and reports what came back. With
+--clean-lance-tmp it also deletes LanceDB's index-build scratch directories (.tmp* holding only shuffle_* files) in the
+user temp folder once they are an hour old and no EverOS process has them open: EverOS's LanceDB leaves one of up to
+700 MB behind per index build, and 121 GB had piled up there by 2026-10-08 (D94). Every 10 minutes it reports free space and, per running job, the bytes of files deleted but
 still held open by the job's processes (`lsof +L1`): space a server keeps until it restarts. On 2026-10-06 about
 123 GB came back when the servers stopped: files EverOS held open, and Time Machine snapshots macOS thinned (D74).
 """
@@ -16,7 +19,10 @@ still held open by the job's processes (`lsof +L1`): space a server keeps until 
 from __future__ import annotations
 
 import argparse
+import glob
+import os
 import shutil
+import tempfile
 import subprocess
 import sys
 import time
@@ -44,6 +50,29 @@ def held(pid: int) -> int:
     return sum(int(line[1:]) for line in out.splitlines() if line.startswith("s") and line[1:].isdigit())
 
 
+SHUFFLE = {"shuffle_data.lance", "shuffle_data.spill", "shuffle_offsets.lance", "shuffle_offsets.spill"}
+
+
+def clean_lance_tmp(min_age_s: float = 3600) -> tuple[int, int]:
+    """Delete stale LanceDB shuffle scratch dirs in the user temp folder; returns (dirs, bytes)."""
+    tmp = tempfile.gettempdir()
+    in_use = set()
+    for pid in subprocess.run(["pgrep", "-f", "everos server start"], capture_output=True, text=True).stdout.split():
+        out = subprocess.run(["lsof", "-nP", "-p", pid, "-F", "n"], capture_output=True, text=True).stdout
+        in_use |= {os.path.dirname(l[1:]) for l in out.splitlines() if l.startswith("n") and "/.tmp" in l}
+    n = size = 0
+    for d in glob.glob(os.path.join(tmp, ".tmp*")):
+        if not os.path.isdir(d) or os.path.islink(d) or d in in_use or time.time() - os.path.getmtime(d) < min_age_s:
+            continue
+        names = set(os.listdir(d))
+        if not names or not names <= SHUFFLE:
+            continue
+        size += sum(os.path.getsize(os.path.join(d, x)) for x in names)
+        shutil.rmtree(d, ignore_errors=True)
+        n += 1
+    return n, size
+
+
 def say(text: str) -> None:
     print(f"{datetime.now():%H:%M:%S} {text}", flush=True)
 
@@ -54,6 +83,7 @@ def main() -> None:
     p.add_argument("--floor-gb", type=float, default=75)
     p.add_argument("--thin-below-gb", type=float, default=0, help="thin Time Machine local snapshots below this (0: never)")
     p.add_argument("--thin-every-min", type=float, default=30, help="at most one thinning per this many minutes")
+    p.add_argument("--clean-lance-tmp", action="store_true", help="delete stale LanceDB shuffle scratch dirs every 10 minutes")
     p.add_argument("--interval", type=float, default=60)
     args = p.parse_args()
     warned_at, last_report, last_thin = None, 0.0, -1e9
@@ -76,6 +106,10 @@ def main() -> None:
             say(f"DISKGUARD WARNING free {free:.1f} GB (stops everything below {args.floor_gb:.0f} GB)")
             warned_at = free
         if time.monotonic() - last_report >= 600:
+            if args.clean_lance_tmp:
+                n, size = clean_lance_tmp()
+                if n:
+                    say(f"DISKGUARD removed {n} stale LanceDB scratch dirs ({size / GB:.1f} GB)")
             holders = {n: held(j["pid"]) for n, j in running().items()}
             top = ", ".join(f"{n} {b / GB:.1f}" for n, b in sorted(holders.items(), key=lambda kv: -kv[1]) if b >= 0.1 * GB)
             say(f"free {free:.1f} GB; deleted-but-open GB: {top or 'none over 0.1'}")
