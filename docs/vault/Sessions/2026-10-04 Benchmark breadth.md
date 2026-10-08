@@ -262,7 +262,7 @@ From `benchmark/` (`scripts/jobs.py list` for live state, logs in `results/jobs/
 
 ## Queue (what runs next, and when)
 
-**Paused 2026-10-08 12:46 at Gus's word (resumed 10:36, D96; EverOS idle before its server stopped):** the third LongMemEval draw (`lme10c-2026-10-07`, 60 questions) for Hindsight (43 of 60), EverOS (47) and FALDA (45), then Hindsight without the question date (`lme10cnodate-2026-10-07`, starts when `lmc-hindsight` exits); HaluMem judging for rag (20.5k of 33.6k items) and Mem0 (17.8k of 23.8k). rag, rag-plus, rag-rerank, Mem0 and OpenViking have all 60.
+**Running (resumed 2026-10-08 16:01 at Gus's word; paused 12:46–16:01, earlier 07:32–10:36, D96):** the third LongMemEval draw (`lme10c-2026-10-07`, 60 questions) for Hindsight (43 of 60 at the pause), EverOS (47) and FALDA (45), then Hindsight without the question date (`lme10cnodate-2026-10-07`, starts when `lmc-hindsight` exits); HaluMem judging for rag (20.5k of 33.6k items) and Mem0 (17.8k of 23.8k). rag, rag-plus, rag-rerank, Mem0 and OpenViking have all 60.
 
 | Next | Waits for | Why |
 | --- | --- | --- |
