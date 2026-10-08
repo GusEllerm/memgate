@@ -22,7 +22,7 @@ import subprocess
 import sys
 import time
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -46,7 +46,8 @@ def running_strategies(root: Path) -> int:
         return 0
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     try:
-        return con.execute("select count(*) from run_record where status = 'running'").fetchone()[0]
+        return con.execute("select count(*) from run_record where status = 'running' and started_at > ?",   # not orphans (D93)
+                           ((datetime.now(timezone.utc) - timedelta(minutes=90)).isoformat(),)).fetchone()[0]
     finally:
         con.close()
 
