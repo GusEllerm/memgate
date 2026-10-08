@@ -71,14 +71,19 @@ def main() -> None:
                 if running_strategies(args.root) == 0:
                     break
                 time.sleep(15)
-            jobs.stop(args.server)
+            jobs.stop(args.server, wait=600)          # waits for the server itself, not only its shell (D92)
             jobs.start(args.server, server["command"])
+            healthy = False
             for _ in range(60):
                 try:
                     urllib.request.urlopen(f"http://127.0.0.1:{args.port}/health", timeout=5)
+                    healthy = True
                     break
                 except OSError:
                     time.sleep(5)
+            if not healthy:
+                say(f"RECYCLE FAILED: {args.server} did not come back; {args.runner} left stopped")
+                return
             jobs.start(args.runner, reg[args.runner]["command"])
             say(f"RECYCLE done: {args.server} restarted, {args.runner} resumed")
         time.sleep(args.interval)

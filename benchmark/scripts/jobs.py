@@ -90,7 +90,7 @@ def start(name: str, command: str) -> None:
 
 
 def stop(name: str, wait: float = 120) -> None:
-    """SIGTERM the job's whole session and wait (up to `wait` s) until its process has exited, so a restart
+    """SIGTERM the job's whole session and wait (up to `wait` s) until every process in it has exited, so a restart
     under the same name isn't refused while the old one shuts down (the gateway drains requests for a while;
     starting too early left it down for half a minute, 2026-10-05, D61)."""
     job = load()[name]
@@ -105,8 +105,8 @@ def stop(name: str, wait: float = 120) -> None:
     deadline = time.monotonic() + wait
     while time.monotonic() < deadline:
         try:
-            os.kill(job["pid"], 0)
-        except OSError:
+            os.killpg(job["pid"], 0)                   # any process left in the session (a server still shutting
+        except OSError:                               # down behind its exited shell keeps its port, 2026-10-07, D92)
             print(f"stopped {name}")
             return
         time.sleep(0.5)
