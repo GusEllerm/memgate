@@ -8,7 +8,7 @@ Every interval it reads the free space on the volume holding results/. Below --w
 5 GB lost. Below --floor-gb it stops every running benchmark job (runners first, then servers), says what it
 stopped, and exits. Below --thin-below-gb (Gus, 2026-10-07: thin local snapshots when low) it asks Time Machine to
 thin its on-machine hourly snapshots (`tmutil thinlocalsnapshots / 60000000000 4`; backups on the backup disk are
-untouched), at most once every 30 minutes, and reports what came back. Every 10 minutes it reports free space and, per running job, the bytes of files deleted but
+untouched), at most once every --thin-every-min minutes (default 30), and reports what came back. Every 10 minutes it reports free space and, per running job, the bytes of files deleted but
 still held open by the job's processes (`lsof +L1`): space a server keeps until it restarts. On 2026-10-06 about
 123 GB came back when the servers stopped: files EverOS held open, and Time Machine snapshots macOS thinned (D74).
 """
@@ -53,6 +53,7 @@ def main() -> None:
     p.add_argument("--warn-gb", type=float, default=100)
     p.add_argument("--floor-gb", type=float, default=75)
     p.add_argument("--thin-below-gb", type=float, default=0, help="thin Time Machine local snapshots below this (0: never)")
+    p.add_argument("--thin-every-min", type=float, default=30, help="at most one thinning per this many minutes")
     p.add_argument("--interval", type=float, default=60)
     args = p.parse_args()
     warned_at, last_report, last_thin = None, 0.0, -1e9
@@ -65,7 +66,7 @@ def main() -> None:
                 jobs.stop(name)
             say(f"DISKGUARD stopped {', '.join(sorted(live)) or 'nothing'}; free now {shutil.disk_usage(jobs.ROOT).free / GB:.1f} GB")
             return
-        if free < args.thin_below_gb and time.monotonic() - last_thin >= 1800:
+        if free < args.thin_below_gb and time.monotonic() - last_thin >= 60 * args.thin_every_min:
             out = subprocess.run(["tmutil", "thinlocalsnapshots", "/", "60000000000", "4"], capture_output=True, text=True)
             last_thin = time.monotonic()
             after = shutil.disk_usage(jobs.ROOT).free / GB
