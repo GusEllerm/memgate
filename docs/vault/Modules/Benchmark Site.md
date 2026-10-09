@@ -13,7 +13,7 @@ tags: [module, benchmark, site]
 > [!abstract] Role
 > One page that describes the benchmarking and its results. It grows as memory systems, benchmarks and runs are added.
 
-**Published at:** https://claude.ai/artifact/4cAXRXWnBoiZGrsmfHkMNd (private; share from the page's Share menu).
+**Published at:** https://claude.ai/artifact/4cAXRXWnBoiZGrsmfHkMNd (version 13 on 2026-10-08; shared as "Anyone with the link", changed from the page's Share menu).
 
 Code:
 - `benchmark/src/smbench/site/build.py` (`build`, `normalise`);

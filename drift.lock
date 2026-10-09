@@ -103,7 +103,7 @@ sig = "c18f0089bffe34b1"
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/site/registry.json"
-sig = "4e3cb7f2e64b3d07"
+sig = "1c1312e5411587e3"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"

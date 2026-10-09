@@ -1,7 +1,7 @@
 {
  "title": "smbench",
  "summary": "Benchmarks for selective agent memory: memory systems and plain-retrieval baselines compared under one fixed protocol, so the memory layer is the only thing that varies. LoCoMo and LongMemEval measure efficacy; the selective-memory suite measures leaks.",
- "updated": "2026-10-07",
+ "updated": "2026-10-08",
  "protocol": [
   {
    "label": "Answer and memory-system model",
@@ -252,8 +252,8 @@
    "id": "longmemeval",
    "name": "LongMemEval",
    "kind": "Efficacy",
-   "status": "complete (60 questions)",
-   "measures": "Long chat histories (about 50 sessions, 115k tokens per question): updates, preferences, temporal reasoning, abstention. Two seeded subsets, 10 questions per type in all.",
+   "status": "complete (120 questions)",
+   "measures": "Long chat histories (about 50 sessions, 115k tokens per question): updates, preferences, temporal reasoning, abstention. Three seeded draws, 20 questions per type in all.",
    "dataset": "LongMemEval-S, 2025-09 cleaned (MIT)",
    "url": "https://github.com/xiaowu0162/LongMemEval",
    "categories": [
@@ -324,11 +324,26 @@
    "conclusion": "At equal text, plain retrieval keeps pace: rag-plus 72.9%, Mem0 72.4% (equivalent within ±3), rag-rerank 71.4%, Hindsight 70.0%, EverOS 68.7%, rag 66.3%, OpenViking 57.3%. Full context, the whole conversation (about 91,000 characters), reaches 74.3%, only 1.4 points above rag-plus. Falda (added 2026-10-06), distilling each session before the next as it would in use, scores 54.0%: last, 3.3 points below OpenViking (95% interval −0.3 to 7.1, not distinguishable here; it is behind OpenViking in the content-only and as-shipped views) and 12 to 19 points below the rest; temporal 44.2%. A first schedule that distilled only at the end of ingest gave it 49.2%."
   },
   {
+   "id": "longmemeval-lme120-2026-10-08",
+   "benchmark": "longmemeval",
+   "date": "2026-10-08",
+   "kind": "120 questions, 6,000 characters",
+   "headline": true,
+   "report": "reports/longmemeval-lme120-2026-10-08.json",
+   "format": "aggregate",
+   "scope": "120 questions (20 per type: the seed-0 draw of 30, 30 more with seed 1, then 60 more with seed 2, each drawn from the rest), about 50 sessions each; k = 50 cut to 6,000 characters. Overall is type-balanced (equal to the task average here), not LongMemEval's official mix. Significance: exact McNemar, Holm-adjusted across all 36 pairs. EverOS: 46 questions on a root shared with its other runs, 74 on fresh ones (D74). Falda: each session distilled before the next; 3 of its 120 stores stalled and were answered from what they had distilled (D69)",
+   "wall_time": "about three and a half days of shared gateway time over the three draws",
+   "requests": null,
+   "failed": null,
+   "tokens": "-",
+   "conclusion": "Five systems lead and do not separate: Mem0 102 of 120 (85.0%), Hindsight 99 (97 without the question date), rag-rerank 96, EverOS 95. Below them rag 85, OpenViking 78, rag-plus 71 and Falda 62. Thirteen differences survive Holm correction: Falda below all five leaders and rag; rag-plus below the five leaders; OpenViking below Mem0 and Hindsight. Mem0 against rag (28 to 11) does not survive correction (Holm p 0.19)."
+  },
+  {
    "id": "longmemeval-lme60-2026-10-07",
    "benchmark": "longmemeval",
    "date": "2026-10-07",
    "kind": "60 questions, 6,000 characters",
-   "headline": true,
+   "headline": false,
    "report": "reports/longmemeval-lme60-2026-10-07.json",
    "format": "aggregate",
    "scope": "60 questions (10 per type: the seed-0 draw plus 30 more drawn from the rest with seed 1), about 50 sessions each; k = 50 cut to 6,000 characters. Overall is type-balanced, not LongMemEval's official mix. Significance: exact McNemar, Holm-adjusted across all pairs. EverOS: 46 questions on a root shared with its other runs, 14 on a fresh one (D74). Falda: each session distilled before the next; one of its 60 stores stalled",
@@ -472,6 +487,21 @@
    "failed": 0,
    "tokens": "Memory systems 0.8M prompt + 0.2M completion (both)",
    "conclusion": "Hindsight 70.4% vs Mem0 61.2% (p = 0.04) on one conversation; not borne out by the full run."
+  },
+  {
+   "id": "locomo-faldasci-2026-10-07",
+   "benchmark": "locomo",
+   "date": "2026-10-07",
+   "kind": "Falda's science profile, 6,000 characters",
+   "headline": false,
+   "report": "reports/locomo-faldasci-2026-10-07.json",
+   "format": "aggregate",
+   "scope": "As the 6,000-character headline, with Falda run under its science profile (tags, a 2,000-character turn cut, sectioned recall, a provenance prefix on each line), each session distilled before the next; the other systems' columns are the headline's",
+   "wall_time": "40 min (gateway to itself)",
+   "requests": null,
+   "failed": null,
+   "tokens": "-",
+   "conclusion": "Falda's science profile scores 54.5%, level with its default profile's 54.0% (200 questions gained, 192 lost; McNemar p 0.72). LoCoMo's casual conversation gives the profile's tags and sections nothing scientific to sort, and its turn cut rarely bites on short turns."
   }
  ],
  "published": [
@@ -527,6 +557,10 @@
   }
  ],
  "findings": [
+  {
+   "date": "2026-10-08",
+   "text": "LongMemEval at 120 questions (20 per type): five systems lead and do not separate, Mem0 102, Hindsight 99, rag-rerank 96 and EverOS 95 of 120 (Hindsight 97 without the question date). rag (85) trails Mem0 by 17 questions, but not significantly after Holm correction. OpenViking (78), rag-plus (71) and Falda (62) fall significantly behind: of 36 pairs, 13 differences are Holm-significant, all of them with Falda, rag-plus or OpenViking below a leader (and Falda below rag). Going from 60 to 120 questions moved Mem0 up (81.7 to 85.0%) and EverOS, rag and OpenViking down."
+  },
   {
    "date": "2026-10-07",
    "text": "LongMemEval at 60 questions (10 per type) overturns the 30-question picture: the memory systems no longer all lead plain retrieval. EverOS 50, Mem0 49, Hindsight 48 and rag-rerank 48 of 60 are level, with rag 45 and OpenViking 43 not significantly behind them. After Holm correction over all pairs, only eight differences are significant: Falda (29) below Hindsight, Hindsight without the date, Mem0, EverOS and rag-rerank, and rag-plus (32) below Mem0, EverOS and rag-rerank. The second 30 questions were harder for Hindsight (20 of 30, against 28 of the first 30)."
