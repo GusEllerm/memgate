@@ -1,6 +1,7 @@
 """Build the benchmark results page.
 
     uv run python -m smbench.site.build        # writes site/build/smbench.html
+    uv run python -m smbench.site.build --template site/template-v2.html --out site/build/smbench-v2.html
 
 Inputs: site/registry.json (systems, variants, benchmarks, runs, published results, protocol, change log,
 glossary) and the run reports it names (reports/*.json). Output: one HTML file with the data embedded,
@@ -14,12 +15,20 @@ The page shows data and how it was produced, not conclusions. What this module g
 - report keys "system@prefix" map to the system before the "@", unless a registry `variants` entry
   maps them to a variant (e.g. FALDA's science profile); two keys landing on one system is an error;
 - paired comparisons are kept in either report form (a list of pairs, or one dict), oriented by registry order.
+
+The redesigned page (site/template-v2.html, whose placeholder is __DATA_V2__) is built by `page_data_v2`: the same
+data with the registry's "v2" key merged over it (system groups, plain benchmark introductions, conditions,
+characters per question, the OpenViking summary variant, HaluMem), HaluMem reports (`normalise_halumem`) and
+provenance (report hashes and git state). `page_data` drops the "v2" key, so the current page is unchanged.
 """
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
 import math
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]          # benchmark/
@@ -151,6 +160,7 @@ def axes(registry: dict, results: dict) -> dict[str, list[float]]:
 
 def page_data() -> dict:
     registry = json.loads((SITE / "registry.json").read_text())
+    registry.pop("v2", None)                    # the redesigned page's additions (page_data_v2), not this page's data
     benchmarks = {b["id"]: b for b in registry["benchmarks"]}
     order = {s["id"]: i for i, s in enumerate(registry["systems"])}
     variants = registry.get("variants", [])
@@ -158,12 +168,244 @@ def page_data() -> dict:
     return {**registry, "results": results, "order": order, "axes": axes(registry, results)}
 
 
-def build(out: Path = OUT) -> Path:
-    html = TEMPLATE.read_text().replace("__DATA__", json.dumps(page_data()).replace("</", "<\\/"))
+# --- the redesigned page (site/template-v2.html) -------------------------------------------------------------------
+
+HM_STAGE1 = ("recall(all)", "weighted_recall(all)", "target_accuracy(all)", "interference_accuracy(all)")
+HM_LABELS = {"update": ("Correct", "Hallucination", "Omission", "Other"), "question": ("Correct", "Hallucination", "Omission")}
+
+
+def _num(x: float) -> int | float:
+    """A count as a report gives it: whole counts as int, HaluMem's weighted (half-credit) sums as they are."""
+    return int(x) if float(x).is_integer() else round(float(x), 4)
+
+
+def _git(*args: str) -> str | None:
+    try:
+        r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def _file_state(path: str) -> dict:
+    """Provenance of a file the page is built from: its SHA-256 (first 12 hex) and whether it is committed as read."""
+    st = _git("status", "--porcelain", "--", path)
+    git = "unknown" if st is None else "committed" if st == "" else "not committed (untracked)" if st.startswith("??") else "changed since the last commit"
+    return {"path": path, "sha256": hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:12], "git": git}
+
+
+def _merge(entries: list[dict], patch: dict) -> list[dict]:
+    """Registry entries with the v2 overlay's fields for their id added (or replaced)."""
+    return [{**e, **patch.get(e["id"], {})} for e in entries]
+
+
+def _ordered_systems(systems: list[dict], groups: list[dict]) -> list[dict]:
+    """One order everywhere: by group (the overlay's `groups` order), registry order within a group, each variant
+    directly after its parent."""
+    rank = {g["id"]: i for i, g in enumerate(groups)}
+    parents = sorted((s for s in systems if not s.get("parent")), key=lambda s: rank.get(s.get("group"), len(rank)))
+    out = [x for s in parents for x in [s, *(v for v in systems if v.get("parent") == s["id"])]]
+    if sorted(s["id"] for s in out) != sorted(s["id"] for s in systems):
+        raise ValueError("a variant's parent is not in the registry")
+    return out
+
+
+def _rate(r: dict | None) -> dict | None:
+    """A HaluMem rate from its per-user numerators and denominators: pooled and rounded once, with the report's
+    user-bootstrap interval and each user's own rate."""
+    if not r:
+        return None
+    k, n = sum(r["num"]), sum(r["den"])
+    return {"k": _num(k), "n": _num(n), "pct": pct(k / n) if n else None, "ci": [pct(x) for x in r["ci95"]],
+            "users": [[_num(a), _num(b), pct(a / b) if b else None] for a, b in zip(r["num"], r["den"])]}
+
+
+def _outcomes(counts: dict, n: int, labels: tuple) -> list[dict]:
+    """Every verdict of a HaluMem stage, as segments that sum to n: the authors' labels, then the rest (a label
+    outside their set, or unreadable), which their code counts against every rate."""
+    segs = [{"label": lab, "k": counts.get(lab, 0), "n": n, "pct": pct(counts.get(lab, 0) / n)} for lab in labels]
+    rest = {lab: k for lab, k in counts.items() if lab not in labels}
+    if sum(s["k"] for s in segs) + sum(rest.values()) != n:
+        raise ValueError(f"verdict counts {counts} do not sum to {n}")
+    return segs + [{"label": "rest", "k": sum(rest.values()), "n": n, "pct": pct(sum(rest.values()) / n), "detail": rest}]
+
+
+def hm_pairs(report: dict, resolve, rank) -> list[dict]:
+    """HaluMem's paired tests (system pair x outcome), oriented by registry order. The difference is recomputed from
+    the per-user sums when both systems have every item (as the report's statistic is), so it is rounded once."""
+    out = []
+    for e in report.get("paired") or []:
+        ka, kb = e["systems"]
+        a, b = resolve(ka), resolve(kb)
+        ra, rb = (report["systems"][k]["by_user"]["rates"].get(e["outcome"]) for k in (ka, kb))
+        diff = e.get("diff")
+        if ra and rb and ra["den"] == rb["den"]:
+            diff = sum(ra["num"]) / sum(ra["den"]) - sum(rb["num"]) / sum(rb["den"])
+        ci, ua, ub, oa, ob = e.get("diff_ci95"), e.get("users_first_higher"), e.get("users_second_higher"), e.get("only_first"), e.get("only_second")
+        if rank(b) < rank(a):
+            a, b, ua, ub, oa, ob = b, a, ub, ua, ob, oa
+            diff = None if diff is None else -diff
+            ci = None if not ci else [-ci[1], -ci[0]]
+        out.append({"a": a, "b": b, "outcome": e["outcome"], "n": e.get("n"), "users": e.get("users"), "diff": pct(diff),
+                    "ci": [pct(ci[0]), pct(ci[1])] if ci else None, "method": e.get("diff_ci95_method"),
+                    "users_a": ua, "users_b": ub, "only_a": oa, "only_b": ob,
+                    "p": e.get("user_signflip_p"), "p_holm": e.get("user_signflip_p_holm")})
+    outcomes = (report.get("significance") or {}).get("outcomes") or []
+    pos = lambda o: outcomes.index(o) if o in outcomes else len(outcomes)               # noqa: E731
+    return sorted(out, key=lambda p: (pos(p["outcome"]), rank(p["a"]), rank(p["b"])))
+
+
+def normalise_halumem(run: dict, variants: list[dict], order: dict[str, int]) -> dict:
+    """A HaluMem report: per system the three stages (stored, updates, questions) from its per-user counts, every
+    verdict, the per-type and per-user rates; the paired tests; the clustering and the Holm family as stated."""
+    report = json.loads((ROOT / run["report"]).read_text())
+    rank = lambda sid: order.get(sid, len(order))                                       # noqa: E731
+    ids: dict[str, str] = {}
+    for key in report["systems"]:
+        sid = system_id(key, variants)
+        if sid in ids.values():
+            raise ValueError(f"run {run['id']}: two report keys map to {sid!r}; add a registry variant")
+        ids[key] = sid
+    users = None
+    systems = {}
+    for key, s in report["systems"].items():
+        bu = s["by_user"]
+        if users is not None and bu["users"] != users:
+            raise ValueError(f"run {run['id']}: {key} lists different users")
+        users, rates, qa = bu["users"], bu["rates"], s["question_answering"]
+        systems[ids[key]] = {
+            "runs": s.get("runs", []), "accuracy_sample": s.get("accuracy_sample"),
+            "judged": s["extraction"].get("extracted_judged"), "target_memories": s["extraction"].get("target_memories"),
+            "stage1": {m: _rate(rates.get(f"extraction/{m}")) for m in HM_STAGE1},
+            "update": {"n": s["update"]["n"], "outcomes": _outcomes(s["label_counts"]["update"], s["update"]["n"], HM_LABELS["update"]),
+                       "rates": {o: _rate(rates.get(f"update/{o}(all)")) for o in ("correct", "hallucination", "omission")}},
+            "questions": {"n": qa["n"], "outcomes": _outcomes(s["label_counts"]["question"], qa["n"], HM_LABELS["question"]),
+                          "rates": {o: _rate(rates.get(f"question_answering/{o}(all)")) for o in ("correct", "hallucination", "omission")},
+                          "by_type": {t: _rate(rates.get(f"question_answering/by_type/{t}/correct")) for t in qa.get("by_type", {})}},
+            "notes": s.get("notes", [])}
+    types = list(next(iter(report["systems"].values()))["question_answering"].get("by_type", {}))
+    return {"format": "halumem", "systems": systems, "order": sorted(systems, key=lambda s: (rank(s), s)), "users": users or [],
+            "types": types, "paired": hm_pairs(report, lambda k: ids.get(k) or system_id(k, variants), rank),
+            "meta": {k: report[k] for k in ("clustering", "significance") if k in report}}
+
+
+def normalise_v2(run: dict, benchmark: dict, variants: list[dict], order: dict[str, int]) -> dict:
+    """`normalise`, plus what the redesigned page shows beside each system: characters per question, unjudged answers,
+    the result runs it was built from, and the report's statements on clustering and multiple testing."""
+    if run["format"] == "halumem":
+        return normalise_halumem(run, variants, order)
+    res = normalise(run, benchmark, variants, order)
+    res["format"], res["meta"] = run["format"], {}
+    if run["format"] != "aggregate":
+        return res
+    report = json.loads((ROOT / run["report"]).read_text())
+    chars, prefix = run.get("chars_per_question") or {}, report.get("prefix")
+    for key, v in report["systems"].items():
+        s = res["systems"][system_id(key, variants)]
+        s["unjudged"] = v["scores"]["overall"].get("unjudged")
+        s["chars"] = v["retrieved_chars_mean"] if v.get("retrieved_chars_mean") is not None else chars.get(system_id(key, variants))
+        s["missing"] = v.get("missing") or []
+        if report.get("runs"):
+            s["runs"] = report["runs"].get(key) or []
+        elif benchmark["id"] == "locomo" and prefix:              # aggregate.py reads results/locomo/<prefix>-<system>-conv-*
+            name, _, own = key.partition("@")
+            s["runs"] = [f"{own or prefix}-{name}"]
+    res["meta"] = {k: report[k] for k in ("clustering", "significance", "holm_family", "budget", "k", "answer_model", "judge_model",
+                                          "overall_is", "prefix", "prefixes", "subsets", "questions") if k in report}
+    return res
+
+
+def ingests(first: dict, second: dict) -> dict:
+    """The same systems ingested twice: both ingests overall and per conversation, and the change in points from the
+    counts (second minus first)."""
+    out = {}
+    for sid in second["order"]:
+        if sid not in first["systems"]:
+            continue
+        a, b = first["systems"][sid], second["systems"][sid]
+        rows = [("overall", a["overall"], b["overall"])] + [(cv, a["per_conversation"].get(cv), b["per_conversation"].get(cv))
+                                                            for cv in sorted(b["per_conversation"])]
+        out[sid] = [{"key": key, "first": x, "second": y,
+                     "diff": pct((y["k"] - x["k"]) / y["n"]) if x and y and x.get("k") is not None and y.get("k") is not None and x["n"] == y["n"] else None}
+                    for key, x, y in rows]
+    return out
+
+
+def diff_axes(runs: list[dict], results: dict) -> dict[str, list[float]]:
+    """One symmetric range (points) per benchmark for paired differences, covering every interval in its views."""
+    out = {}
+    for b in sorted({r["benchmark"] for r in runs}):
+        ends = [abs(e) for r in runs if r["benchmark"] == b and r["id"] in results and results[r["id"]]["format"] != "halumem"
+                for p in results[r["id"]]["paired"] for e in (p["ci"] or [p["diff"]] if p["diff"] is not None else [])]
+        if ends:
+            m = max(5, math.ceil(max(ends) / 5) * 5)
+            out[b] = [-float(m), float(m)]
+    return out
+
+
+def page_data_v2() -> dict:
+    registry = json.loads((SITE / "registry.json").read_text())
+    v2 = registry.pop("v2")
+    systems = _ordered_systems(_merge(registry["systems"], v2.get("systems", {})) + v2.get("systems_add", []), v2["groups"])
+    variants = registry.get("variants", []) + v2.get("variants_add", [])
+    benchmarks = _merge(registry["benchmarks"], v2.get("benchmarks", {}))
+    runs = _merge(registry["runs"] + v2.get("runs_add", []), v2.get("runs", {}))
+    order = {s["id"]: i for i, s in enumerate(systems)}
+    bmap = {b["id"]: b for b in benchmarks}
+    results = {r["id"]: normalise_v2(r, bmap[r["benchmark"]], variants, order) for r in runs if r.get("report")}
+    for r in runs:
+        if r.get("compare_to"):
+            results[r["id"]]["ingests"] = ingests(results[r["compare_to"]], results[r["id"]])
+    change_log = [dict(c) for c in registry["change_log"]]
+    for edit in v2.get("change_log_edits", []):
+        hits = [c for c in change_log if edit["match"] in c["text"]]
+        if len(hits) != 1:
+            raise ValueError(f"change_log_edits: {edit['match'][:40]!r} matches {len(hits)} entries")
+        hits[0]["text"] = edit["text"]
+    notes = v2.get("report_notes", {})
+    shown: dict[str, list[str]] = {}
+    for r in runs:
+        if r.get("report"):
+            shown.setdefault(r["report"], []).append(r["id"])
+    reports = []
+    for path in sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "reports").glob("*.json")):
+        note = notes.get(path) or next((t for k, t in notes.items() if "/" not in k and Path(path).name.startswith(k)), None)
+        reports.append({**_file_state(path), "runs": shown.get(path, []), "note": note})
+    extras = {k: v for k, v in v2.items() if k not in {"systems", "systems_add", "variants_add", "benchmarks", "runs", "runs_add",
+                                                      "change_log_edits", "report_notes", "published", "glossary_add", "_note"}}
+    return {**registry, **extras, "status": v2.get("status", registry["status"]),
+            "systems": systems, "variants": variants, "benchmarks": benchmarks, "runs": runs, "change_log": change_log,
+            "published": [{**p, **v2.get("published", {}).get(p["source"], {})} for p in registry["published"]],
+            "glossary": registry["glossary"] + v2.get("glossary_add", []),
+            "conditions": [{"id": f"C{i}", **c} for i, c in enumerate(v2.get("conditions", []), 1)],
+            "results": results, "order": order, "axes": axes({"benchmarks": benchmarks, "runs": runs}, results),
+            "diff_axes": diff_axes(runs, results), "reports": reports,
+            "build": {"commit": _git("rev-parse", "--short", "HEAD"), "branch": _git("rev-parse", "--abbrev-ref", "HEAD"),
+                      "registry": _file_state("site/registry.json")}}
+
+
+def _embed(data: dict) -> str:
+    return json.dumps(data).replace("</", "<\\/")
+
+
+def build(out: Path = OUT, template: Path = TEMPLATE) -> Path:
+    """Write the page. The template's placeholder picks its data: __DATA_V2__ the redesigned page's (page_data_v2),
+    __DATA__ the current page's (page_data)."""
+    html = Path(template).read_text()
+    html = html.replace("__DATA_V2__", _embed(page_data_v2())) if "__DATA_V2__" in html else html.replace("__DATA__", _embed(page_data()))
+    out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html)
     return out
 
 
+def main(argv: list[str] | None = None) -> Path:
+    p = argparse.ArgumentParser(description="Build the benchmark results page.")
+    p.add_argument("--template", type=Path, default=TEMPLATE, help="page template (default: site/template.html)")
+    p.add_argument("--out", type=Path, default=OUT, help="output file (default: site/build/smbench.html)")
+    args = p.parse_args(argv)
+    return build(args.out, args.template)
+
+
 if __name__ == "__main__":
-    print(f"wrote {build()}")
+    print(f"wrote {main()}")

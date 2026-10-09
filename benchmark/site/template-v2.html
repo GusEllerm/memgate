@@ -1,0 +1,938 @@
+<title>smbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Colours. Memory systems: five hues in registry order (Hindsight, Mem0, OpenViking, EverOS, FALDA), validated with the
+   data-viz palette checks for adjacent rows in both themes (lightness band, chroma, colour-blind separation, >= 3:1 on
+   the chart surface). Every mark also has its system's name beside it, so colour is never the only cue. Baselines are
+   one neutral grey, the reference is ink; HaluMem outcomes use neutral greys and a hatch, never system hues. */
+:root{
+  color-scheme:light;
+  --bg:#F4F6F3; --surface:#FFFFFF; --ink:#16201C; --muted:#4F5B55; --line:#D9DFDA; --grid:#E6EAE6; --axis:#7A847F;
+  --accent:#1E5566; --accent-soft:#E2EEF1; --chip:#EEF1EE; --note-bg:#FFF6DD; --note-line:#B8860B;
+  --c-hindsight:#2a78d6; --c-mem0:#eb6834; --c-openviking:#199e70; --c-everos:#c98500; --c-falda:#d55181;
+  --c-memgate:#1E5566; --c-base:#5b6b78; --c-ref:#16201C;
+  --o-correct:#2F3B36; --o-on-correct:#FFFFFF; --o-hall:#5F6964; --o-omit:#C9D0CB; --o-edge:#4F5B55;
+  --display:"Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --body:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101412; --surface:#171C1A; --ink:#E4EAE6; --muted:#A3AEA7; --line:#2C3531; --grid:#232A27; --axis:#76817C;
+    --accent:#86C0CF; --accent-soft:#1B2B30; --chip:#1F2522; --note-bg:#2A2513; --note-line:#C9A23A;
+    --c-hindsight:#3987e5; --c-mem0:#d95926; --c-openviking:#199e70; --c-everos:#c98500; --c-falda:#d55181;
+    --c-memgate:#86C0CF; --c-base:#8597a5; --c-ref:#E4EAE6;
+    --o-correct:#C9D3CD; --o-on-correct:#101412; --o-hall:#9AA49F; --o-omit:#3A443F; --o-edge:#A3AEA7;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101412; --surface:#171C1A; --ink:#E4EAE6; --muted:#A3AEA7; --line:#2C3531; --grid:#232A27; --axis:#76817C;
+  --accent:#86C0CF; --accent-soft:#1B2B30; --chip:#1F2522; --note-bg:#2A2513; --note-line:#C9A23A;
+  --c-hindsight:#3987e5; --c-mem0:#d95926; --c-openviking:#199e70; --c-everos:#c98500; --c-falda:#d55181;
+  --c-memgate:#86C0CF; --c-base:#8597a5; --c-ref:#E4EAE6;
+  --o-correct:#C9D3CD; --o-on-correct:#101412; --o-hall:#9AA49F; --o-omit:#3A443F; --o-edge:#A3AEA7;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.55 var(--body);padding-inline:16px;padding-block:0 64px;margin:0;overflow-wrap:break-word}
+.wrap{max-width:1120px;margin:0 auto}
+.wrap > *, section > *, .card > *, .panel > *{min-width:0}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.7rem,3.4vw,2.5rem);font-weight:700;letter-spacing:-.015em;max-width:34ch}
+h2{font-size:1.6rem;font-weight:700;margin:64px 0 6px;scroll-margin-top:12px}
+h3{font-size:1.12rem;font-weight:600}
+h4{font-size:.98rem;font-weight:600;font-family:var(--body)}
+p{margin:8px 0}
+a{color:var(--accent);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)} .small{font-size:.87rem}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+header{padding-block:44px 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.lede{max-width:740px;font-size:1.06rem;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.87rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.schip{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 12px;font-size:.87rem;max-width:100%}
+.schip b{font-weight:600}
+.schip .st{font-size:12px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+nav.toc{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.92rem}
+nav.toc a{color:var(--muted)} nav.toc a:hover{color:var(--accent)}
+.intro{max-width:760px;color:var(--muted);margin:0 0 16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;border-radius:4px;padding:1px 6px;background:var(--chip);color:var(--muted);vertical-align:middle}
+.example{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:12px 0;font-size:.92rem}
+.example .ctx{margin:0 0 6px}
+.example .ctx .who{display:block;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.example .q{font-weight:600;margin:6px 0 2px}
+.facts{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:2px;font-size:.88rem;color:var(--muted)}
+.facts li::before{content:"· "}
+.credit{font-size:12.5px;color:var(--muted);margin-top:8px}
+/* systems */
+.group{margin-top:22px}
+.group > h3{margin-bottom:4px}
+.group > p{margin:0 0 10px;color:var(--muted);font-size:.92rem;max-width:760px}
+.sys h4{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sys .ver{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.sys .keeps{margin:6px 0 2px;font-size:.93rem}
+.sys .fam{margin:4px 0 0;font-size:.86rem;color:var(--muted)}
+.sys .shown{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+.sys .variant{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+/* how it works */
+ol.flow{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;counter-reset:step}
+ol.flow li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;counter-increment:step}
+ol.flow li b::before{content:counter(step) ". ";color:var(--muted)}
+ol.flow li p{font-size:.88rem;margin:6px 0 0}
+.memline{font-family:var(--mono);font-size:.82rem;background:var(--chip);border-radius:6px;padding:8px 10px;margin:6px 0;overflow-wrap:anywhere}
+.memline .who{display:block;font-family:var(--body);font-size:12px;color:var(--muted);margin-bottom:2px}
+dl.sde{margin:0;display:grid;gap:8px} dl.sde dt{font-weight:600} dl.sde dd{margin:0;font-size:.92rem}
+/* results */
+.views{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:12px 0 0}
+.views .grp{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-left:4px}
+.views .grp:first-child{margin-left:0}
+.views button{font:500 .86rem var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer;max-width:100%;text-align:left}
+.views button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.panel h3{margin-bottom:2px}
+.strip{display:flex;flex-wrap:wrap;gap:6px}
+.strip span{font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--bg)}
+.strip span i{font-style:normal;color:var(--muted);margin-right:6px}
+.note{font-size:.88rem;background:var(--note-bg);border-left:3px solid var(--note-line);padding:8px 12px;border-radius:0 6px 6px 0;margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink);align-items:center}
+.legend > span{display:inline-flex;align-items:center;gap:6px}
+.howto{font-size:13.5px;color:var(--muted);margin:0}
+.sub{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.sub > *{min-width:0}
+.sub > h4 .muted{font-weight:400}
+.smalls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px}
+.smalls > .card{padding:12px 14px}
+.smalls h4{font-size:.95rem}
+.smalls .def{font-size:.84rem;color:var(--muted);margin:2px 0 8px}
+/* marks */
+.mk{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;background:currentColor}
+.mk.ring{background:var(--surface);border:2.5px solid currentColor}
+.mk.sq{border-radius:1px;background:var(--surface);border:2.5px solid currentColor;width:10px;height:10px}
+.mk.dia{border-radius:1px;transform:rotate(45deg);width:9px;height:9px}
+.civ{display:inline-block;width:26px;height:10px;position:relative;flex:none}
+.civ::before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:var(--ink)}
+.civ::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border-left:2px solid var(--ink);border-right:2px solid var(--ink)}
+/* HTML dot plot: real text at every width; on a narrow container the value moves beside the name and the track gets
+   the full width */
+.dp{container-type:inline-size;--lab:11.5rem;--val:9.5rem}
+.dp .row{display:grid;grid-template-columns:var(--lab) minmax(0,1fr) var(--val);grid-template-areas:"name track val";column-gap:12px;align-items:center;min-height:26px}
+.dp .nm{grid-area:name;font-size:14px;display:flex;align-items:center;gap:7px;min-width:0;line-height:1.25;padding:2px 0}
+.dp .nm .lbl{min-width:0}
+.dp .nm.var{padding-left:14px}
+.nm sup{font-size:12px;margin-left:3px;font-family:var(--mono);line-height:0}
+.nm sup + sup{margin-left:4px}
+.nm sup a{color:var(--muted);text-decoration:none} .nm sup a:hover{text-decoration:underline}
+.dp .nm small{display:block;color:var(--muted);font-size:12px}
+.dp .tr{grid-area:track;position:relative;height:24px}
+.dp .tr .g{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
+.dp .tr .z{position:absolute;top:-2px;bottom:-2px;width:1.5px;background:var(--axis)}
+.dp .ci{position:absolute;top:50%;height:2px;margin-top:-1px;background:currentColor}
+.dp .ci::before,.dp .ci::after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:currentColor}
+.dp .ci::before{left:-1px} .dp .ci::after{right:-1px}
+.dp .tr .mk{position:absolute;top:50%;margin:-5.5px 0 0 -5.5px;box-shadow:0 0 0 2px var(--surface)}
+.dp .tr .mk.sq{margin:-5px 0 0 -5px} .dp .tr .mk.dia{margin:-4.5px 0 0 -4.5px}
+.dp .tr .u{position:absolute;top:50%;margin-top:3px;width:2px;height:7px;margin-left:-1px;background:var(--axis);border-radius:1px}
+.dp .tr .na{position:absolute;inset:0;display:flex;align-items:center;font-size:12.5px;color:var(--muted)}
+.dp .tr .seg{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--axis)}
+.dp .val{grid-area:val;font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dp .val small{color:var(--muted);font-size:12px}
+.dp .stats{grid-column:1/-1;font-size:12px;color:var(--muted);margin:-2px 0 4px;padding-left:calc(var(--lab) + 12px);font-family:var(--mono)}
+.dp .gh{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}
+.dp .gh.first{border-top:0;margin-top:0;padding-top:0}
+.dp .ax .tr{height:18px;font:12px var(--mono);color:var(--muted)}
+.dp .ax .tr span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.dp .axt .tr{height:auto;text-align:center;font-size:12.5px;color:var(--muted)}
+@container (max-width: 640px){
+  .dp .row{--lab:8.5rem;column-gap:8px}
+  .dp .stats{padding-left:calc(8.5rem + 8px)}
+  .dp .ax .tr span.minor{display:none}
+}
+@container (max-width: 440px){
+  .dp .row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name val" "track track";row-gap:0}
+  .dp .stats{padding-left:0}
+  .dp .ax .tr span.minor{display:inline}
+}
+/* dumbbells (second ingest) */
+.dp .db{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--axis)}
+/* stacked outcome bars (HaluMem) */
+.sb .row{display:grid;grid-template-columns:var(--lab,11.5rem) minmax(0,1fr) var(--val,9.5rem);grid-template-areas:"name bar val";column-gap:12px;align-items:center;margin:4px 0}
+.sb{container-type:inline-size}
+.sb .nm{grid-area:name;font-size:14px;display:flex;align-items:center;gap:7px;line-height:1.25}
+.sb .nm small{display:block;color:var(--muted);font-size:12px}
+.sb .bar{grid-area:bar;display:flex;height:26px;gap:2px;min-width:0}
+.sb .bar > span{display:flex;align-items:center;justify-content:center;font:500 12px var(--mono);white-space:nowrap;overflow:hidden;min-width:0;border:1px solid var(--o-edge);border-radius:2px}
+.sb .bar > span:empty{padding:0}
+.sb .o-correct{background:var(--o-correct);color:var(--o-on-correct)}
+.sb .o-hall{background:repeating-linear-gradient(135deg,var(--o-hall) 0 2.5px,var(--surface) 2.5px 6px);color:var(--ink)}
+.sb .o-hall b{background:var(--surface);padding:0 3px;border-radius:2px;font-weight:500}
+.sb .o-omit{background:var(--o-omit);color:var(--ink)}
+.sb .o-other{background:var(--surface);color:var(--ink)}
+.sb .o-rest{background:repeating-linear-gradient(90deg,var(--o-edge) 0 1.5px,var(--surface) 1.5px 4px);color:var(--ink)}
+.sb .val{grid-area:val;font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap}
+.sb .val small{color:var(--muted)}
+.sb .na{grid-area:bar;font-size:12.5px;color:var(--muted)}
+.okey{display:inline-block;width:16px;height:12px;border:1px solid var(--o-edge);border-radius:2px;flex:none}
+@container (max-width: 640px){ .sb .row{--lab:8.5rem;column-gap:8px} }
+@container (max-width: 440px){ .sb .row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name val" "bar bar"} }
+/* status badges */
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--surface)}
+.badge i{font-style:normal;color:var(--muted)}
+/* selects */
+label.ref{display:inline-flex;gap:8px;align-items:center;font-size:.88rem;flex-wrap:wrap}
+select{font:500 .88rem var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 8px;max-width:100%}
+/* tables */
+details{border-top:1px solid var(--line);padding-top:8px}
+details > summary{cursor:pointer;font-weight:600;font-size:.92rem}
+details[open] > summary{margin-bottom:6px}
+.panel details + details{margin-top:-8px}
+.tablewrap{overflow-x:auto;max-width:100%;margin-top:8px;position:relative}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+caption{text-align:left;font-size:.84rem;color:var(--muted);padding:0 0 6px}
+th{text-align:left;font-weight:600;font-size:12px;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:bottom}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td .iv{display:block;color:var(--muted);font-size:12px}
+td.nm{white-space:nowrap}
+tr.gh td{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--bg)}
+.diffcell{font-size:13px;min-width:8.5rem}
+.diffcell.ne{color:var(--ink)} .diffcell.eq{color:var(--muted)}
+.kv{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:8px 20px;margin:0}
+.kv dt{color:var(--muted);font-size:.9rem} .kv dd{margin:0}
+.log{list-style:none;padding:0;margin:0;display:grid;gap:10px;max-width:860px}
+.log li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px}
+.methods > details{padding:10px 0 4px}
+.methods > details > summary{font-size:1rem}
+.methods ul{padding-left:18px} .methods li{margin:4px 0}
+pre.cmd{background:var(--chip);border-radius:8px;padding:12px 14px;overflow-x:auto;font:12.5px/1.6 var(--mono);margin:8px 0 0}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted);display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+@media (max-width:640px){ .kv{grid-template-columns:minmax(0,1fr)} .kv dt{margin-top:6px} .log li{grid-template-columns:minmax(0,1fr);gap:2px} .panel{padding:14px} .card{padding:14px} .dp{--lab:9rem;--val:8.5rem} }
+@media (prefers-reduced-motion:no-preference){ .views button{transition:background .15s,color .15s} }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">smbench · a benchmark record from the memgate project</div>
+    <h1 id="heading"></h1>
+    <p class="lede" id="lede"></p>
+    <div class="meta" id="meta"></div>
+    <div class="chips" id="status" role="list" aria-label="Status by benchmark"></div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#measured">What was measured</a><a href="#systems">Systems</a><a href="#how">How each run works</a>
+      <a href="#locomo">LoCoMo</a><a href="#longmemeval">LongMemEval</a><a href="#halumem">HaluMem</a>
+      <a href="#published">Published figures</a><a href="#methods">Methods</a><a href="#glossary">Glossary</a><a href="#changes">Change log</a>
+    </nav>
+  </header>
+
+  <section id="measured" aria-labelledby="h-measured">
+    <h2 id="h-measured">What was measured</h2>
+    <p class="intro">Three public benchmarks. Each pairs a long conversation history with questions whose answers the dataset authors wrote; HaluMem also checks what each system stores.</p>
+    <div class="grid3" id="measured-cards"></div>
+  </section>
+
+  <section id="systems" aria-labelledby="h-systems">
+    <h2 id="h-systems">Systems</h2>
+    <p class="intro">Grouped by role. Within a group, systems keep the registry's order, and that order, colour and mark are the same in every chart: <span id="systems-key"></span></p>
+    <div id="systems-groups"></div>
+  </section>
+
+  <section id="how" aria-labelledby="h-how">
+    <h2 id="h-how">How each run works</h2>
+    <p class="intro" id="how-intro"></p>
+    <ol class="flow" id="how-steps"></ol>
+    <div class="grid2">
+      <div class="card" id="how-labels"></div>
+      <div class="card" id="how-sde"></div>
+    </div>
+  </section>
+
+  <section id="locomo" aria-labelledby="h-locomo" class="bench"></section>
+  <section id="longmemeval" aria-labelledby="h-longmemeval" class="bench"></section>
+  <section id="halumem" aria-labelledby="h-halumem" class="bench"></section>
+
+  <section id="published" aria-labelledby="h-published">
+    <h2 id="h-published">Published figures</h2>
+    <p class="intro">LoCoMo scores reported by the systems' authors and vendors. Each comes from its own setup; none was produced under this page's protocol, and they are not drawn on the charts.</p>
+    <div id="published-body"></div>
+  </section>
+
+  <section id="methods" aria-labelledby="h-methods" class="methods">
+    <h2 id="h-methods">Methods</h2>
+    <p class="intro">What a reader needs to check or reproduce a number. Each part opens on its own.</p>
+    <div id="methods-body"></div>
+  </section>
+
+  <section id="glossary" aria-labelledby="h-glossary">
+    <h2 id="h-glossary">Glossary</h2>
+    <p class="intro">Terms used on this page.</p>
+    <dl class="kv" id="glossary-list"></dl>
+  </section>
+
+  <section id="changes" aria-labelledby="h-changes">
+    <h2 id="h-changes">Change log</h2>
+    <p class="intro">Dated data events: runs added, re-run or superseded, rule changes and reviews. Decision numbers (D…) refer to the benchmark session note.</p>
+    <ul class="log" id="change-log"></ul>
+  </section>
+
+  <footer>
+    <div>This page is built from <span class="mono">benchmark/site/registry.json</span> and the run reports it names. To add a memory system, benchmark or run, edit the registry (and add the report), then rebuild:</div>
+    <pre class="cmd">cd benchmark
+uv run python -m smbench.site.build --template site/template-v2.html --out site/build/smbench-v2.html</pre>
+    <div id="footer-build"></div>
+  </footer>
+</div>
+
+<script>
+const DATA = __DATA_V2__;
+const $ = (s, r = document) => r.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "text") n.textContent = v; else if (k === "style" && typeof v === "object") Object.assign(n.style, v); else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) n.append(k);
+  return n;
+};
+/* every percentage and every difference arrives rounded once (build.py: from counts); here it is only formatted */
+const f1 = v => (Object.is(v, -0) ? 0 : v).toFixed(1);
+const pct = v => v == null ? "–" : `${f1(v)}%`;
+const pts = v => v == null ? "–" : v === 0 ? "0.0" : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`;
+const pval = p => p == null ? "–" : p < 0.0001 ? "< 0.0001" : p.toPrecision(3);
+/* whole counts with thousands separators; HaluMem's weighted (half-credit) sums in full, so a reader can redo the division */
+const num = n => n == null ? "–" : Number.isInteger(n) ? n.toLocaleString("en") : n.toLocaleString("en", { minimumFractionDigits: 1, maximumFractionDigits: 4 });
+const kn = v => v && v.k != null ? `${num(v.k)}/${num(v.n)}` : v ? `n ${num(v.n)}` : "";
+const cap = t => t ? t[0].toUpperCase() + t.slice(1) : "";
+const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
+const SYS = Object.fromEntries(DATA.systems.map(s => [s.id, s]));
+const BENCH = Object.fromEntries(DATA.benchmarks.map(b => [b.id, b]));
+const RUN = Object.fromEntries(DATA.runs.map(r => [r.id, r]));
+const GROUP = Object.fromEntries(DATA.groups.map(g => [g.id, g]));
+const HUES = new Set(["hindsight", "mem0", "openviking", "everos", "falda", "memgate"]);
+const name = id => SYS[id]?.name || id;
+const parentOf = id => SYS[id]?.parent || null;
+const hue = id => { const s = SYS[id]; if (!s) return "var(--c-base)"; if (s.parent) return hue(s.parent);
+  if (s.role === "Reference") return "var(--c-ref)"; return HUES.has(id) ? `var(--c-${id})` : "var(--c-base)"; };
+const shape = id => { const s = SYS[id]; if (!s) return "dot"; if (s.parent) return "ring";
+  return { Baseline: "sq", Reference: "dia", Control: "ring" }[s.role] || "dot"; };
+const mark = id => h("span", { class: `mk ${shape(id)}`, style: { color: hue(id) }, "aria-hidden": "true" });
+const link = (href, text) => h("a", /^https?:\/\//.test(href) ? { href, target: "_blank", rel: "noopener", text } : { href, text });
+const conds = (sid, bench) => DATA.conditions.filter(c => c.system === sid && (c.benchmark === bench || c.benchmark === "all"));
+const pending = (run, sid) => run?.pending?.[sid];
+const STATE_ICON = { complete: "●", subset: "◑", "in progress": "◐", "not on this page": "○" };
+
+/* a system's label in a chart: mark, name (a variant as "↳ setting" under its parent), condition IDs, † if pending */
+function sysLabel(sid, run, bench, { note = null } = {}) {
+  const s = SYS[sid], v = Boolean(s?.parent);
+  const lbl = h("span", { class: "lbl" }, v ? `↳ ${s.short || name(sid)}` : name(sid));
+  for (const c of conds(sid, bench)) lbl.append(h("sup", {}, h("a", { href: `#cond-${c.id}`, text: c.id, "aria-label": `condition ${c.id}` })));
+  if (pending(run, sid)) lbl.append(" †");
+  if (note) lbl.append(h("small", { text: note }));
+  return h("span", { class: v ? "nm var" : "nm" }, mark(sid), lbl);
+}
+const fullName = (sid, run) => name(sid) + (pending(run, sid) ? " (pending, †)" : "");
+
+/* legend above a chart: the kinds of mark present, then the interval and how it was computed */
+const KIND = { "Memory system": ["dot", "var(--muted)", "memory system"], Variant: ["ring", "var(--muted)", "variant (ring in its system's colour)"],
+  Baseline: ["sq", "var(--c-base)", "plain retrieval"], Reference: ["dia", "var(--c-ref)", "reference"],
+  Ours: ["dot", "var(--c-memgate)", "memgate"], Control: ["ring", "var(--c-base)", "control (grey ring)"] };
+function legend(ids, interval, extra = []) {
+  const kinds = [...new Set(ids.map(s => SYS[s]?.parent ? "Variant" : SYS[s]?.role).filter(k => KIND[k]))];
+  const items = kinds.map(k => h("span", {}, h("span", { class: `mk ${KIND[k][0]}`, style: { color: KIND[k][1] }, "aria-hidden": "true" }), KIND[k][2]));
+  if (interval) items.push(h("span", {}, h("span", { class: "civ", "aria-hidden": "true" }), interval));
+  return h("div", { class: "legend", role: "note", "aria-label": "Legend" }, ...items, ...extra);
+}
+
+/* ticks every 10 points; labels every 20 (every 10 on a short range); minor labels drop out on a narrow container */
+function ticks(lo, hi, step = 10) {
+  const out = [], major = hi - lo > 50 ? 20 : step;
+  for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9; t += step) out.push({ t, label: Math.round(t) % major === 0, minor: Math.round(t) % (major * 2) !== 0 && hi - lo > 50 });
+  return out;
+}
+const at = (v, lo, hi) => `${Math.min(100, Math.max(0, (v - lo) / (hi - lo) * 100)).toFixed(3)}%`;
+function axisRow(lo, hi, fmt = t => `${t}%`, tk = ticks(lo, hi)) {
+  const tr = h("div", { class: "tr" });
+  for (const t of tk) if (t.label) tr.append(h("span", { class: t.minor ? "minor" : null, style: { left: at(t.t, lo, hi) }, text: fmt(Math.round(t.t)) }));
+  return h("div", { class: "row ax", "aria-hidden": "true" }, h("span", { class: "nm" }), tr, h("span", { class: "val" }));
+}
+function track(lo, hi, tk = ticks(lo, hi), zero = null) {
+  const tr = h("div", { class: "tr", "aria-hidden": "true" });
+  for (const t of tk) tr.append(h("span", { class: "g", style: { left: at(t.t, lo, hi) } }));
+  if (zero != null) tr.append(h("span", { class: "z", style: { left: at(zero, lo, hi) } }));
+  return tr;
+}
+function interval(tr, sid, v, lo, hi) {
+  if (v.ci) tr.append(h("span", { class: "ci", style: { left: at(v.ci[0], lo, hi), width: `calc(${at(v.ci[1], lo, hi)} - ${at(v.ci[0], lo, hi)})`, color: hue(sid) } }));
+  tr.append(h("span", { class: `mk ${shape(sid)}`, style: { left: at(v.pct, lo, hi), color: hue(sid) } }));
+}
+
+/* dot plot: one row per system, grouped by role, value and count printed on every row */
+function dotPlot({ ids, get, run, bench, lo, hi, method, units = null, value = null, groups = true, note = null, title = "" }) {
+  const dp = h("div", { class: "dp", role: "list", "aria-label": title || null });
+  const tk = ticks(lo, hi);
+  dp.append(axisRow(lo, hi, undefined, tk));
+  let last = null;
+  ids.forEach((sid, i) => {
+    const g = SYS[sid]?.group;
+    if (groups && g !== last) { dp.append(h("div", { class: `gh${last == null ? " first" : ""}`, "aria-hidden": "true", text: GROUP[g]?.name || "" })); last = g; }
+    const v = get(sid), tr = track(lo, hi, tk);
+    const lab = sysLabel(sid, run, bench, { note: note?.(sid) });
+    if (!v || v.pct == null) {
+      tr.append(h("span", { class: "na", text: v?.status || "not run in this view" }));
+      dp.append(h("div", { class: "row", role: "listitem", "aria-label": `${fullName(sid, run)}: ${v?.status || "not run in this view"}` }, lab, tr, h("span", { class: "val" })));
+      return;
+    }
+    for (const u of units?.(sid) || []) if (u != null) tr.append(h("span", { class: "u", style: { left: at(u, lo, hi) } }));
+    interval(tr, sid, v, lo, hi);
+    const val = value ? value(sid, v) : [pct(v.pct), " ", h("small", { text: kn(v) })];
+    const aria = `${fullName(sid, run)}: ${pct(v.pct)}${v.k != null ? `, ${num(v.k)} of ${num(v.n)}` : ""}${v.ci ? `; 95% interval ${pct(v.ci[0])} to ${pct(v.ci[1])} (${method})` : ""}`;
+    dp.append(h("div", { class: "row", role: "listitem", "aria-label": aria }, lab, tr, h("span", { class: "val", "aria-hidden": "true" }, ...[].concat(val))));
+  });
+  dp.append(axisRow(lo, hi, undefined, tk));
+  fitVal(dp);
+  return dp;
+}
+function fitVal(dp) {
+  const longest = Math.max(0, ...[...dp.querySelectorAll(".row:not(.ax) .val")].map(e => e.textContent.length));
+  if (longest) dp.style.setProperty("--val", `${Math.ceil(longest * 7.8 + 6)}px`);
+}
+
+/* a table with the same numbers as a chart */
+function table(head, rows, caption = null) {
+  return h("div", { class: "tablewrap" }, h("table", {}, caption ? h("caption", { text: caption }) : null,
+    h("thead", {}, h("tr", {}, ...head.map(([t, n]) => h("th", { class: n ? "n" : null, scope: "col", text: t })))),
+    h("tbody", {}, ...rows)));
+}
+const cellTd = (v, extra = null) => h("td", { class: "n" }, v ? pct(v.pct) : "–", v ? h("span", { class: "iv", text: kn(v) }) : null,
+  v?.ci ? h("span", { class: "iv", text: `${f1(v.ci[0])}–${f1(v.ci[1])}` }) : null, extra);
+const nameTd = (sid, run) => h("td", { class: "nm" }, h("span", { style: { display: "inline-flex", gap: "7px", alignItems: "center" } }, mark(sid), name(sid) + (pending(run, sid) ? " †" : "")));
+const details = (summary, ...kids) => h("details", {}, h("summary", { text: summary }), ...kids);
+const strip = pairs => h("div", { class: "strip", role: "list", "aria-label": "Settings" }, ...pairs.filter(p => p && p[1] != null).map(([k, v]) => h("span", { role: "listitem" }, h("i", { text: k }), v)));
+
+/* ---------------------------------------------------------------- header */
+$("#heading").textContent = DATA.heading;
+$("#lede").textContent = DATA.lede;
+const count = role => DATA.systems.filter(s => s.role === role && s.status !== "planned" && s.status !== "excluded").length;
+$("#meta").append(h("span", { text: `Data as of ${DATA.updated}` }),
+  h("span", { text: `${count("Memory system")} memory systems, ${count("Baseline")} plain-retrieval baselines, ${count("Reference")} reference, ${count("Variant")} variants` }),
+  DATA.build?.commit ? h("span", { text: `built from commit ${DATA.build.commit}` }) : null);
+const hmRun = DATA.runs.find(r => r.benchmark === "halumem" && DATA.results[r.id]);
+function hmCounts(run) {
+  const res = DATA.results[run.id], exp = run.expected || res.order;
+  return { scored: exp.filter(s => res.systems[s]), running: exp.filter(s => !res.systems[s]) };
+}
+for (const st of DATA.status) {
+  const b = BENCH[st.benchmark];
+  let text = st.text;
+  if (st.benchmark === "halumem" && hmRun) { const c = hmCounts(hmRun); text = `${c.scored.length} of ${c.scored.length + c.running.length} systems scored, ${c.running.length} running`; }
+  const target = ["locomo", "longmemeval", "halumem"].includes(st.benchmark) ? `#${st.benchmark}` : null;
+  $("#status").append(h("div", { class: "schip", role: "listitem" },
+    h("span", { "aria-hidden": "true", text: STATE_ICON[st.state] || "○" }), target ? h("a", { href: target }, h("b", { text: b?.name || st.benchmark })) : h("b", { text: b?.name || st.benchmark }),
+    h("span", { class: "st", text: st.state }), text ? h("span", { text }) : null));
+}
+$("#footer-build").textContent = `Data as of ${DATA.updated}.` + (DATA.build?.commit ? ` Built from commit ${DATA.build.commit} (${DATA.build.branch}); registry ${DATA.build.registry.sha256}, ${DATA.build.registry.git}.` : "");
+
+/* ---------------------------------------------------------------- what was measured */
+for (const id of ["locomo", "longmemeval", "halumem"]) {
+  const b = BENCH[id], ex = b.example, st = DATA.status.find(s => s.benchmark === id);
+  $("#measured-cards").append(h("div", { class: "card" },
+    h("h3", {}, b.name, " ", st ? h("span", { class: "tag", text: st.state }) : null),
+    h("p", { text: b.plain }),
+    ex ? h("div", { class: "example" },
+      ...ex.context.map(([who, text]) => h("p", { class: "ctx" }, h("span", { class: "who", text: who }), `“${text}”`)),
+      h("p", { class: "q", text: `Q: ${ex.question}` }), h("div", { class: "small", text: `Gold answer: ${ex.gold}` })) : null,
+    h("ul", { class: "facts" }, ...(b.facts || []).map(f => h("li", { text: f }))),
+    b.credit ? h("div", { class: "credit" }, b.credit, " ", b.url ? link(b.url, "Dataset") : null) : null,
+    h("p", { class: "small" }, h("a", { href: `#${id}`, text: "Results ↓" }))));
+}
+
+/* ---------------------------------------------------------------- systems */
+$("#systems-key").append(...["dot", "ring", "sq", "dia"].map(sh => h("span", { style: { display: "inline-flex", gap: "5px", alignItems: "center", marginRight: "12px" } },
+  h("span", { class: `mk ${sh}`, style: { color: sh === "sq" ? "var(--c-base)" : sh === "dia" ? "var(--c-ref)" : "var(--muted)" }, "aria-hidden": "true" }),
+  { dot: "memory system (filled)", ring: "variant (ring in its system's colour)", sq: "plain retrieval (hollow square, grey)", dia: "reference (diamond)" }[sh])));
+const benchesOf = sid => DATA.benchmarks.filter(b => DATA.runs.some(r => r.benchmark === b.id && r.group && DATA.results[r.id]?.systems?.[sid])).map(b => b.name);
+for (const g of DATA.groups) {
+  const members = DATA.systems.filter(s => s.group === g.id && !s.parent);
+  if (!members.length) continue;
+  const box = h("div", { class: "group" }, h("h3", { text: g.name }), g.intro ? h("p", { text: g.intro }) : null);
+  if (g.id === "notrun") {
+    box.replaceChildren(details(`${g.name} (${members.length})`, table([["System"], ["Kind"], ["Status"], ["Notes"]],
+      members.map(s => h("tr", {}, h("td", {}, s.url ? link(s.url, s.name) : s.name), h("td", { class: "small", text: s.family }), h("td", { text: s.status }), h("td", { class: "small muted", text: s.notes }))))));
+    $("#systems-groups").append(box); continue;
+  }
+  const grid = h("div", { class: "grid3" });
+  for (const s of members) {
+    const shown = benchesOf(s.id);
+    const card = h("div", { class: "card sys" },
+      h("h4", {}, mark(s.id), s.url ? link(s.url, s.name) : s.name, h("span", { class: "ver", text: s.version })),
+      s.keeps ? h("p", { class: "keeps", text: s.keeps }) : null,
+      h("p", { class: "fam", text: s.family }),
+      shown.length ? h("p", { class: "shown", text: `On this page: ${shown.join(", ")}` }) : null);
+    for (const v of DATA.systems.filter(x => x.parent === s.id)) {
+      const vs = benchesOf(v.id);
+      card.append(h("div", { class: "variant" }, h("h4", {}, mark(v.id), `↳ ${v.short || v.name}`, h("span", { class: "tag", text: "variant" })),
+        h("p", { class: "fam", text: v.family }), vs.length ? h("p", { class: "shown", text: `On this page: ${vs.join(", ")}` }) : h("p", { class: "shown", text: v.notes })));
+    }
+    grid.append(card);
+  }
+  box.append(grid);
+  $("#systems-groups").append(box);
+}
+
+/* ---------------------------------------------------------------- how each run works */
+const HW = DATA.how_it_works;
+$("#how-intro").textContent = HW.intro;
+$("#how-steps").append(...HW.steps.map(([t, p]) => h("li", {}, h("b", { text: t }), h("p", { text: p }))));
+$("#how-labels").append(h("h3", { text: HW.labels_title }),
+  ...HW.labels_examples.map(([who, line]) => h("div", { class: "memline" }, h("span", { class: "who", text: who }), line)),
+  h("p", { class: "small", text: HW.labels_text }));
+$("#how-sde").append(h("h3", { text: "What is the same, and what differs" }), h("dl", { class: "sde" },
+  h("dt", { text: "Same for every system" }), h("dd", { text: HW.same }),
+  h("dt", { text: "Differs" }), h("dd", { text: HW.differs }),
+  h("dt", { text: "Exceptions" }), h("dd", {}, HW.exceptions.replace(/ Every known difference.*$/, " "), h("a", { href: "#methods-conditions", text: "Every known difference is listed with an ID in Methods › Conditions." }))));
+
+/* ---------------------------------------------------------------- paired comparisons */
+const pairOf = (res, x, y) => {                                      // x minus y, from the pair as stored (a before b)
+  const p = res.paired.find(p => (p.a === x && p.b === y) || (p.a === y && p.b === x));
+  if (!p) return null;
+  if (p.a === x) return { ...p, d: p.diff, dci: p.ci, ox: p.only_a, oy: p.only_b, ux: p.units_a, uy: p.units_b };
+  return { ...p, d: p.diff == null ? null : -p.diff, dci: p.ci ? [-p.ci[1], -p.ci[0]] : null, ox: p.only_b, oy: p.only_a, ux: p.units_b, uy: p.units_a };
+};
+function diffBlock(run, res, bench) {
+  const box = h("div", { class: "sub" });
+  const ids = res.order.filter(s => res.paired.some(p => p.a === s || p.b === s));
+  if (ids.length < 2) return null;
+  const pref = run.reference || BENCH[bench].reference;
+  let ref = ids.includes(pref) ? pref : ids.includes("rag") ? "rag" : ids[0];
+  const sel = h("select", { "aria-label": "Reference system" }, ...ids.map(s => h("option", { value: s, selected: s === ref, text: name(s) })));
+  const body = h("div");
+  const cl = res.paired.some(p => p.p_cluster != null), holm = res.paired.some(p => p.p_holm != null);
+  const methods = [...new Set(res.paired.map(p => p.method).filter(Boolean))];
+  const [lo, hi] = DATA.diff_axes[bench] || [-25, 25];
+  const draw = () => {
+    const others = ids.filter(s => s !== ref);
+    const n = res.paired[0].n, conv = res.paired.find(p => p.conversations)?.conversations;
+    const dp = h("div", { class: "dp", role: "list", "aria-label": `Each system minus ${name(ref)}, in points` });
+    const tk = ticks(lo, hi, hi - lo > 60 ? 10 : 5);
+    dp.append(axisRow(lo, hi, t => t > 0 ? `+${t}` : t < 0 ? `−${-t}` : "0", tk));
+    let last = null;
+    for (const sid of others) {
+      const g = SYS[sid]?.group;
+      if (g !== last) { dp.append(h("div", { class: `gh${last == null ? " first" : ""}`, "aria-hidden": "true", text: GROUP[g]?.name || "" })); last = g; }
+      const p = pairOf(res, sid, ref), tr = track(lo, hi, tk, 0);
+      if (!p || p.d == null) { tr.append(h("span", { class: "na", text: "no pair in the report" })); dp.append(h("div", { class: "row", role: "listitem" }, sysLabel(sid, run, bench), tr, h("span", { class: "val" }))); continue; }
+      interval(tr, sid, { pct: p.d, ci: p.dci }, lo, hi);
+      const stats = [`only ${name(sid)} ${num(p.ox)} · only ${name(ref)} ${num(p.oy)}`];
+      if (cl) stats.push(`conversations higher ${num(p.ux)} / ${num(p.uy)}`, `sign-flip p ${pval(p.p_cluster)}`, `Holm ${pval(p.p_cluster_holm)}`);
+      else stats.push(`McNemar p ${pval(p.p)}`, ...(holm ? [`Holm ${pval(p.p_holm)}`] : []));
+      const aria = `${fullName(sid, run)} minus ${name(ref)}: ${pts(p.d)} points${p.dci ? `, 95% interval ${pts(p.dci[0])} to ${pts(p.dci[1])}` : ""}; ${stats.join("; ")}`;
+      dp.append(h("div", { class: "row", role: "listitem", "aria-label": aria }, sysLabel(sid, run, bench), tr,
+        h("span", { class: "val", "aria-hidden": "true" }, pts(p.d), " ", h("small", { text: p.dci ? `${pts(p.dci[0])} to ${pts(p.dci[1])}` : "" }))),
+        h("div", { class: "stats", "aria-hidden": "true", text: stats.join(" · ") }));
+    }
+    dp.append(axisRow(lo, hi, t => t > 0 ? `+${t}` : t < 0 ? `−${-t}` : "0", tk));
+    fitVal(dp);
+    const lines = [`Each row: that system's share graded correct minus ${name(ref)}'s, in points, on the same ${num(n)} questions${conv ? ` (${conv} conversations)` : ""}. Interval: ${methods.join("; ") || "as given in the report"}, unadjusted; vertical line at zero.`];
+    if (cl) lines.push(`Conversations higher: in how many of the ${conv} conversations each system's share was higher. Sign-flip p: exact test over the conversations, the unit whose questions are not independent; Holm: adjusted over the ${res.paired.length} pairs in this view (${res.meta?.significance?.holm_family || "the pairs in this view"}). With ${conv} conversations a sign-flip p is at least 2/${2 ** conv}${res.meta?.significance?.min_attainable_p_holm != null ? `, so the smallest Holm value this view can show is ${pval(res.meta.significance.min_attainable_p_holm)} (as the report states)` : ""}. Only X / only Y: questions graded correct for one and not the other (the question-level counts that make up the difference).`);
+    else lines.push(`McNemar p: exact test on the questions only one of the two answered correctly; questions are treated as independent${res.meta?.clustering?.note ? ` (${res.meta.clustering.note})` : ""}.${holm ? ` Holm: adjusted over ${res.meta?.holm_family?.tests || res.paired.length} pairs (${res.meta?.holm_family?.note || "every pair in this view"}).` : ""}`);
+    body.replaceChildren(dp, ...lines.map(t => h("p", { class: "howto", text: t })));
+  };
+  sel.addEventListener("change", () => { ref = sel.value; draw(); });
+  draw();
+  box.append(h("h4", { text: "Paired differences from a chosen reference" }), h("label", { class: "ref" }, "Difference from", sel), body);
+  return box;
+}
+function pairedTable(run, res, bench) {
+  const P = res.paired || [];
+  if (!P.length) return null;
+  const holm = P.some(p => p.p_holm != null), anyCi = P.some(p => p.ci), cl = P.some(p => p.p_cluster != null);
+  const methods = [...new Set(P.map(p => p.method).filter(Boolean))], many = methods.length > 1;
+  const head = [["A"], ["B"], ["Only A", 1], ["Only B", 1], ["A − B (points)", 1], ...(anyCi ? [["95% interval", 1]] : []), ...(many ? [["Interval method"]] : []),
+    ["McNemar p", 1], ...(holm ? [["Holm p", 1]] : []), ...(cl ? [["Conversations higher, A / B", 1], ["Sign-flip p", 1], ["Sign-flip Holm p", 1]] : [])];
+  const rows = P.map(p => h("tr", {}, nameTd(p.a, run), nameTd(p.b, run), h("td", { class: "n", text: num(p.only_a) }), h("td", { class: "n", text: num(p.only_b) }),
+    h("td", { class: "n", text: pts(p.diff) }), ...(anyCi ? [h("td", { class: "n", text: p.ci ? `${pts(p.ci[0])} to ${pts(p.ci[1])}` : "–" })] : []),
+    ...(many ? [h("td", { class: "small", text: p.method || "–" })] : []), h("td", { class: "n", text: pval(p.p) }), ...(holm ? [h("td", { class: "n", text: pval(p.p_holm) })] : []),
+    ...(cl ? [h("td", { class: "n", text: p.units_a != null ? `${num(p.units_a)} / ${num(p.units_b)}` : "–" }), h("td", { class: "n", text: pval(p.p_cluster) }), h("td", { class: "n", text: pval(p.p_cluster_holm) })] : [])));
+  const notes = [...new Set(P.map(p => p.note).filter(Boolean))].map(t => t[0].toUpperCase() + t.slice(1) + ".");
+  return details(`All paired comparisons (${plural(P.length, "pair", "pairs")})`,
+    h("p", { class: "howto", text: `Every pair in this view as the report gives it, A before B in the page's order. ${methods.length === 1 ? `Interval: ${methods[0]}, unadjusted.` : ""} McNemar p treats questions as independent.${cl ? " Sign-flip p is the conversation-level test; Holm values are adjusted over the pairs in this view." : holm ? " Holm values are adjusted over the pairs in the report's family." : ""} ${notes.join(" ")}` }),
+    table(head, rows));
+}
+
+/* provenance: report file, hash, git state, the result runs each row comes from, settings */
+function provenance(run, res) {
+  const rep = DATA.reports.find(r => r.path === run.report);
+  const rows = [["Report", rep ? `${rep.path} · SHA-256 ${rep.sha256} · ${rep.git}` : run.report], ["Built from", DATA.build?.commit ? `commit ${DATA.build.commit} (${DATA.build.branch})` : "–"],
+    ["Answered", run.date], ["Wall time", run.wall_time], run.requests != null ? ["Requests", `${num(run.requests)} (${run.failed} failed)`] : null, ["Tokens", run.tokens]];
+  const m = res.meta || {};
+  for (const k of ["answer_model", "judge_model", "budget", "k", "overall_is"]) if (m[k] != null) rows.push([k.replace("_", " "), typeof m[k] === "object" ? Object.entries(m[k]).map(([a, b]) => `${name(a)} ${b}`).join(", ") : String(m[k])]);
+  if (m.prefixes || m.prefix) rows.push(["Run prefix", [].concat(m.prefixes || m.prefix).join(", ")]);
+  if (m.subsets) rows.push(["Question subsets", m.subsets.join(", ")]);
+  if (m.clustering) rows.push(["Clustering (report)", `${m.clustering.unit}${m.clustering.conversations ? ` (${m.clustering.conversations})` : m.clustering.users ? ` (${m.clustering.users})` : ""}: ${m.clustering.note}`]);
+  const sig = m.significance;
+  if (sig) rows.push(["Tests (report)", typeof sig === "string" ? sig : [sig.test, sig.holm_family && `Holm family: ${sig.holm_family}`, sig.intervals].filter(Boolean).join(" · ")]);
+  const runRows = res.order.filter(s => res.systems[s].runs?.length).map(s => h("tr", {}, nameTd(s, run), h("td", { class: "mono small", text: res.systems[s].runs.join(", ") })));
+  return details("Source and settings",
+    h("dl", { class: "kv small" }, ...rows.filter(Boolean).flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { class: k === "Report" || k === "Run prefix" ? "mono small" : null, text: v ?? "–" })])),
+    runRows.length ? table([["System"], ["Result runs (results/…)"]], runRows) : null);
+}
+
+/* ---------------------------------------------------------------- accuracy views (LoCoMo, LongMemEval) */
+const accMethod = "Wilson, questions treated as independent";
+function viewHead(run, res, bench, extraSettings = []) {
+  const b = BENCH[bench];
+  const kids = [h("h3", { text: run.title || `${b.name}: ${run.kind}` }), h("p", { class: "small", text: run.scope })];
+  kids.push(strip([...settingsFor(b, run), ["answered", run.date], ...extraSettings]));
+  if (run.notice) kids.push(h("p", { class: "note", text: run.notice }));
+  if (run.status) kids.push(h("p", { class: "note", text: `In progress. ${run.status}` }));
+  for (const sid of res.order.filter(s => pending(run, s) && !run.status)) kids.push(h("p", { class: "note", text: `† ${name(sid)}: ${pending(run, sid)}` }));
+  return h("div", { class: "sub" }, ...kids);
+}
+function settingsFor(b, run) {
+  const o = run?.settings || {};
+  return (b.settings || []).filter(([k]) => o[k] !== null).map(([k, v]) => [k, k in o ? o[k] : v]).concat(Object.entries(o).filter(([k, v]) => v != null && !(b.settings || []).some(([x]) => x === k)));
+}
+function catText(b, c) { return b.category_text?.[String(c.id)] || {}; }
+function catTitle(b, c) { return b.category_ids === false ? c.name : `${c.name} · category ${c.id}`; }
+function accuracyView(run, res, bench) {
+  const b = BENCH[bench], ids = res.order, [lo, hi] = DATA.axes[bench] || [0, 100];
+  const chars = ids.some(s => res.systems[s].chars != null);
+  const panel = h("div", { class: "panel" }, viewHead(run, res, bench));
+  const first = res.systems[ids[0]];
+  const convs = bench === "locomo" ? Object.keys(first.per_conversation || {}) : [];
+  panel.append(legend(ids, `95% interval (${accMethod})`, convs.length ? [h("span", {}, h("span", { style: { display: "inline-block", width: "2px", height: "8px", background: "var(--axis)" }, "aria-hidden": "true" }), `one tick per conversation (${convs.length})`)] : []));
+  const value = (sid, v) => [pct(v.pct), " ", h("small", { text: kn(v) }), chars && res.systems[sid].chars != null ? h("small", { text: ` · ${num(res.systems[sid].chars)} ch` }) : null];
+  panel.append(h("div", { class: "sub" }, h("h4", {}, "All questions ", h("span", { class: "muted", text: `· n = ${num(first.overall.n)}${chars ? " · ch: mean characters of retrieved memories per question" : ""}` })),
+    dotPlot({ ids, get: s => res.systems[s].overall, run, bench, lo, hi, method: accMethod, value, title: `${b.name}, all questions`,
+      units: convs.length ? s => Object.values(res.systems[s].per_conversation || {}).map(v => v.pct) : null })));
+  if (b.categories.length) {
+    const ns = b.categories.map(c => first.categories[String(c.id)]?.n);
+    const equal = ns.length > 1 && new Set(ns).size === 1;
+    const grid = h("div", { class: "smalls" });
+    for (const c of b.categories) {
+      const t = catText(b, c), n = first.categories[String(c.id)]?.n;
+      grid.append(h("div", { class: "card" }, h("h4", {}, catTitle(b, c), " ", h("span", { class: "muted mono small", text: `n = ${num(n)}` })),
+        t.def ? h("p", { class: "def" }, t.def, t.example ? ` “${t.example}”` : "") : null,
+        dotPlot({ ids, get: s => res.systems[s].categories[String(c.id)], run, bench, lo, hi, method: accMethod, groups: false, title: `${b.name}, ${c.name}` })));
+    }
+    const sub = h("div", { class: "sub" }, h("h4", {}, b.category_ids === false ? "By question type" : "By question category", h("span", { class: "muted", text: equal ? ` · ${num(ns[0])} questions each, so one question moves a score by ${+(100 / ns[0]).toFixed(1)} points` : "" })));
+    if (first.abstention) sub.append(h("p", { class: "howto", text: `${b.abstention || ""} ${num(first.abstention.n)} of the ${num(first.overall.n)} questions here are abstention questions.` }));
+    sub.append(grid);
+    if (b.note) sub.append(h("p", { class: "howto", text: b.note }));
+    panel.append(sub);
+  }
+  panel.append(h("p", { class: "howto", text: `How to read: the mark is the share of questions graded correct; the line is its 95% Wilson interval, the range of accuracies consistent with this many answers when questions are treated as independent. It covers one system's score on its own, not the variation from building a store again (Methods › Run-to-run variation), and it does not compare two systems; the paired differences below do.${bench === "locomo" ? " On LoCoMo the questions of one conversation share a store, so these intervals overstate precision; the paired differences use the conversation-level interval and test." : ""}` }));
+  const diff = diffBlock(run, res, bench);
+  if (diff) panel.append(diff);
+  /* tables */
+  const f1col = ids.some(s => res.systems[s].overall.f1 != null);
+  const head = [["System"], ["Overall", 1], ...b.categories.map(c => [b.category_ids === false ? c.name : `${c.name} (${c.id})`, 1]), ...(chars ? [["Characters per question", 1]] : []), ...(f1col ? [["Token F1", 1]] : [])];
+  const rows = ids.map(s => { const v = res.systems[s]; return h("tr", {}, nameTd(s, run), cellTd(v.overall), ...b.categories.map(c => cellTd(v.categories[String(c.id)])),
+    ...(chars ? [h("td", { class: "n", text: num(v.chars) })] : []), ...(f1col ? [h("td", { class: "n", text: v.overall.f1?.toFixed(3) ?? "–" })] : [])); });
+  panel.append(details("Table of these numbers", table(head, rows, "Each cell: share graded correct; beneath it, graded correct / asked, then the 95% Wilson interval."),
+    ids.some(s => res.systems[s].unjudged) ? h("p", { class: "howto", text: `Unjudged answers (counted as not correct): ${ids.filter(s => res.systems[s].unjudged).map(s => `${name(s)} ${res.systems[s].unjudged}`).join(", ")}.` }) : null));
+  const pt = pairedTable(run, res, bench);
+  if (pt) panel.append(pt);
+  if (convs.length) {
+    const t = table([["Conversation"], ["Questions", 1], ...ids.map(s => [name(s), 1])],
+      convs.map(cv => h("tr", {}, h("td", { class: "mono", text: cv }), h("td", { class: "n", text: num(first.per_conversation[cv]?.n) }),
+        ...ids.map(s => { const v = res.systems[s].per_conversation?.[cv]; return h("td", { class: "n" }, pct(v?.pct), v ? h("span", { class: "iv", text: kn(v) }) : null); }))));
+    panel.append(details(`By conversation (${convs.length})`, t));
+  }
+  panel.append(provenance(run, res));
+  return panel;
+}
+
+/* second ingest: both ingests per conversation, joined, with the change from the counts */
+function ingestView(run, res, bench) {
+  const panel = h("div", { class: "panel" }, viewHead(run, res, bench));
+  const first = RUN[run.compare_to];
+  const allv = Object.values(res.ingests).flat().flatMap(r => [r.first?.pct, r.second?.pct]).filter(v => v != null);
+  const L = Math.trunc(Math.min(...allv) / 10) * 10, H = Math.ceil(Math.max(...allv) / 10) * 10;      // shares are positive
+  panel.append(h("div", { class: "legend" }, h("span", {}, h("span", { class: "mk", style: { color: "var(--muted)" }, "aria-hidden": "true" }), `first ingest (${first.short || first.kind}, ${first.date})`),
+    h("span", {}, h("span", { class: "mk ring", style: { color: "var(--muted)" }, "aria-hidden": "true" }), `second ingest (${run.date})`),
+    h("span", { class: "muted", text: "Value: first → second (change in points, from the counts)" })));
+  const grid = h("div", { class: "smalls" });
+  for (const sid of res.order) {
+    const rows = res.ingests[sid]; if (!rows) continue;
+    const dp = h("div", { class: "dp", role: "list", "aria-label": `${name(sid)}: first and second ingest` }), tk = ticks(L, H);
+    dp.append(axisRow(L, H, undefined, tk));
+    for (const r of rows) {
+      const tr = track(L, H, tk);
+      if (r.first && r.second) {
+        const a = Math.min(r.first.pct, r.second.pct), b2 = Math.max(r.first.pct, r.second.pct);
+        tr.append(h("span", { class: "db", style: { left: at(a, L, H), width: `calc(${at(b2, L, H)} - ${at(a, L, H)})` } }));
+        tr.append(h("span", { class: `mk ${shape(sid) === "sq" ? "sq" : "dot"}`, style: { left: at(r.first.pct, L, H), color: hue(sid), background: shape(sid) === "sq" ? "currentColor" : null } }));
+        tr.append(h("span", { class: "mk ring", style: { left: at(r.second.pct, L, H), color: hue(sid) } }));
+      }
+      const lab = r.key === "overall" ? `Overall (${num(r.second?.n)})` : `${r.key} (${num(r.second?.n)})`;
+      dp.append(h("div", { class: "row", role: "listitem", "aria-label": `${name(sid)}, ${lab}: first ${pct(r.first?.pct)} (${kn(r.first)}), second ${pct(r.second?.pct)} (${kn(r.second)}), change ${pts(r.diff)} points` },
+        h("span", { class: "nm" }, h("span", { class: "lbl mono small", text: lab })), tr,
+        h("span", { class: "val", "aria-hidden": "true" }, `${f1(r.first.pct)} → ${f1(r.second.pct)} `, h("small", { text: `(${pts(r.diff)})` }))));
+    }
+    dp.append(axisRow(L, H, undefined, tk));
+    fitVal(dp);
+    grid.append(h("div", { class: "card" }, h("h4", { style: { display: "flex", gap: "7px", alignItems: "center" } }, mark(sid), name(sid)), dp));
+  }
+  panel.append(grid);
+  panel.append(h("p", { class: "howto", text: "Same questions, answer model and judge; only the store was built again. The 95% intervals elsewhere on the page are computed from one ingest per system and do not include this variation." }));
+  const head = [["System"], ["Conversation"], ["First ingest", 1], ["Second ingest", 1], ["Change (points)", 1]];
+  const rows = res.order.flatMap(sid => (res.ingests[sid] || []).map(r => h("tr", {}, nameTd(sid, run), h("td", { class: "mono", text: r.key }), cellTd(r.first), cellTd(r.second), h("td", { class: "n", text: pts(r.diff) }))));
+  panel.append(details("Table of these numbers", table(head, rows)));
+  const pt = pairedTable(run, res, bench); if (pt) panel.append(pt);
+  panel.append(provenance(run, res));
+  return panel;
+}
+
+/* the four LoCoMo text-budget views, one axis, characters per question printed */
+function budgetsView(comp, bench) {
+  const b = BENCH[bench], runs = comp.runs.map(id => RUN[id]).filter(r => DATA.results[r.id]);
+  const ids = DATA.systems.map(s => s.id).filter(s => runs.some(r => DATA.results[r.id].systems[s]));
+  const [lo, hi] = DATA.axes[bench];
+  const panel = h("div", { class: "panel" }, h("div", { class: "sub" }, h("h3", { text: comp.title }), h("p", { class: "small", text: comp.scope }), strip(b.settings || [])));
+  panel.append(legend(ids, `95% interval (${accMethod})`));
+  const grid = h("div", { class: "smalls" });
+  for (const r of runs) {
+    const res = DATA.results[r.id];
+    grid.append(h("div", { class: "card" }, h("h4", {}, r.short || r.kind, " ", h("span", { class: "muted small", text: `· ${r.date}` })),
+      dotPlot({ ids, get: s => res.systems[s]?.overall, run: r, bench, lo, hi, method: accMethod, groups: false, title: r.short,
+        value: (s, v) => [pct(v.pct), " ", h("small", { text: res.systems[s].chars != null ? `${num(res.systems[s].chars)} ch` : "" })] })));
+  }
+  panel.append(grid, h("p", { class: "howto", text: "ch: mean characters of retrieved memories per question, date labels included, measured from the answer rows. Each panel is the overall share graded correct of the view named above it; open a view for its categories and paired comparisons." }));
+  const head = [["System"], ...runs.map(r => [r.short || r.kind, 1])];
+  const rows = ids.map(s => h("tr", {}, nameTd(s, null), ...runs.map(r => { const v = DATA.results[r.id].systems[s]; return v ? cellTd(v.overall, h("span", { class: "iv", text: v.chars != null ? `${num(v.chars)} ch` : "" })) : h("td", { class: "n muted", text: "not run" }); })));
+  panel.append(details("Table of these numbers", table(head, rows, "Each cell: share graded correct; graded correct / asked; 95% Wilson interval; mean characters per question.")));
+  return panel;
+}
+
+/* a results section per benchmark, views grouped Main | Other text budgets | Checks | Earlier */
+const GROUP_ORDER = ["Main", "Other text budgets", "Checks", "Earlier"];
+function benchSection(bench) {
+  const b = BENCH[bench], sec = $(`#${bench}`);
+  sec.append(h("h2", { id: `h-${bench}`, text: `Results: ${b.name}` }), h("p", { class: "intro", text: b.views_intro || b.measures }));
+  const views = [...DATA.runs.filter(r => r.benchmark === bench && r.group && DATA.results[r.id]).map(r => ({ id: r.id, group: r.group, label: r.short || r.kind, run: r })),
+    ...(b.composites || []).map(c => ({ id: c.id, group: c.group, label: c.short, comp: c }))];
+  views.sort((x, y) => GROUP_ORDER.indexOf(x.group) - GROUP_ORDER.indexOf(y.group));
+  const panelBox = h("div");
+  let current = views[0]?.id;
+  const picker = h("div", { class: "views", role: "group", "aria-label": `${b.name} views` });
+  const render = () => {
+    picker.replaceChildren();
+    for (const g of GROUP_ORDER) {
+      const vs = views.filter(v => v.group === g); if (!vs.length) continue;
+      picker.append(h("span", { class: "grp", text: g }));
+      for (const v of vs) {
+        const btn = h("button", { type: "button", "aria-pressed": String(v.id === current), text: v.label });
+        btn.addEventListener("click", () => { current = v.id; render(); });
+        picker.append(btn);
+      }
+    }
+    const v = views.find(v => v.id === current);
+    panelBox.replaceChildren(!v ? h("p", { class: "muted", text: "No results yet." }) : v.comp ? budgetsView(v.comp, bench)
+      : v.run.format === "halumem" ? halumemView(v.run, DATA.results[v.id]) : v.run.compare_to ? ingestView(v.run, DATA.results[v.id], bench) : accuracyView(v.run, DATA.results[v.id], bench));
+  };
+  if (views.length > 1) sec.append(picker);
+  sec.append(panelBox);
+  const want = decodeURIComponent(location.hash.slice(1));
+  if (views.some(v => v.id === want)) current = want;
+  render();
+}
+
+/* ---------------------------------------------------------------- HaluMem */
+const HM_METRICS = [["recall(all)", "Recall of memory points", "Points fully captured in what the system stored"],
+  ["weighted_recall(all)", "Weighted recall", "By importance; half credit for a partial capture"],
+  ["target_accuracy(all)", "Precision of stored memories", "Stored memories that match a point, graded accurate; 25% sample"],
+  ["interference_accuracy(all)", "Interference points kept out", "Points that should not be stored and were not"]];
+const OUT_CLASS = { Correct: "o-correct", Hallucination: "o-hall", Omission: "o-omit", Other: "o-other", rest: "o-rest" };
+const OUT_NAME = { Correct: "Correct", Hallucination: "Hallucination", Omission: "Omission", Other: "Other", rest: "Unreadable or outside the authors' labels (counted as not correct)" };
+const hmMethod = "percentile bootstrap over the 20 users";
+function stacked(ids, run, res, stage, labelsShown) {
+  const box = h("div", { class: "sb", role: "list" });
+  for (const sid of ids) {
+    const s = res.systems[sid], lab = sysLabel(sid, run, "halumem", { note: run.row_notes?.[sid] });
+    if (!s) { box.append(h("div", { class: "row", role: "listitem", "aria-label": `${name(sid)}: running, not scored yet` }, lab, h("span", { class: "na", text: "running, not scored yet" }), h("span", { class: "val" }))); continue; }
+    const st = s[stage], bar = h("span", { class: "bar", "aria-hidden": "true" });
+    for (const o of st.outcomes) {
+      if (!o.k) continue;
+      const seg = h("span", { class: OUT_CLASS[o.label], style: { flex: `${o.k} 0 0` }, title: `${OUT_NAME[o.label]}: ${pct(o.pct)}` });
+      if (o.pct >= 9) seg.append(o.label === "Hallucination" ? h("b", { text: f1(o.pct) }) : f1(o.pct));
+      bar.append(seg);
+    }
+    const c = st.rates.correct;
+    const aria = `${name(sid)}: ${st.outcomes.filter(o => o.k).map(o => `${OUT_NAME[o.label]} ${pct(o.pct)} (${num(o.k)} of ${num(o.n)})`).join("; ")}; correct 95% interval ${pct(c?.ci[0])} to ${pct(c?.ci[1])} (${hmMethod})`;
+    box.append(h("div", { class: "row", role: "listitem", "aria-label": aria }, lab, bar,
+      h("span", { class: "val", "aria-hidden": "true" }, `${pct(c?.pct)} correct`, h("small", { text: ` ${f1(c?.ci[0])}–${f1(c?.ci[1])}` }))));
+  }
+  return box;
+}
+function outcomeLegend(labels) {
+  return h("div", { class: "legend", role: "note", "aria-label": "Outcome key" }, ...labels.map(l => h("span", {}, h("span", { class: `okey ${OUT_CLASS[l]}`, "aria-hidden": "true", style: { background: l === "Correct" ? "var(--o-correct)" : l === "Omission" ? "var(--o-omit)" : l === "Hallucination" ? "repeating-linear-gradient(135deg,var(--o-hall) 0 2.5px,var(--surface) 2.5px 6px)" : l === "rest" ? "repeating-linear-gradient(90deg,var(--o-edge) 0 1.5px,var(--surface) 1.5px 4px)" : "var(--surface)" } }), OUT_NAME[l])));
+}
+function outcomeTable(ids, run, res, stage, labels) {
+  const head = [["System"], ...labels.map(l => [l === "rest" ? "Unreadable / other label" : l, 1]), ["Items", 1], ["Correct, 95% over users", 1], ["Verdicts outside the authors' labels"]];
+  const rows = ids.filter(s => res.systems[s]).map(sid => { const st = res.systems[sid][stage], c = st.rates.correct, rest = st.outcomes.find(o => o.label === "rest");
+    return h("tr", {}, nameTd(sid, run), ...labels.map(l => { const o = st.outcomes.find(o => o.label === l); return h("td", { class: "n" }, pct(o?.pct), h("span", { class: "iv", text: o ? `${num(o.k)}/${num(o.n)}` : "" })); }),
+      h("td", { class: "n", text: num(st.n) }), h("td", { class: "n", text: c ? `${pct(c.pct)} (${f1(c.ci[0])}–${f1(c.ci[1])})` : "–" }),
+      h("td", { class: "small", text: Object.entries(rest?.detail || {}).map(([k, v]) => `${k} ${num(v)}`).join(", ") || "none" })); });
+  return table(head, rows);
+}
+function userTable(ids, run, res, key, pick) {
+  const users = res.users, scored = ids.filter(s => res.systems[s]);
+  return table([["User"], ...scored.map(s => [name(s), 1])], users.map((u, i) => h("tr", {}, h("td", { class: "mono small", text: u.slice(0, 8) }),
+    ...scored.map(s => { const r = pick(res.systems[s]); const x = r?.users?.[i]; return h("td", { class: "n" }, pct(x?.[2]), h("span", { class: "iv", text: x ? `${num(x[0])}/${num(x[1])}` : "" })); }))),
+    `${key}: each user's own rate (numerator / denominator); the pooled rate is the sum of numerators over the sum of denominators.`);
+}
+function halumemView(run, res) {
+  const b = BENCH.halumem, ids = DATA.systems.map(s => s.id).filter(s => (run.expected || res.order).includes(s));
+  const { scored, running } = hmCounts(run);
+  const panel = h("div", { class: "panel" }, viewHead(run, res, "halumem"));
+  panel.append(h("div", { class: "chips", role: "list", "aria-label": "Status per system" }, ...ids.map(s => h("span", { class: "badge", role: "listitem" }, mark(s),
+    h("b", { text: name(s), style: { fontWeight: 600 } }), h("i", { text: res.systems[s] ? "● scored" : "◐ running" })))));
+  const [lo, hi] = b.axis || [0, 100];
+  const stg = Object.fromEntries((b.stages || []).map(s => [s.id, s]));
+  panel.append(legend(ids, `95% interval (${hmMethod})`, [h("span", {}, h("span", { style: { display: "inline-block", width: "2px", height: "8px", background: "var(--axis)" }, "aria-hidden": "true" }), "one tick per user (20)")]));
+  /* stage 1 */
+  const s1 = h("div", { class: "sub" }, h("h3", { text: stg.extraction?.title || "What was stored" }), h("p", { class: "small", text: stg.extraction?.text }));
+  const grid1 = h("div", { class: "smalls" });
+  for (const [key, title, def] of HM_METRICS) {
+    const dens = [...new Set(scored.map(s => res.systems[s].stage1[key]?.n))];
+    grid1.append(h("div", { class: "card" }, h("h4", {}, title, " ", dens.length === 1 ? h("span", { class: "muted mono small", text: `of ${num(dens[0])}` }) : null), h("p", { class: "def", text: def }),
+      dotPlot({ ids, get: s => res.systems[s] ? res.systems[s].stage1[key] : { status: "running, not scored yet" }, run, bench: "halumem", lo, hi, method: hmMethod, groups: false, title,
+        units: s => res.systems[s]?.stage1[key]?.users.map(u => u[2]), note: s => run.row_notes?.[s] ? "verbatim storage" : null })));
+  }
+  s1.append(grid1);
+  s1.append(h("p", { class: "howto", text: `Stored items judged for precision (25% sample of everything stored over all sessions): ${scored.map(s => `${name(s)} ${num(res.systems[s].judged)}, of which ${num(res.systems[s].target_memories)} match a memory point`).join("; ")}. Weighted recall and precision use half credit, so their counts can end in .5.` }));
+  const s1rows = ids.filter(s => res.systems[s]).map(s => h("tr", {}, nameTd(s, run), ...HM_METRICS.map(([k]) => cellTd(res.systems[s].stage1[k])),
+    h("td", { class: "n", text: num(res.systems[s].judged) })));
+  s1.append(details("Table of these numbers", table([["System"], ...HM_METRICS.map(([, t]) => [t, 1]), ["Items judged (25% sample)", 1]], s1rows,
+    "Each cell: pooled rate; numerator / denominator; 95% interval over users.")));
+  s1.append(details("Per user", ...HM_METRICS.map(([k, t]) => userTable(ids, run, res, t, s => s.stage1[k]))));
+  panel.append(s1);
+  /* stage 2 */
+  const U = ["Correct", "Hallucination", "Omission", "Other", "rest"];
+  panel.append(h("div", { class: "sub" }, h("h3", { text: stg.update?.title || "Updates" }), h("p", { class: "small", text: stg.update?.text }),
+    outcomeLegend(U), stacked(ids, run, res, "update"),
+    h("p", { class: "howto", text: `Each bar: every update verdict (${num(res.systems[scored[0]]?.update.n)} updates per system), 100%; numbers inside segments of 9% or more, all values in the table. Right: share correct with its 95% interval over users.` }),
+    details("Table of these numbers", outcomeTable(ids, run, res, "update", U))));
+  /* stage 3 */
+  const Q = ["Correct", "Hallucination", "Omission", "rest"];
+  const s3 = h("div", { class: "sub" }, h("h3", { text: stg.questions?.title || "Questions" }), h("p", { class: "small", text: stg.questions?.text }),
+    outcomeLegend(Q), stacked(ids, run, res, "questions"),
+    h("p", { class: "howto", text: `Each bar: every question verdict (${num(res.systems[scored[0]]?.questions.n)} questions per system), 100%.` }),
+    details("Table of these numbers", outcomeTable(ids, run, res, "questions", Q)));
+  const grid3 = h("div", { class: "smalls" });
+  for (const t of res.types) {
+    const n = res.systems[scored[0]]?.questions.by_type[t]?.n;
+    grid3.append(h("div", { class: "card" }, h("h4", {}, t, " ", h("span", { class: "muted mono small", text: `n = ${num(n)}` })), h("p", { class: "def", text: "share graded correct" }),
+      dotPlot({ ids, get: s => res.systems[s] ? res.systems[s].questions.by_type[t] : { status: "running, not scored yet" }, run, bench: "halumem", lo, hi, method: hmMethod, groups: false, title: t })));
+  }
+  s3.append(h("h4", { text: "Share correct by question type" }), grid3);
+  s3.append(h("h4", { text: "Share correct per user" }), dotPlot({ ids, get: s => res.systems[s] ? res.systems[s].questions.rates.correct : { status: "running, not scored yet" }, run, bench: "halumem", lo, hi, method: hmMethod, groups: false, title: "Share correct per user",
+    units: s => res.systems[s]?.questions.rates.correct.users.map(u => u[2]) }),
+    h("p", { class: "howto", text: "Ticks: each user's own share correct (20 users, each one store); the mark and line are the pooled share and its 95% interval over users." }),
+    details("Table of these numbers", table([["System"], ...res.types.map(t => [t, 1])], ids.filter(s => res.systems[s]).map(s => h("tr", {}, nameTd(s, run), ...res.types.map(t => cellTd(res.systems[s].questions.by_type[t])))))),
+    details("Per user", userTable(ids, run, res, "Questions graded correct", s => s.questions.rates.correct)));
+  panel.append(s3);
+  /* paired */
+  const P = res.paired || [];
+  if (P.length) {
+    const OUT = { "extraction/recall(all)": "Stage 1 · recall", "extraction/weighted_recall(all)": "Stage 1 · weighted recall", "extraction/interference_accuracy(all)": "Stage 1 · interference kept out",
+      "update/correct(all)": "Stage 2 · update correct", "update/hallucination(all)": "Stage 2 · update hallucination", "update/omission(all)": "Stage 2 · update omission",
+      "question_answering/correct(all)": "Stage 3 · question correct", "question_answering/hallucination(all)": "Stage 3 · question hallucination", "question_answering/omission(all)": "Stage 3 · question omission" };
+    const rows = []; let last = null;
+    for (const p of P) {
+      if (p.outcome !== last) { rows.push(h("tr", { class: "gh" }, h("td", { colspan: 9, text: OUT[p.outcome] || p.outcome }))); last = p.outcome; }
+      rows.push(h("tr", {}, nameTd(p.a, run), nameTd(p.b, run), h("td", { class: "n", text: pts(p.diff) }), h("td", { class: "n", text: p.ci ? `${pts(p.ci[0])} to ${pts(p.ci[1])}` : "–" }),
+        h("td", { class: "n", text: `${num(p.users_a)} / ${num(p.users_b)}` }), h("td", { class: "n", text: pval(p.p) }), h("td", { class: "n", text: pval(p.p_holm) }),
+        h("td", { class: "n", text: `${num(p.only_a)} / ${num(p.only_b)}` }), h("td", { class: "n", text: num(p.n) })));
+    }
+    const sig = res.meta?.significance || {};
+    panel.append(h("div", { class: "sub" }, h("h3", { text: "Paired comparisons" }),
+      h("p", { class: "small", text: `Every pair of scored systems on each outcome, A before B in the page's order: A − B in points on the items both have, its 95% interval (${P[0].method}), how many users had the higher rate on each side, the exact sign-flip p over users and its Holm adjustment. Holm family: ${sig.holm_family || "every comparison in the table"}. With ${res.users.length} users a sign-flip p is at least 2/2^${res.users.length} (${sig.min_attainable_p != null ? sig.min_attainable_p.toPrecision(3) : (2 / 2 ** res.users.length).toPrecision(3)}). Items only A / only B: items where the outcome holds for one system only (weighted recall: a higher item score), counted as if items were independent; for reference.` }),
+      table([["A"], ["B"], ["A − B (points)", 1], ["95% interval", 1], ["Users higher, A / B", 1], ["Sign-flip p", 1], ["Holm p", 1], ["Items only A / only B", 1], ["Items", 1]], rows)));
+  }
+  const notes = scored.flatMap(s => res.systems[s].notes.map(t => `${name(s)}: ${t}`));
+  if (notes.length) panel.append(details(`Report notes (${notes.length})`, h("ul", { class: "small" }, ...notes.map(t => h("li", { text: t })))));
+  panel.append(provenanceHM(run, res));
+  return panel;
+}
+function provenanceHM(run, res) {
+  const rep = DATA.reports.find(r => r.path === run.report), m = res.meta || {};
+  const rows = [["Report", rep ? `${rep.path} · SHA-256 ${rep.sha256} · ${rep.git}` : run.report], ["Built from", DATA.build?.commit ? `commit ${DATA.build.commit} (${DATA.build.branch})` : "–"],
+    ["Clustering (report)", m.clustering ? `${m.clustering.unit} (${m.clustering.users}): ${m.clustering.note}` : "–"],
+    ["Tests (report)", m.significance ? [m.significance.test, m.significance.intervals, m.significance.discordant].filter(Boolean).join(" · ") : "–"]];
+  const runRows = res.order.map(s => h("tr", {}, nameTd(s, run), h("td", { class: "mono small", text: res.systems[s].runs.join(", ") }), h("td", { class: "n", text: res.systems[s].accuracy_sample })));
+  return details("Source and settings", h("dl", { class: "kv small" }, ...rows.flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { class: k === "Report" ? "mono small" : null, text: v })])),
+    table([["System"], ["Result runs (results/halumem/…)"], ["Precision sample", 1]], runRows));
+}
+
+for (const id of ["locomo", "longmemeval", "halumem"]) benchSection(id);
+
+/* ---------------------------------------------------------------- published figures */
+(function published() {
+  const b = BENCH.locomo, pubs = DATA.published.filter(p => p.benchmark === "locomo").sort((x, y) => (DATA.order[x.system] ?? 99) - (DATA.order[y.system] ?? 99));
+  if (!pubs.length) return;
+  const KIND = { paper: "paper", vendor: "vendor claim" }, ours = DATA.published_this_page || {};
+  const dims = [["answer_model", "Answer model"], ["judge", "Judge"], ["pipeline", "Retrieval and answering"], ["runs", "Runs"]];
+  const cell = (v, key) => {
+    if (v == null) return h("td", { class: "diffcell eq" }, h("span", { "aria-hidden": "true", text: "? " }), "not recorded");
+    if (v === "not stated") return h("td", { class: "diffcell eq" }, h("span", { "aria-hidden": "true", text: "? " }), "not stated");
+    const same = String(v).toLowerCase() === String(ours[key] || "").toLowerCase();
+    return h("td", { class: `diffcell ${same ? "eq" : "ne"}` }, h("span", { "aria-hidden": "true", text: same ? "= " : "≠ " }), h("span", { class: "sr", text: same ? "same as this page: " : "differs from this page: " }), v);
+  };
+  const head = [["Source"], ["System"], ["Kind"], ["Overall", 1], ...b.categories.map(c => [`${c.name} (${c.id})`, 1]), ...dims.map(([, t]) => [t])];
+  const rows = [h("tr", {}, h("td", { text: "This page" }), h("td", { text: "every system" }), h("td", { text: "protocol" }), h("td", { class: "n" }, h("a", { href: "#locomo", text: "see LoCoMo" })),
+    ...b.categories.map(() => h("td", { class: "n", text: "" })), ...dims.map(([k]) => h("td", { class: "diffcell", text: ours[k] || "–" })))];
+  for (const p of pubs) rows.push(h("tr", {}, h("td", {}, link(p.url, p.source)), nameTd(p.system, null), h("td", { text: KIND[p.kind] || p.kind }),
+    h("td", { class: "n", text: `${p.overall.toFixed(1)}%` }), ...b.categories.map(c => h("td", { class: "n", text: p.categories[String(c.id)] != null ? `${p.categories[String(c.id)].toFixed(1)}%` : "–" })),
+    ...dims.map(([k]) => cell(p[k], k))));
+  $("#published-body").append(details(`Show the ${pubs.length} published LoCoMo figures`,
+    h("p", { class: "small", text: `Setup as recorded in the registry, for each source: ${pubs.map(p => `${p.source}: ${p.setup}`).join("; ")}.` }),
+    table(head, rows), h("p", { class: "howto", text: DATA.published_note || "" }), b.note ? h("p", { class: "howto", text: b.note }) : null));
+})();
+
+/* ---------------------------------------------------------------- methods */
+(function methods() {
+  const M = $("#methods-body"), P = Object.fromEntries(DATA.protocol.map(p => [p.label, p.value]));
+  const stat = h("ul", {}, ...["Accuracy and intervals", "Paired comparisons"].filter(k => P[k]).map(k => h("li", {}, h("b", { text: `${k}. ` }), P[k])));
+  for (const [bench, run] of [["locomo", "locomo-eq6000-2026-10-04"], ["longmemeval", "longmemeval-lme120-2026-10-08"], ["halumem", hmRun?.id]]) {
+    const m = DATA.results[run]?.meta; if (!m?.clustering) continue;
+    stat.append(h("li", {}, h("b", { text: `${BENCH[bench].name}, as its report states. ` }), `Clustering unit: ${m.clustering.unit}. ${cap(m.clustering.note)}.`,
+      m.significance ? ` ${typeof m.significance === "string" ? m.significance : [m.significance.test, m.significance.holm_family && `Holm family: ${m.significance.holm_family}`].filter(Boolean).join(". ")}.` : "",
+      m.holm_family ? ` Holm family: ${m.holm_family.tests} tests (${m.holm_family.note}).` : ""));
+  }
+  M.append(details("Statistics: intervals and paired tests", stat));
+  M.append(details("Run-to-run variation (second ingest)", h("p", { text: P["Run-to-run variation"] || "" }), h("p", { class: "small" }, "Per conversation: LoCoMo › Checks › Second ingest (", h("a", { href: "#locomo", text: "LoCoMo" }), ").")));
+  const shared = DATA.protocol.filter(p => !["Accuracy and intervals", "Paired comparisons", "Run-to-run variation"].includes(p.label));
+  M.append(details("Shared settings", h("dl", { class: "kv" }, ...shared.flatMap(p => [h("dt", { text: p.label }), h("dd", { text: p.value })]))));
+  const BN = id => id === "all" ? "all" : BENCH[id]?.name || id;
+  const ct = table([["ID"], ["System"], ["Benchmark"], ["Condition"], ["Scope"], ["Ref"]], DATA.conditions.map(c => h("tr", { id: `cond-${c.id}` },
+    h("td", { class: "mono", text: c.id }), c.system === "all" ? h("td", { text: "every system" }) : nameTd(c.system, null), h("td", { text: BN(c.benchmark) }),
+    h("td", { class: "small", text: c.text }), h("td", { class: "small", text: c.scope }), h("td", { class: "mono small", text: c.ref || "–" }))));
+  const cd = details(`Conditions: known differences in how systems were run (${DATA.conditions.length})`, h("p", { class: "small muted", text: "IDs appear beside system names in the charts of the benchmark they concern (and in every benchmark for “all”). Ref: decision in the benchmark session note." }), ct);
+  cd.id = "methods-conditions";
+  M.append(cd);
+  M.append(details(`Known data issues (${DATA.known_issues.length})`, h("ul", {}, ...DATA.known_issues.map(k => h("li", {}, h("b", { text: `${BN(k.benchmark)}. ` }), k.text, k.ref ? h("span", { class: "muted mono small", text: ` (${k.ref})` }) : null)))));
+  const runsT = table([["Date"], ["Benchmark"], ["View"], ["Shown"], ["Report"]], [...DATA.runs].sort((a, b) => a.date.localeCompare(b.date)).map(r => h("tr", {},
+    h("td", { class: "mono small", style: { whiteSpace: "nowrap" }, text: r.date }), h("td", { text: BENCH[r.benchmark]?.name }), h("td", { class: "small", text: r.kind }),
+    h("td", { class: "small", text: r.group ? `${BENCH[r.benchmark].name} › ${r.group} › ${r.short || r.kind}` : r.shown_as || "–" }), h("td", { class: "mono small", text: r.report || "running" }))));
+  const repT = table([["Report file"], ["SHA-256 (first 12)", 1], ["Git"], ["Shown in"]], DATA.reports.map(r => h("tr", {},
+    h("td", { class: "mono small", text: r.path }), h("td", { class: "n small", text: r.sha256 }), h("td", { class: "small", text: r.git }),
+    h("td", { class: "small", text: r.runs.length ? r.runs.map(id => RUN[id]?.short || id).join(", ") : `not shown${r.note ? `: ${r.note}` : ""}` }))));
+  M.append(details("Run history and report files", h("p", { class: "small muted", text: "Every run in the registry, where it is shown, and every report file in benchmark/reports with its hash and whether it is committed as read when this page was built." }), runsT, repT));
+  M.append(details("Colours and accessibility", h("p", { class: "small", text: "Memory systems take five hues in a fixed order (Hindsight, Mem0, OpenViking, EverOS, FALDA), checked for colour-blind separation between neighbouring rows and for at least 3:1 contrast against the chart background in both themes; plain-retrieval baselines are one grey, the reference is drawn in ink, and HaluMem outcomes use neutral greys and a hatch. Each mark has its system's name in text beside it, every value is printed, and every chart has a table." })));
+})();
+
+/* ---------------------------------------------------------------- glossary, change log */
+$("#glossary-list").append(...DATA.glossary.flatMap(([t, d]) => [h("dt", { text: t }), h("dd", { text: d })]));
+$("#change-log").append(...[...DATA.change_log].sort((a, b) => b.date.localeCompare(a.date)).map(c => h("li", {}, h("span", { class: "mono small muted", text: c.date }), h("span", { text: c.text }))));
+</script>

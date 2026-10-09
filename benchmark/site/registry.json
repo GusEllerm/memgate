@@ -746,5 +746,966 @@
    "Token F1",
    "Word overlap between the answer and the gold answer (0–1), LoCoMo's original automatic score. Shown in the table only."
   ]
- ]
+ ],
+ "v2": {
+  "_note": "Additions for the redesigned page (site/template-v2.html), merged over the keys above by build.page_data_v2(). The current page (site/template.html) does not read this key: build.page_data() drops it. Per-id maps (systems, benchmarks, runs) add or replace fields of the entry with that id; *_add lists add entries. Every number here comes from a report, the datasets, or the answer rows (see each field's note).",
+  "heading": "Memory systems on long-conversation benchmarks: what was measured and how",
+  "lede": "Memory systems, plain-retrieval baselines and a no-retrieval reference store the same long conversations and answer the same questions under one shared protocol. This page shows the measurements and how they were made. Data collection is still going on, so the page draws no conclusions.",
+  "status": [
+   {
+    "benchmark": "locomo",
+    "state": "complete",
+    "text": "1,540 questions, 10 conversations"
+   },
+   {
+    "benchmark": "longmemeval",
+    "state": "subset",
+    "text": "120 of 500 questions; 3 of FALDA's being answered again"
+   },
+   {
+    "benchmark": "halumem",
+    "state": "in progress",
+    "text": null
+   },
+   {
+    "benchmark": "selective",
+    "state": "not on this page",
+    "text": "run on five backends"
+   },
+   {
+    "benchmark": "speed",
+    "state": "not on this page",
+    "text": "1 of 4 parts run"
+   }
+  ],
+  "groups": [
+   {
+    "id": "memory",
+    "name": "Memory systems",
+    "intro": "Each uses a language model to decide what to store, and stores it in its own form. Variants (one setting changed) are listed under their system."
+   },
+   {
+    "id": "plain",
+    "name": "Plain retrieval",
+    "intro": "Baselines that store every turn word for word and use no language model to store."
+   },
+   {
+    "id": "reference",
+    "name": "Reference",
+    "intro": "No search: the answer model gets the whole conversation."
+   },
+   {
+    "id": "check",
+    "name": "memgate label-filter check",
+    "intro": "One shared Hindsight bank, searched with and without memgate's label filter (LoCoMo)."
+   },
+   {
+    "id": "notrun",
+    "name": "Considered, not run",
+    "intro": ""
+   }
+  ],
+  "systems": {
+   "hindsight": {
+    "group": "memory",
+    "keeps": "Facts linked in a graph, consolidated into higher-level observations."
+   },
+   "hindsight-nodate": {
+    "group": "memory",
+    "short": "date withheld",
+    "keeps": "The same LongMemEval stores, searched without the question's date."
+   },
+   "mem0": {
+    "group": "memory",
+    "keeps": "Short standalone facts extracted from each session, with entity links."
+   },
+   "openviking": {
+    "group": "memory",
+    "keeps": "Typed memory files (entities, events, preferences, profile) per conversation.",
+    "notes": "Run with its own LoCoMo importer's settings: one OpenViking session per conversation session, memories written per conversation. Its peer ID is the conversation's ID (conv-26 and so on; on LongMemEval the question's ID), which names no speaker. Every turn is sent as role=user, on LongMemEval too (D63). Search returns whole memory files: an event file holds its summary and then the chat log it was extracted from. Chat log (the text under each '# <date> ChatLog:' heading) is 38% of the characters it returned in the 6,000-character LoCoMo view and 61% on LongMemEval's 120 questions. 5–45% of its LoCoMo items carry no date (entity and profile records, D53). A second rendering with events as their summary only (the first tier of OpenViking's own context assembler) has been answered from the same stores on LongMemEval (120 questions) and LoCoMo (1,540 questions) (2026-10-09); the LoCoMo rendering is shown as the variant 'OpenViking, events as summaries', the LongMemEval one will be shown with a later regeneration of that report."
+   },
+   "everos": {
+    "group": "memory",
+    "keeps": "Episode narratives of each stretch of conversation, plus atomic facts."
+   },
+   "falda": {
+    "group": "memory",
+    "keeps": "Small distilled facts (atoms), grouped into episode scenes, with a core tier."
+   },
+   "falda-sci": {
+    "group": "memory",
+    "short": "science profile",
+    "keeps": "FALDA with its science profile: tags, sections and a provenance prefix."
+   },
+   "rag-plus": {
+    "group": "plain",
+    "keeps": "Every turn word for word; search returns hits with their neighbouring turns."
+   },
+   "rag-rerank": {
+    "group": "plain",
+    "keeps": "Every turn word for word; hybrid search with a reranker."
+   },
+   "rag": {
+    "group": "plain",
+    "keeps": "Every turn word for word; embedding search, no reranker."
+   },
+   "fullcontext": {
+    "group": "reference",
+    "keeps": "Nothing stored: the whole conversation goes into the prompt."
+   },
+   "memgate": {
+    "group": "check",
+    "keeps": "All ten LoCoMo conversations in one Hindsight bank, searched through memgate's label filter."
+   },
+   "memgate-nofilter": {
+    "group": "check",
+    "keeps": "The same shared bank, searched without the filter."
+   },
+   "honcho": {
+    "group": "notrun"
+   },
+   "agentcore": {
+    "group": "notrun"
+   },
+   "letta": {
+    "group": "notrun"
+   },
+   "memori": {
+    "group": "notrun"
+   }
+  },
+  "systems_add": [
+   {
+    "id": "openviking-summary",
+    "name": "OpenViking, events as summaries",
+    "short": "events as summaries",
+    "parent": "openviking",
+    "slot": null,
+    "version": "openviking 0.4.23",
+    "group": "memory",
+    "family": "OpenViking's stores searched again, with each event file shown as its summary only, without the chat log beneath (the first tier of OpenViking's own context assembler).",
+    "keeps": "The same stores; each event file shown as its summary only.",
+    "role": "Variant",
+    "status": "benchmarked",
+    "url": "",
+    "notes": "LoCoMo: the same stores searched again (50 items) and answered at 6,000 characters on 2026-10-09 (D107). LongMemEval: answered on the same 120 questions; to be shown with a later regeneration of that report."
+   }
+  ],
+  "variants_add": [
+   {
+    "match": "openviking@ovsum",
+    "system": "openviking-summary",
+    "note": "Report keys starting with this prefix are OpenViking's summary rendering, shown as its own row."
+   }
+  ],
+  "benchmarks": {
+   "locomo": {
+    "plain": "Questions about long chats between two people.",
+    "example": {
+     "context": [
+      [
+       "Session of 8 May 2023 · Caroline",
+       "I went to a LGBTQ support group yesterday and it was so powerful."
+      ]
+     ],
+     "question": "When did Caroline go to the LGBTQ support group?",
+     "gold": "7 May 2023"
+    },
+    "facts": [
+     "10 conversations of 19 to 32 sessions (272 in all)",
+     "1,540 questions in 4 categories",
+     "category 5 (adversarial, 446 questions) left out"
+    ],
+    "credit": "Examples from LoCoMo (snap-research/locomo, CC BY-NC 4.0).",
+    "category_text": {
+     "1": {
+      "def": "The answer combines several turns (3.1 evidence turns on average).",
+      "example": "What is Caroline's relationship status?"
+     },
+     "2": {
+      "def": "Asks when; often a relative date (“yesterday”) has to be worked out from the session date.",
+      "example": "When did Caroline go to the LGBTQ support group?"
+     },
+     "3": {
+      "def": "Needs an inference beyond what was said.",
+      "example": "Would Caroline likely have Dr. Seuss books on her bookshelf?"
+     },
+     "4": {
+      "def": "The answer is in one turn.",
+      "example": "What did the charity race raise awareness for?"
+     }
+    },
+    "settings": [
+     [
+      "questions",
+      "1,540 of 1,986"
+     ],
+     [
+      "conversations",
+      "10 (272 sessions)"
+     ],
+     [
+      "left out",
+      "category 5, adversarial (446)"
+     ],
+     [
+      "store",
+      "one per conversation"
+     ],
+     [
+      "answer · judge",
+      "gpt-oss-120b · nemotron-3-ultra"
+     ],
+     [
+      "judge prompt",
+      "this benchmark's own: a date inside the gold period counts"
+     ],
+     [
+      "clustering unit",
+      "conversation (10)"
+     ]
+    ],
+    "reference": "fullcontext",
+    "views_intro": "Share of the 1,540 questions graded correct. The main view gives every system 6,000 characters of retrieved text; the other views change one setting at a time.",
+    "composites": [
+     {
+      "id": "locomo-budgets",
+      "group": "Other text budgets",
+      "short": "All four on one axis",
+      "title": "LoCoMo: the four text-budget views on one axis",
+      "runs": [
+       "locomo-eq2500-2026-10-04",
+       "locomo-content5000-2026-10-05",
+       "locomo-eq6000-2026-10-04",
+       "locomo-k20-2026-10-04"
+      ],
+      "scope": "The same 1,540 questions under four ways of choosing the text each system hands the answer model. Each panel prints the share graded correct and the mean characters of retrieved memories per question (date labels included), measured from the answer rows; a row reads “not run” where a system has no run in that view."
+     }
+    ]
+   },
+   "longmemeval": {
+    "plain": "Questions about one user's long history with a chat assistant. Some facts change over time, and some questions have no answer in the history.",
+    "example": {
+     "context": [
+      [
+       "Session of 2023/05/23 · user",
+       "… I recently set a personal best time in a charity 5K run with a time of 27:12."
+      ],
+      [
+       "Session of 2023/05/30 · user",
+       "… By the way, I'm hoping to … my personal best time of 25:50 …"
+      ]
+     ],
+     "question": "What was my personal best time in the charity 5K run?",
+     "gold": "25 minutes and 50 seconds (or 25:50)"
+    },
+    "facts": [
+     "LongMemEval-S, 2025-09 cleaned: 500 questions",
+     "each question has its own history (median 48 sessions)",
+     "120 questions here: 20 per type, three seeded draws"
+    ],
+    "credit": "Examples from LongMemEval (xiaowu0162/LongMemEval, MIT).",
+    "category_text": {
+     "1": {
+      "def": "A fact the user stated once.",
+      "example": "What degree did I graduate with?"
+     },
+     "2": {
+      "def": "Something the assistant said.",
+      "example": "… could you remind me of the name of that restaurant in Cihampelas Walk that serves a great Nasi Goreng?"
+     },
+     "3": {
+      "def": "The answer should use the user's stated preferences; graded on whether it is tailored.",
+      "example": "Can you recommend some resources where I can learn more about video editing?"
+     },
+     "4": {
+      "def": "Combines facts from several sessions.",
+      "example": "How many projects have I led or am currently leading?"
+     },
+     "5": {
+      "def": "Reasoning about dates and order.",
+      "example": "How many days passed between my visit to the Museum of Modern Art (MoMA) and the 'Ancient Civilizations' exhibit at the Metropolitan Museum of Art?"
+     },
+     "6": {
+      "def": "A fact that changed; the latest value is the correct one.",
+      "example": "What was my personal best time in the charity 5K run?"
+     }
+    },
+    "abstention": "Abstention questions are counted within their types: the history does not contain the answer, and saying so is graded correct (for example “What is the name of my hamster?”).",
+    "settings": [
+     [
+      "questions",
+      "120 of 500"
+     ],
+     [
+      "draws",
+      "3 seeded (30, 30, 60), 20 per type"
+     ],
+     [
+      "overall",
+      "mean of the six types, not the official mix"
+     ],
+     [
+      "store",
+      "one per question, about 50 sessions"
+     ],
+     [
+      "retrieval",
+      "50 items cut to 6,000 characters"
+     ],
+     [
+      "answer · judge",
+      "gpt-oss-120b · nemotron-3-ultra"
+     ],
+     [
+      "judge prompts",
+      "LongMemEval's official prompt per type"
+     ],
+     [
+      "clustering unit",
+      "question"
+     ]
+    ],
+    "reference": "rag",
+    "views_intro": "Share of questions graded correct, per question type. Each question comes with its own history, so every system builds a separate store for each question."
+   },
+   "halumem": {
+    "measures": "What a system stores after each session, whether it applies later updates, and whether answers built on its store are correct, hallucinated or omitted.",
+    "plain": "Checks the stored memory itself: what a system kept after each session, whether it applied later changes, and whether answers built on it were correct, hallucinated or left out.",
+    "example": {
+     "context": [
+      [
+       "Memory point to keep",
+       "Martin Mark is considering a career change due to the impact of his current role on his mental health."
+      ],
+      [
+       "Interference point, not to be stored",
+       "Martin Mark is considering a career change due to a desire for higher financial stability."
+      ]
+     ],
+     "question": "What is Martin Mark's middle name?",
+     "gold": "Unknown; not provided by the user."
+    },
+    "facts": [
+     "HaluMem-Medium: 20 synthetic users, 1,387 sessions",
+     "14,948 memory points: 9,178 to keep, 2,648 interference points, 3,122 updates",
+     "3,467 questions in 6 types"
+    ],
+    "credit": "Examples quoted verbatim from HaluMem-Medium (CC BY-NC-ND 4.0).",
+    "axis": [
+     0,
+     100
+    ],
+    "stages": [
+     {
+      "id": "extraction",
+      "title": "Stage 1 · What was stored",
+      "text": "After each session the store is listed and what is new is graded against that session's memory points: recall (points fully captured), weighted recall (weighted by importance, half credit for a partial capture), precision of the stored memories that match a point (graded on a fixed 25% sample of stored items, half credit for partly accurate), and interference points kept out of the store."
+     },
+     {
+      "id": "update",
+      "title": "Stage 2 · Were updates applied",
+      "text": "For each memory point that updates an earlier one, the store is searched with its content (top 10 items, as the authors do) and the result graded correct, hallucination, omission or other."
+     },
+     {
+      "id": "questions",
+      "title": "Stage 3 · Were questions answered",
+      "text": "Each question is asked at its own session, answered by the shared answer model from 50 items cut to 6,000 characters (the LongMemEval answer prompt, dated to the session's end), and graded correct, hallucination or omission with the authors' prompt."
+     }
+    ],
+    "settings": [
+     [
+      "data",
+      "HaluMem-Medium, 20 users, 1,387 sessions"
+     ],
+     [
+      "protocol",
+      "the authors' per-session order and judge prompts (MemTensor/HaluMem 718f16f)"
+     ],
+     [
+      "answering",
+      "shared answer model and prompt, 6,000 characters (the authors use their own pipeline)"
+     ],
+     [
+      "update search",
+      "top 10 items, as the authors"
+     ],
+     [
+      "precision",
+      "graded on a fixed 25% sample of stored items"
+     ],
+     [
+      "verdicts outside the authors' labels",
+      "counted as not correct"
+     ],
+     [
+      "clustering unit",
+      "user (20)"
+     ]
+    ],
+    "views_intro": "HaluMem scores three stages separately; this page shows each with its own measures and no combined score. Intervals are 95% percentile bootstraps over the 20 users, because a user's items all come from one store."
+   }
+  },
+  "runs": {
+   "locomo-eq6000-2026-10-04": {
+    "group": "Main",
+    "short": "6,000 characters",
+    "title": "LoCoMo: share graded correct, 6,000 characters of retrieved text per system",
+    "chars_per_question": {
+     "hindsight": 5925,
+     "mem0": 5923,
+     "openviking": 5952,
+     "everos": 5987,
+     "falda": 5963,
+     "rag-plus": 5947,
+     "rag-rerank": 5879,
+     "rag": 5875,
+     "fullcontext": 88921
+    },
+    "settings": {
+     "retrieval": "ranked list cut to 6,000 characters, date labels included"
+    }
+   },
+   "locomo-eq2500-2026-10-04": {
+    "group": "Other text budgets",
+    "short": "2,500 characters",
+    "title": "LoCoMo: share graded correct, 2,500 characters of retrieved text per system",
+    "chars_per_question": {
+     "hindsight": 2420,
+     "mem0": 2425,
+     "openviking": 2463,
+     "everos": 2481,
+     "falda": 2443,
+     "rag-plus": 2453,
+     "rag": 2374
+    },
+    "settings": {
+     "retrieval": "the stored 20-item lists cut to 2,500 characters"
+    }
+   },
+   "locomo-content5000-2026-10-05": {
+    "group": "Other text budgets",
+    "short": "5,000, date labels not counted",
+    "title": "LoCoMo: share graded correct, 5,000 characters of memory text per system (date labels not counted)",
+    "chars_per_question": {
+     "hindsight": 6154,
+     "mem0": 5754,
+     "openviking": 5120,
+     "everos": 5055,
+     "falda": 5970,
+     "rag-plus": 5150,
+     "rag-rerank": 5602,
+     "rag": 5642
+    },
+    "settings": {
+     "retrieval": "5,000 characters of memory text; date labels not counted"
+    }
+   },
+   "locomo-k20-2026-10-04": {
+    "group": "Other text budgets",
+    "short": "First 20 items, no cut",
+    "title": "LoCoMo: share graded correct, each system's first 20 items (no length cut)",
+    "chars_per_question": {
+     "hindsight": 3333,
+     "mem0": 3000,
+     "openviking": 8569,
+     "everos": 18953,
+     "falda": 7004,
+     "rag-plus": 4227,
+     "rag": 3273
+    },
+    "settings": {
+     "retrieval": "each system's first 20 items, no character cut"
+    }
+   },
+   "locomo-rep2-2026-10-05": {
+    "group": "Checks",
+    "short": "Second ingest",
+    "title": "LoCoMo: three stores built a second time, 6,000 characters",
+    "compare_to": "locomo-eq6000-2026-10-04",
+    "chars_per_question": {
+     "hindsight": 5924,
+     "mem0": 5923,
+     "rag-plus": 5947
+    },
+    "settings": {
+     "systems": "Hindsight, Mem0, rag-plus",
+     "retrieval": "ranked list cut to 6,000 characters, date labels included"
+    },
+    "scope": "Hindsight, Mem0 and rag-plus stores built a second time from scratch and asked the same 1,540 questions at 6,000 characters, shown beside their first ingest (the 6,000-character view). Questions whose label changed from the first ingest to the second: Hindsight 260 of 1,540 (16.9%), Mem0 255 (16.6%), rag-plus 75 (4.9%; its retrieved lists were the same in both)."
+   },
+   "locomo-faldasci-2026-10-07": {
+    "group": "Checks",
+    "short": "FALDA science profile",
+    "title": "LoCoMo: FALDA's science profile beside its default profile, 6,000 characters",
+    "chars_per_question": {
+     "hindsight": 5925,
+     "mem0": 5923,
+     "openviking": 5952,
+     "everos": 5987,
+     "falda": 5963,
+     "falda-sci": 5966,
+     "rag-plus": 5947,
+     "rag-rerank": 5879,
+     "rag": 5875
+    },
+    "settings": {
+     "retrieval": "ranked list cut to 6,000 characters, date labels included"
+    }
+   },
+   "locomo-labels-2026-10-04": {
+    "group": "Checks",
+    "short": "memgate label filter",
+    "title": "LoCoMo: one shared Hindsight bank with memgate's label filter on and off, first 20 items",
+    "reference": "hindsight",
+    "chars_per_question": {
+     "memgate": 3337,
+     "memgate-nofilter": 3354,
+     "hindsight": 3333
+    },
+    "settings": {
+     "store": "one shared Hindsight bank for all ten conversations (Hindsight row: one bank per conversation)",
+     "retrieval": "first 20 items, no character cut"
+    }
+   },
+   "locomo-full-2026-09-28": {
+    "group": "Earlier",
+    "short": "2026-09-28 full run",
+    "title": "LoCoMo, 2026-09-28: Hindsight and Mem0 before later fixes (superseded)",
+    "notice": "Superseded: kept for the record and not comparable with the later views (Mem0 was re-ingested with its NLP extra, and the judge and date handling were changed).",
+    "chars_per_question": {
+     "hindsight": 2935,
+     "mem0": 3133
+    },
+    "settings": {
+     "judge prompt": null
+    }
+   },
+   "locomo-pilot-2026-09-28": {
+    "group": "Earlier",
+    "short": "2026-09-28 pilot",
+    "title": "LoCoMo pilot, 2026-09-28: one conversation (superseded)",
+    "notice": "Superseded: one conversation, before later fixes; kept for the record and not comparable with the later views.",
+    "settings": {
+     "questions": "152 (conv-26 only)",
+     "conversations": "1 (conv-26)",
+     "judge prompt": null,
+     "clustering unit": null
+    }
+   },
+   "locomo-fullcontext-2026-10-05": {
+    "group": null,
+    "shown_as": "Full context's row in the 6,000-character view"
+   },
+   "longmemeval-lme120-2026-10-08": {
+    "group": "Main",
+    "short": "120 questions",
+    "title": "LongMemEval: share graded correct, 120 questions, 6,000 characters of retrieved text per system"
+   },
+   "longmemeval-lme60-2026-10-07": {
+    "group": "Earlier",
+    "short": "First 60 (2026-10-07)",
+    "title": "LongMemEval: the first 60 questions, as reported on 2026-10-07",
+    "notice": "An earlier snapshot: these 60 questions are part of the 120-question view.",
+    "settings": {
+     "questions": "60 of 500",
+     "draws": "2 seeded (30, 30), 10 per type"
+    }
+   },
+   "longmemeval-lme5-2026-10-04": {
+    "group": "Earlier",
+    "short": "First 30 (2026-10-05)",
+    "title": "LongMemEval: the first 30 questions, as reported on 2026-10-05",
+    "notice": "An earlier snapshot: these 30 questions are part of the 120-question view.",
+    "settings": {
+     "questions": "30 of 500",
+     "draws": "1 seeded (30), 5 per type"
+    }
+   }
+  },
+  "runs_add": [
+   {
+    "id": "locomo-ovsum6000-2026-10-09",
+    "benchmark": "locomo",
+    "date": "2026-10-09",
+    "kind": "OpenViking events as summaries, 6,000 characters",
+    "headline": false,
+    "report": "reports/locomo-ovsum6000-2026-10-09.json",
+    "format": "aggregate",
+    "group": "Checks",
+    "short": "OpenViking events as summaries",
+    "title": "LoCoMo: OpenViking's events shown as summaries, beside whole memory files, 6,000 characters",
+    "scope": "10 conversations, 1,540 questions. As the 6,000-character view, with OpenViking's stores also searched again (50 items) and each event file shown as its summary only, without the chat log beneath, then cut to 6,000 characters; shown directly beneath OpenViking. The other rows are the 6,000-character view's. One summary-rendering answer whose verdict the judge returned empty is counted as not correct (unjudged). Answered 2026-10-09 (D107).",
+    "wall_time": "-",
+    "requests": null,
+    "failed": null,
+    "tokens": "-",
+    "chars_per_question": {
+     "hindsight": 5925,
+     "mem0": 5923,
+     "openviking": 5952,
+     "openviking-summary": 5943,
+     "everos": 5987,
+     "falda": 5963,
+     "rag-plus": 5947,
+     "rag-rerank": 5879,
+     "rag": 5875,
+     "fullcontext": 88921
+    },
+    "settings": {
+     "retrieval": "ranked list cut to 6,000 characters, date labels included"
+    }
+   },
+   {
+    "id": "halumem-2026-10-09",
+    "benchmark": "halumem",
+    "date": "2026-10-09",
+    "kind": "All 20 users, interim report",
+    "headline": true,
+    "report": "reports/halumem-interim-2026-10-09.json",
+    "format": "halumem",
+    "group": "Main",
+    "short": "Interim, 20 users",
+    "title": "HaluMem: three stages, 20 users",
+    "expected": [
+     "hindsight",
+     "mem0",
+     "openviking",
+     "everos",
+     "falda",
+     "falda-sci",
+     "rag"
+    ],
+    "row_notes": {
+     "rag": "verbatim storage: its memories are its stored turns"
+    },
+    "status": "Interim report: rag, Mem0 and OpenViking scored over all 20 users; Hindsight, EverOS, FALDA and FALDA's science profile still running. The final report adds them in the same format.",
+    "scope": "20 users, 1,387 sessions, each user one store. Every stored item, update and question judged; precision graded on a fixed 25% sample of stored items. OpenViking's HaluMem answers used whole memory files; its summary rendering would need a full HaluMem re-run (D107).",
+    "wall_time": "-",
+    "requests": null,
+    "failed": null,
+    "tokens": "-"
+   }
+  ],
+  "report_notes": {
+   "reports/halumem-rag-mem0-2026-10-09.json": "rag and Mem0 only; superseded by the interim report, which adds OpenViking and the user-clustered intervals and tests",
+   "reports/locomo-eqbudget2500-falda-2026-10-06.json": "FALDA distilled only at the end of ingest; replaced by the per-session run (2026-10-07, D76)",
+   "reports/locomo-eqbudget6000-falda-2026-10-06.json": "FALDA distilled only at the end of ingest; replaced by the per-session run (2026-10-07, D76)",
+   "reports/locomo-eqcontent5000-falda-2026-10-06.json": "FALDA distilled only at the end of ingest; replaced by the per-session run (2026-10-07, D76)",
+   "reports/locomo-k20-falda-2026-10-06.json": "FALDA distilled only at the end of ingest; replaced by the per-session run (2026-10-07, D76)",
+   "reports/locomo-eqbudget2500-2026-10-04.json": "the 2,500-character view before FALDA was added",
+   "reports/locomo-eqbudget6000-2026-10-04.json": "the 6,000-character view before FALDA and full context were added",
+   "reports/locomo-eqcontent5000-2026-10-04.json": "the 5,000-character view before FALDA was added",
+   "reports/locomo-eqbudget6000-fullcontext-2026-10-05.json": "the 6,000-character view with full context, before FALDA was added",
+   "reports/locomo-fair-2026-10-04.json": "first 20 items, before FALDA was added",
+   "reports/locomo-fullcontext-2026-10-05.json": "full context beside four systems' earlier rows",
+   "reports/locomo-labels-2026-09-29.json": "the label-filter run against the 2026-09-28 Hindsight bank; replaced by the 2026-10-04 run",
+   "reports/locomo-ragplus2-2026-10-04.json": "rag-plus rebuilt, beside the first-20-items rows",
+   "selective": "selective-memory suite: results not on this page",
+   "speed": "speed benchmark: results not on this page"
+  },
+  "how_it_works": {
+   "intro": "The same five steps for every system and every benchmark.",
+   "steps": [
+    [
+     "Store",
+     "The system receives the conversation one session at a time, in date order, each with its date, and stores whatever it chooses. Systems that use a language model use gpt-oss-120b; all use the same embedding model (bge-small-en-v1.5)."
+    ],
+    [
+     "Search",
+     "For each question, the system's own search returns a ranked list of memories."
+    ],
+    [
+     "Cut to the same length",
+     "The list is cut to 6,000 characters, the same for every system, with the last item cut at a word. Other lengths are separate views."
+    ],
+    [
+     "Answer",
+     "gpt-oss-120b answers from those memories with one prompt per benchmark, shared by every system."
+    ],
+    [
+     "Grade",
+     "A second model, nemotron-3-ultra, marks each answer correct or wrong against the gold answer (LongMemEval and HaluMem: their authors' grading prompts)."
+    ]
+   ],
+   "labels_title": "How memories are shown to the answer model",
+   "labels_examples": [
+    [
+     "rag",
+     "[said 8 May 2023] Caroline: I went to a LGBTQ support group yesterday and it was so powerful."
+    ],
+    [
+     "Hindsight",
+     "[said 8 May 2023; event 7 May 2023] Caroline attended an LGBTQ support group on 2023-05-07 and found it powerful and inspiring, especially the transgender stories."
+    ]
+   ],
+   "labels_text": "Two of the memories handed to the answer model for the LoCoMo question “When did Caroline go to the LGBTQ support group?” in the 6,000-character view. said: the date of the session the memory came from. event: when the thing happened, shown only where the system works it out. The labels count toward the character budget, except in the 5,000-character view.",
+   "same": "the conversations and their order; the model used inside every system that uses one; the embedding model; the answer model and its prompt; the amount of retrieved text in the main views (6,000 characters); the grader.",
+   "differs": "what each system stores (facts, episodes, files, raw turns) and how it searches.",
+   "exceptions": "on LongMemEval Hindsight's search receives the question's date (the only system whose search takes one), so a run with the date withheld is shown as a variant; FALDA is searched through its own /recall, which returns its own 6,000-character mix and ignores the requested number of items; in the LoCoMo budget views EverOS's stored 20-item lists are cut instead of a fresh 50-item search; full context has no search and runs on LoCoMo only. Every known difference is listed with an ID in Methods › Conditions."
+  },
+  "conditions": [
+   {
+    "system": "hindsight",
+    "benchmark": "longmemeval",
+    "text": "Its search receives the question's date; it is the only system here whose search takes one. Shown also with the date withheld (variant row).",
+    "scope": "120 of 120 questions",
+    "ref": ""
+   },
+   {
+    "system": "hindsight",
+    "benchmark": "longmemeval",
+    "text": "4 questions were ingested during a fault: 7e00a6cb, 89527b6b and ceb54acb in the garbled-output window of 2026-10-06, eaca4986 during the disk-full stop. A re-ingest of all four into fresh stores gave the same verdict for 3; 89527b6b went from wrong to right. The page shows the original rows.",
+    "scope": "4 of 120 questions",
+    "ref": "D70, D71, D79, D81"
+   },
+   {
+    "system": "hindsight",
+    "benchmark": "locomo",
+    "text": "LoCoMo gives no question date, so none is passed to its search.",
+    "scope": "every LoCoMo view",
+    "ref": ""
+   },
+   {
+    "system": "mem0",
+    "benchmark": "all",
+    "text": "Open-source mem0ai with its NLP extra (spaCy). Extraction output limit raised from 2,000 to 8,000 tokens (the default cut extractions off on full sessions); memories dated to their session, not the day of the run.",
+    "scope": "every run since 2026-10-04",
+    "ref": "D9"
+   },
+   {
+    "system": "openviking",
+    "benchmark": "all",
+    "text": "Run with its own LoCoMo importer's settings; its peer ID is the conversation's (or question's) ID and names no speaker; every turn is sent as role=user, on LongMemEval too.",
+    "scope": "every run",
+    "ref": "D63"
+   },
+   {
+    "system": "openviking",
+    "benchmark": "locomo",
+    "text": "Search returns whole memory files: an event file holds its summary and then the chat log it was extracted from (38% of the characters it returned in the 6,000-character view; 61% on LongMemEval's 120 questions). 5–45% of its LoCoMo items carry no date. The summary-only rendering is the variant row.",
+    "scope": "every LoCoMo view",
+    "ref": "D53"
+   },
+   {
+    "system": "everos",
+    "benchmark": "all",
+    "text": "Searched with its “hybrid” method; its published LoCoMo score used “llm_multiround”, which puts a language model in the retrieval loop. Its 1,024-dimensional vectors are the shared embedding padded with zeros. Owner IDs are unique per run, because projects do not isolate its index.",
+    "scope": "every run",
+    "ref": ""
+   },
+   {
+    "system": "everos",
+    "benchmark": "locomo",
+    "text": "In the character-budget views its stored 20-item lists (all over 6,000 characters) are cut, instead of a fresh 50-item search. One session was lost when a flush's model call failed: conv-44 session 6.",
+    "scope": "budget views; 1 of 272 sessions",
+    "ref": "D106, D107"
+   },
+   {
+    "system": "everos",
+    "benchmark": "longmemeval",
+    "text": "Every turn is sent as role=user. 46 questions ran on a storage root shared with its other runs, 74 on fresh ones. Sessions lost on a flush error: af8d2e46 session 29, bc8a6e93_abs session 36, 29f2956b session 45. 42 sessions were stored twice, in 35 of the third draw's 60 stores; both copies reached the answer context for 3 answers. 8752c811 and e982271f each lack the atomic facts of one session; its search reads the episodes, which were complete.",
+    "scope": "120 questions",
+    "ref": "D63, D74, D93, D106"
+   },
+   {
+    "system": "falda",
+    "benchmark": "all",
+    "text": "Self-hosted from the hosted service's code, on the same model and embedder; each session distilled before the next. Its /recall returns its own mix within 6,000 characters and ignores the requested number of items; with the date labels added, its last item is cut on every question of the 6,000-character view.",
+    "scope": "every run",
+    "ref": "D67, D76"
+   },
+   {
+    "system": "falda",
+    "benchmark": "longmemeval",
+    "text": "3 of its 120 questions are being answered again under the re-ask rule: af082822 is done; 06f04340 and 9ee3ecd6 are in progress. Its figures here are the earlier ones until all 3 are in (marked †).",
+    "scope": "3 of 120 questions",
+    "ref": "D103"
+   },
+   {
+    "system": "falda-sci",
+    "benchmark": "locomo",
+    "text": "Each recalled line carries FALDA's provenance prefix with the age counted from the day of the run, beside the harness's “said” date. The ingest description says “default profile” while the profile setting is science. 19 of its 23 failed passes fell in a garbled-output window on 2026-10-07; the 1,017 atoms stored in that window were scanned and none was garbled.",
+    "scope": "1,540 questions",
+    "ref": "D81, D82, D107"
+   },
+   {
+    "system": "rag-plus",
+    "benchmark": "all",
+    "text": "Each of the top k/2 hits is shown with one neighbouring turn on each side; a neighbouring turn that is not itself a hit is cut to 400 characters; overlapping windows are merged.",
+    "scope": "every run",
+    "ref": "D57"
+   },
+   {
+    "system": "fullcontext",
+    "benchmark": "locomo",
+    "text": "No search; a median 90,873 characters per question (51,825 to 105,266). LongMemEval histories do not fit the model's 65k-token window, so it runs on LoCoMo only.",
+    "scope": "LoCoMo",
+    "ref": ""
+   },
+   {
+    "system": "rag",
+    "benchmark": "halumem",
+    "text": "Its memories are its stored turns, so its stage 1 figures describe verbatim storage rather than extraction.",
+    "scope": "20 users",
+    "ref": "D101"
+   },
+   {
+    "system": "falda",
+    "benchmark": "halumem",
+    "text": "Stalled stores were rewound to where distillation had stopped and continued under the re-ask rule (a stalled store is asked again at each new session, with a limit).",
+    "scope": "running",
+    "ref": "D103, D106"
+   },
+   {
+    "system": "all",
+    "benchmark": "locomo",
+    "text": "The date labels count toward the character budget except in the 5,000-character view: they take 13–20% of the budget for lists of facts and turns, and 1–4% for windows and episodes.",
+    "scope": "6,000 and 2,500 views",
+    "ref": "D63"
+   },
+   {
+    "system": "all",
+    "benchmark": "longmemeval",
+    "text": "The overall is the average of the six type scores (equal to the plain share with equal-sized types), not LongMemEval's official mix. 15 of the 120 questions have sessions dated after the question; every session is given to the systems.",
+    "scope": "120 questions",
+    "ref": "D53"
+   },
+   {
+    "system": "all",
+    "benchmark": "halumem",
+    "text": "Precision of stored memories is graded on a fixed 25% sample of stored items. A verdict outside the authors' labels (“Correct Update”) or an unreadable one counts as not correct, as in the authors' code.",
+    "scope": "every system",
+    "ref": ""
+   }
+  ],
+  "known_issues": [
+   {
+    "benchmark": "locomo",
+    "text": "EverOS lost conv-44 session 6 when a flush's model call failed.",
+    "ref": "D106, D107"
+   },
+   {
+    "benchmark": "longmemeval",
+    "text": "EverOS lost three sessions on flush errors (af8d2e46 session 29, bc8a6e93_abs session 36, 29f2956b session 45) and stored 42 sessions twice in 35 of the third draw's 60 stores, because a stopped runner re-sent a session EverOS had already processed; both copies reached the answer context for 3 answers.",
+    "ref": "D106, D107"
+   },
+   {
+    "benchmark": "halumem",
+    "text": "EverOS stored 12 HaluMem sessions twice in the same way (2 per recycle); disclosed, with a sensitivity check planned at aggregation. EverOS is still running.",
+    "ref": "D106, D107"
+   },
+   {
+    "benchmark": "halumem",
+    "text": "FALDA's science profile recorded no extraction for 3 sessions after a restart (2f1f897e session 43, 8ece194a session 39, 5c005ed8 session 40); they were rebuilt from FALDA's atoms whose latest source session is that session and marked repaired. Still running.",
+    "ref": "D106, D107"
+   },
+   {
+    "benchmark": "longmemeval",
+    "text": "Hindsight: 4 questions were ingested during a fault; the original rows are shown (see the conditions).",
+    "ref": "D70, D71, D79, D81"
+   },
+   {
+    "benchmark": "all",
+    "text": "Two windows of garbled model output on 2026-10-06, 13:38–13:45 and 19:08–19:13: every answer and judgement made in them was redone; model calls made inside the memory systems in them were not (564 in the first window, about 224 in the second).",
+    "ref": "D70, D73, D76"
+   },
+   {
+    "benchmark": "locomo",
+    "text": "OpenViking: 5–45% of its LoCoMo items carry no date (entity and profile records).",
+    "ref": "D53"
+   },
+   {
+    "benchmark": "longmemeval",
+    "text": "In the dataset, 76 of the 500 histories (15 of the 120 questions here) have sessions dated after the question; every session is given to the systems.",
+    "ref": "D53"
+   },
+   {
+    "benchmark": "halumem",
+    "text": "Some update and question verdicts are not one of the authors' labels (“Correct Update”) or unreadable; they count as not correct. The counts per system are in the HaluMem section.",
+    "ref": "D107"
+   }
+  ],
+  "published": {
+   "Mem0 paper (2025)": {
+    "answer_model": "GPT-4o-mini",
+    "judge": null,
+    "pipeline": "Mem0 OSS",
+    "runs": "10"
+   },
+   "Hindsight paper": {
+    "answer_model": "gpt-oss-120b",
+    "judge": "gpt-oss-120b",
+    "pipeline": "answered via reflect",
+    "runs": null
+   },
+   "Mem0 docs (current)": {
+    "answer_model": "not stated",
+    "judge": "not stated",
+    "pipeline": "Platform v3, top-200 retrieval (~7k tokens per query)",
+    "runs": null
+   },
+   "Hindsight benchmarks site": {
+    "answer_model": "not stated",
+    "judge": "not stated",
+    "pipeline": "not stated",
+    "runs": "not stated"
+   }
+  },
+  "published_this_page": {
+   "answer_model": "gpt-oss-120b",
+   "judge": "nemotron-3-ultra",
+   "pipeline": "each system's own search, cut to 6,000 characters; one shared answer prompt",
+   "runs": "one ingest per system (a second for three systems)"
+  },
+  "glossary_add": [
+   [
+    "Characters per question",
+    "The mean length of the retrieved memories handed to the answer model for one question, date labels included, measured from the answer rows. It shows how much text each system actually gave the answer model in a view."
+   ],
+   [
+    "Condition (C1, C2, …)",
+    "A known difference in how one system was run, or in how a benchmark was scored. Each has an ID, shown beside the system's name in the charts and listed in Methods › Conditions."
+   ],
+   [
+    "Memory point (HaluMem)",
+    "A fact about the user that the dataset marks as worth storing after a session."
+   ],
+   [
+    "Interference point (HaluMem)",
+    "A statement in the conversation that a system should not store as a fact about the user. Counted as kept out when it is not in the store."
+   ],
+   [
+    "Recall; weighted recall (HaluMem)",
+    "The share of memory points the store fully captures. The weighted version weights each point by its importance and gives half credit for a partial capture."
+   ],
+   [
+    "Precision of stored memories (HaluMem target accuracy)",
+    "Of the stored memories that correspond to a memory point, the share graded accurate (half credit for partly accurate), graded on a fixed 25% sample of stored items."
+   ],
+   [
+    "Hallucination; omission; other (HaluMem)",
+    "Verdicts of the authors' grader. Hallucination: an update or answer with wrong or unsupported content. Omission: the information is missing, or the answer says it does not know. Other: neither (updates only)."
+   ],
+   [
+    "Bootstrap over users (HaluMem)",
+    "A user's questions, updates and memory points all come from one store, so intervals resample the 20 users, and paired tests flip signs over users."
+   ],
+   [
+    "Paired difference from a reference",
+    "Each system's share graded correct minus a chosen system's, on the same questions, in points, with the interval the report gives for that pair."
+   ]
+  ],
+  "change_log_edits": [
+   {
+    "match": "answered from the same stores on LongMemEval (120 questions) and LoCoMo (1,540 questions) (D107). Not yet on this page.",
+    "text": "OpenViking: a second rendering with events shown as their summary only, without the chat log beneath, answered from the same stores on LongMemEval (120 questions) and LoCoMo (1,540 questions) (D107). The LoCoMo rendering is in the LoCoMo checks; the LongMemEval one comes with a later regeneration of that report."
+   },
+   {
+    "match": "HaluMem: rag, Mem0 and OpenViking scored; Hindsight, EverOS, FALDA and FALDA's science profile running. Not yet on this page.",
+    "text": "HaluMem: rag, Mem0 and OpenViking scored over all 20 users (interim report, with user-clustered intervals and paired tests); Hindsight, EverOS, FALDA and FALDA's science profile running."
+   }
+  ],
+  "published_note": "Setup columns are read from each source's setup as recorded in the registry. “not stated”: the source does not state it; “not recorded”: the registry does not record it. A cell marked ≠ differs from this page's protocol; = matches it."
+ }
 }
