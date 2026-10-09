@@ -198,8 +198,12 @@ class OpenVikingAdapter:
 
     def memories(self, conversation_id: str) -> list[str]:
         """Every memory OpenViking wrote for the conversation (HaluMem's extraction step), read from the workspace
-        (the HTTP listing stops above the memory files): each bullet of a list file (a profile) is one memory, and
-        any other memory file's body is one; the MEMORY_FIELDS metadata comment is left out."""
+        (the HTTP listing stops above the memory files). Each bullet of a list file (the profile, an entity's
+        description and relations, a preference topic) is one memory, and an event is one: its summary, without the
+        chat log OpenViking files under it (the source it was extracted from, as EverOS's episodes are for its facts).
+        Each memory keeps the subject its file gives it, the heading or else the preference's person and topic
+        ("Father: Born 1968-05-11", "johnson joseph, music: Likes jazz ..."): a bullet alone does not say whom it is
+        about, and every other system's memories are whole sentences. The MEMORY_FIELDS comment is left out."""
         data = Path(os.environ.get("OPENVIKING_WORKSPACE", "results/openviking/main")) / "data" / "viking" / "smbench" / "user" / self.ov.user
         out = []
         for peer in self._peers(conversation_id):
@@ -207,8 +211,17 @@ class OpenVikingAdapter:
                 if f.name.startswith("."):
                     continue
                 body = re.sub(r"<!--.*?-->", "", f.read_text(errors="replace"), flags=re.S).strip()
+                body = re.split(r"^# .*ChatLog:?[ \t]*$", body, flags=re.M)[0].strip()
+                head = re.match(r"# (.+)\n?", body)
+                if head:
+                    subject, body = head.group(1).strip(), body[head.end():].strip()
+                elif f.parent.parent.name == "preferences":
+                    subject = f"{f.parent.name}, {f.stem.replace('_', ' ')}"
+                else:
+                    subject = f.stem.replace("_", " ")
+                prefix = "" if subject == "Summary" else f"{subject}: "
                 bullets = [line[2:].strip() for line in body.splitlines() if line.startswith("- ")]
-                out += bullets or ([re.sub(r"^#.*\n", "", body).strip()] if body else [])
+                out += [prefix + b for b in bullets if b] or ([prefix + body] if body else [])
         return [m for m in out if m]
 
     def describe(self) -> dict:

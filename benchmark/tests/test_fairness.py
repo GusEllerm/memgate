@@ -367,3 +367,25 @@ def test_halumem_judge_reply_parsing():
     from smbench.halumem.prompts import json_reply
     assert json_reply('Sure.\n```json\n{"score": "2", "reasoning": "x {y}"}\n```') == {"score": "2", "reasoning": "x {y}"}
     assert json_reply("no json here") is None
+
+
+def test_openviking_memories_keep_their_subject_and_leave_out_chat_logs(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from smbench.adapters.openviking import OpenVikingAdapter
+    mem = tmp_path / "data" / "viking" / "smbench" / "user" / "u" / "peers" / "c1" / "memories"
+    (mem / "entities" / "person").mkdir(parents=True)
+    (mem / "preferences" / "ann lee").mkdir(parents=True)
+    (mem / "events" / "2025" / "09" / "04").mkdir(parents=True)
+    (mem / "profile.md").write_text("# Ann Lee\n- Born 1997-05-11\n- Lives in Albi\n\n<!-- MEMORY_FIELDS\n{}\n-->\n")
+    (mem / "entities" / "person" / "father.md").write_text(
+        "# Father\nFather was born in 1968.\n\n## Description\n- Born 1968\n\n## Relations\n- Parent of Ann Lee\n")
+    (mem / "preferences" / "ann lee" / "music.md").write_text("- Likes jazz\n")
+    (mem / "events" / "2025" / "09" / "04" / "trip.md").write_text(
+        "# Summary\nOn 2025-09-04, Ann Lee planned a trip.\n# 2025-09-04 (Thursday) ChatLog:\n**c1**: User: I plan a trip.\n")
+    (mem / ".overview.md").write_text("an overview, not a memory")
+    monkeypatch.setenv("OPENVIKING_WORKSPACE", str(tmp_path))
+    a = object.__new__(OpenVikingAdapter)
+    a.ov, a.roles = SimpleNamespace(user="u"), False
+    assert sorted(a.memories("c1")) == sorted([
+        "Ann Lee: Born 1997-05-11", "Ann Lee: Lives in Albi", "Father: Born 1968", "Father: Parent of Ann Lee",
+        "ann lee, music: Likes jazz", "On 2025-09-04, Ann Lee planned a trip."])

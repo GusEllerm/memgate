@@ -4,7 +4,7 @@ status: active
 authority: describes
 summary: "HaluMem-Medium on smbench: memory extraction, updating and QA scored separately (HaluMem's protocol and judge prompts, read unmodified from the authors' checkout), with the benchmark's fixed answer model, shared answer prompt and 6,000-character budget. Every adapter lists its store (memories) for the extraction step."
 created: 2026-10-07
-updated: 2026-10-07
+updated: 2026-10-08
 tags: [module, benchmark, halumem]
 ---
 
@@ -42,7 +42,7 @@ tags: [module, benchmark, halumem]
 | rag, rag-plus, rag-rerank | Every stored turn. High recall by construction; accuracy is judged on a sample |
 | Mem0 | Its memories (`get_all`) |
 | Hindsight | Its memory units that are not invalidated: world and experience facts and consolidated observations |
-| OpenViking | Its memory files, read from the workspace: each bullet of a list file (a profile) is one memory, any other file's body is one |
+| OpenViking | Its memory files, read from the workspace. Each bullet of a list file (the profile, an entity's description and relations, a preference topic) is one memory, prefixed with the subject the file gives it (its heading, or the preference's person and topic), because a bullet alone does not say whom it is about. An event is one memory: its summary, without the chat log OpenViking files under it, which is the source it came from (as EverOS's episodes are for its facts) |
 | EverOS | Its atomic facts under speaker A's owner, read from its Markdown store. Episodes, which search returns, are the narratives the facts come from |
 | FALDA | Its active atoms (`/atoms/query`). Scenes and the core are summaries built from atoms |
 
