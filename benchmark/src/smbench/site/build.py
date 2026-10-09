@@ -194,6 +194,19 @@ def _file_state(path: str) -> dict:
     return {"path": path, "sha256": hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:12], "git": git}
 
 
+def _add(entries: list[dict], adds: list[dict], key: str = "id") -> list[dict]:
+    """Base entries plus the overlay's additions; an addition whose key is already in the base is merged into it
+    (overlay fields win), so an entry can move to the base registry without appearing twice."""
+    out = [dict(e) for e in entries]
+    index = {e.get(key): i for i, e in enumerate(out)}
+    for a in adds:
+        if a.get(key) in index:
+            out[index[a[key]]].update(a)
+        else:
+            out.append(dict(a))
+    return out
+
+
 def _merge(entries: list[dict], patch: dict) -> list[dict]:
     """Registry entries with the v2 overlay's fields for their id added (or replaced)."""
     return [{**e, **patch.get(e["id"], {})} for e in entries]
@@ -346,10 +359,10 @@ def diff_axes(runs: list[dict], results: dict) -> dict[str, list[float]]:
 def page_data_v2() -> dict:
     registry = json.loads((SITE / "registry.json").read_text())
     v2 = registry.pop("v2")
-    systems = _ordered_systems(_merge(registry["systems"], v2.get("systems", {})) + v2.get("systems_add", []), v2["groups"])
-    variants = registry.get("variants", []) + v2.get("variants_add", [])
+    systems = _ordered_systems(_merge(_add(registry["systems"], v2.get("systems_add", [])), v2.get("systems", {})), v2["groups"])
+    variants = _add(registry.get("variants", []), v2.get("variants_add", []), key="match")
     benchmarks = _merge(registry["benchmarks"], v2.get("benchmarks", {}))
-    runs = _merge(registry["runs"] + v2.get("runs_add", []), v2.get("runs", {}))
+    runs = _merge(_add(registry["runs"], v2.get("runs_add", [])), v2.get("runs", {}))
     order = {s["id"]: i for i, s in enumerate(systems)}
     bmap = {b["id"]: b for b in benchmarks}
     results = {r["id"]: normalise_v2(r, bmap[r["benchmark"]], variants, order) for r in runs if r.get("report")}

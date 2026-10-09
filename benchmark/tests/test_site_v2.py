@@ -103,7 +103,7 @@ def test_default_build_is_unchanged_by_the_v2_key(tmp_path, monkeypatch):
     monkeypatch.setattr(build, "SITE", site)
     without_key = build.build(tmp_path / "without.html", build.TEMPLATE).read_bytes()
     assert with_key == without_key
-    assert "v2" not in build.page_data() and "openviking-summary" not in json.dumps(build.page_data())
+    assert "v2" not in build.page_data()
 
 
 # ---------------------------------------------------------------- no conclusions
@@ -265,13 +265,13 @@ def test_characters_per_question_agree_with_the_registry_and_reports(data):
     stated = dict(re.findall(r"(\w[\w-]*) ([\d,]+)", run["scope"].split("Mean characters per question:")[1]))
     names = {s["name"]: s["id"] for s in data["systems"]}
     assert {names[k]: int(v.replace(",", "")) for k, v in stated.items()} == run["chars_per_question"]
-    lme = report("longmemeval-lme120-2026-10-08.json")["systems"]
+    lme = report(Path(next(r for r in data["runs"] if r["id"] == "longmemeval-lme120-2026-10-08")["report"]).name)["systems"]
     assert {s: v["chars"] for s, v in data["results"]["longmemeval-lme120-2026-10-08"]["systems"].items()} == {k: v["retrieved_chars_mean"] for k, v in lme.items()}
 
 
 def test_pending_and_running_are_labelled(data):
     lme = next(r for r in data["runs"] if r["id"] == "longmemeval-lme120-2026-10-08")
-    assert "being answered again" in lme["pending"]["falda"]
+    assert not lme.get("pending") and "openviking-summary" in data["results"][lme["id"]]["systems"]   # FALDA's re-asks are in (D109)
     hm = next(r for r in data["runs"] if r["id"] == HALUMEM)
     assert "running" in hm["status"] and next(s for s in data["status"] if s["benchmark"] == "halumem")["state"] == "in progress"
     assert all("Not yet on this page" not in c["text"] for c in data["change_log"])

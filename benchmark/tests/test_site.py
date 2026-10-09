@@ -6,6 +6,7 @@ counts, registry order, and no run conclusions or verdict words on the page outs
 """
 
 import json
+from pathlib import Path
 import re
 
 import pytest
@@ -115,13 +116,12 @@ def test_no_verdict_words_outside_the_glossary(html):
     assert [w for w in BANNED if re.search(rf"\b{re.escape(w)}\b", rest, re.I)] == []
 
 
-@pytest.mark.parametrize("run_id, name", [("longmemeval-lme120-2026-10-08", "longmemeval-lme120-2026-10-08.json"),
-                                          ("longmemeval-lme60-2026-10-07", "longmemeval-lme60-2026-10-07.json")])
-def test_longmemeval_holm_is_recomputed_from_unrounded_counts(data, run_id, name):
+@pytest.mark.parametrize("run_id", ["longmemeval-lme120-2026-10-08", "longmemeval-lme60-2026-10-07"])
+def test_longmemeval_holm_is_recomputed_from_unrounded_counts(data, run_id):
     """mcnemar_p and mcnemar_p_holm come from each pair's discordant counts, unrounded, Holm over every pair in the report
     (the family: every pair of complete systems, variants included), stored to 6 significant digits."""
     from smbench.locomo.aggregate import holm_adjust, mcnemar, sig
-    rep = report(name)
+    rep = report(Path(next(r for r in data["runs"] if r["id"] == run_id)["report"]).name)
     raw = [mcnemar(p["only_first_correct"], p["only_second_correct"]) for p in rep["paired"]]
     assert [p["mcnemar_p"] for p in rep["paired"]] == [sig(x) for x in raw]
     assert [p["mcnemar_p_holm"] for p in rep["paired"]] == [sig(x) for x in holm_adjust(raw)]
@@ -134,8 +134,8 @@ def test_longmemeval_holm_is_recomputed_from_unrounded_counts(data, run_id, name
         p = page.get(tuple(e["systems"])) or page[tuple(reversed(e["systems"]))]
         assert p["p_holm"] == sig(adj) and p["p"] == e["mcnemar_p"]
     # one value by hand: Hindsight against OpenViking on 120 questions was 0.013 when Holm ran on p rounded to 4 decimals
-    if run_id.endswith("lme120-2026-10-08"):
-        e = next(e for e in rep["paired"] if e["systems"] == ["hindsight", "openviking"])
+    if run_id.endswith("lme120-2026-10-08"):                       # in the earlier 36-pair report, kept as history
+        e = next(e for e in report("longmemeval-lme120-2026-10-08.json")["paired"] if e["systems"] == ["hindsight", "openviking"])
         assert (e["only_first_correct"], e["only_second_correct"], e["mcnemar_p_holm"]) == (28, 7, 0.0132148)
 
 
@@ -144,9 +144,10 @@ def test_pending_systems_carry_the_dagger_in_paired_tables_too(data):
     paired = template[template.index("function pairedTable"):template.index("function typeNote")]
     assert "label(run, p.a)" in paired and "label(run, p.b)" in paired and "name(p.a)" not in paired
     assert "Conversations with higher share, A / B" in paired
+    for run in (r for r in data["runs"] if r.get("pending")):       # whatever is pending carries its note
+        assert all(isinstance(v, str) and v for v in run["pending"].values())
     run = next(r for r in data["runs"] if r["id"] == "longmemeval-lme120-2026-10-08")
-    assert run["pending"]["falda"] == run["status"]
-    assert "1 done, 2 in progress" in run["status"] and "being re-run" not in json.dumps(data["status"])
+    assert not run.get("pending") and "being answered again" not in json.dumps(data["status"])   # the re-asks are in (D109)
     assert any("falda" in (p["a"], p["b"]) for p in data["results"][run["id"]]["paired"])
 
 

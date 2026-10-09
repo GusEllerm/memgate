@@ -9,7 +9,7 @@
   },
   {
    "benchmark": "longmemeval",
-   "text": "120 questions (20 per type) scored for every system. 3 of FALDA's 120 questions are being answered again under the re-ask rule (D103); 1 done, 2 in progress; FALDA's figures here are the earlier ones until all 3 are in."
+   "text": "120 questions (20 per type) scored for every system, including FALDA's 3 questions answered again under the re-ask rule (D103)."
   },
   {
    "benchmark": "halumem",
@@ -71,6 +71,11 @@
    "match": "falda@faldasci",
    "system": "falda-sci",
    "note": "Report keys starting with this prefix are FALDA's science profile, shown as its own row; every other 'system@prefix' key is shown as the system before the '@'."
+  },
+  {
+   "match": "openviking@ovsum",
+   "system": "openviking-summary",
+   "note": "Report keys starting with this prefix are OpenViking's summary rendering, shown as its own row."
   }
  ],
  "systems": [
@@ -118,6 +123,18 @@
    "status": "benchmarked",
    "url": "https://github.com/volcengine/OpenViking",
    "notes": "Run with its own LoCoMo importer's settings: one OpenViking session per conversation session, memories written per conversation. Its peer ID is the conversation's ID (conv-26 and so on; on LongMemEval the question's ID), which names no speaker. Every turn is sent as role=user, on LongMemEval too (D63). Search returns whole memory files: an event file holds its summary and then the chat log it was extracted from. Chat log (the text under each '# <date> ChatLog:' heading) is 38% of the characters it returned in the 6,000-character LoCoMo view and 61% on LongMemEval's 120 questions. 5–45% of its LoCoMo items carry no date (entity and profile records, D53). A second rendering with events as their summary only (the first tier of OpenViking's own context assembler) has been answered from the same stores on LongMemEval (120 questions) and LoCoMo (1,540 questions) (2026-10-09); not yet on this page."
+  },
+  {
+   "id": "openviking-summary",
+   "name": "OpenViking, events as summaries",
+   "parent": "openviking",
+   "slot": null,
+   "version": "openviking 0.4.23",
+   "family": "OpenViking's stores searched again, with each event file shown as its summary only, without the chat log beneath (the first tier of OpenViking's own context assembler).",
+   "role": "Variant",
+   "status": "benchmarked",
+   "url": "",
+   "notes": "LoCoMo: the same stores searched again (50 items), each event file shown as its summary only, answered at 6,000 characters (2026-10-09, D107). LongMemEval: the same, on the same 120 questions."
   },
   {
    "id": "everos",
@@ -397,13 +414,9 @@
    "date": "2026-10-08",
    "kind": "120 questions, 6,000 characters",
    "headline": true,
-   "report": "reports/longmemeval-lme120-2026-10-08.json",
+   "report": "reports/longmemeval-lme120-2026-10-09.json",
    "format": "aggregate",
-   "scope": "120 questions, 20 per type, from three seeded draws (seed 0: 30; seed 1: 30; seed 2: 60), each drawn from the questions not used before; about 50 sessions per question, each question its own store. 50 items retrieved, cut to 6,000 characters. Includes Hindsight with the question date withheld. EverOS: 46 questions on a storage root shared with its other runs, 74 on fresh ones (D74). FALDA: each session distilled before the next.",
-   "status": "3 of FALDA's 120 questions are being answered again under the re-ask rule (D103); 1 done, 2 in progress; FALDA's figures here are the earlier ones until all 3 are in.",
-   "pending": {
-    "falda": "3 of FALDA's 120 questions are being answered again under the re-ask rule (D103); 1 done, 2 in progress; FALDA's figures here are the earlier ones until all 3 are in."
-   },
+   "scope": "120 questions, 20 per type, from three seeded draws (seed 0: 30; seed 1: 30; seed 2: 60), each drawn from the questions not used before; about 50 sessions per question, each question its own store. 50 items retrieved, cut to 6,000 characters. Includes Hindsight with the question date withheld. EverOS: 46 questions on a storage root shared with its other runs, 74 on fresh ones (D74). FALDA: each session distilled before the next. FALDA: 3 of its 120 stores had stalled and were continued under the re-ask rule and answered again on 2026-10-09 (D103); this view uses those answers (1 of the 3 changed). Also shown: OpenViking with each event file as its summary only (a variant). Holm adjustment over all 45 pairs, variants included.",
    "wall_time": "about three and a half days of shared gateway time over the three draws",
    "requests": null,
    "failed": null,
@@ -415,12 +428,9 @@
    "date": "2026-10-07",
    "kind": "First 60 questions (two draws)",
    "headline": false,
-   "report": "reports/longmemeval-lme60-2026-10-07.json",
+   "report": "reports/longmemeval-lme60-2026-10-09.json",
    "format": "aggregate",
-   "scope": "The seed-0 and seed-1 draws (60 questions, 10 per type), as reported on 2026-10-07; these questions are part of the 120-question view. 50 items retrieved, cut to 6,000 characters. EverOS: 46 questions on a storage root shared with its other runs, 14 on a fresh one (D74). FALDA: each session distilled before the next.",
-   "pending": {
-    "falda": "One of these 60 questions (9ee3ecd6) is among the 3 of FALDA's questions being answered again under the re-ask rule (D103); FALDA's figures here are the earlier ones."
-   },
+   "scope": "The seed-0 and seed-1 draws (60 questions, 10 per type), as reported on 2026-10-07; these questions are part of the 120-question view. 50 items retrieved, cut to 6,000 characters. EverOS: 46 questions on a storage root shared with its other runs, 14 on a fresh one (D74). FALDA: each session distilled before the next. FALDA's 9ee3ecd6 (one of these 60) was answered again under the re-ask rule on 2026-10-09 (D103); OpenViking's summary rendering is shown as a variant; Holm over all 45 pairs.",
    "wall_time": "about two days of shared gateway time",
    "requests": null,
    "failed": null,
@@ -565,6 +575,38 @@
    "requests": null,
    "failed": null,
    "tokens": "-"
+  },
+  {
+   "id": "locomo-ovsum6000-2026-10-09",
+   "benchmark": "locomo",
+   "date": "2026-10-09",
+   "kind": "OpenViking events as summaries, 6,000 characters",
+   "headline": false,
+   "report": "reports/locomo-ovsum6000-2026-10-09.json",
+   "format": "aggregate",
+   "group": "Checks",
+   "short": "OpenViking events as summaries",
+   "title": "LoCoMo: OpenViking's events shown as summaries, beside whole memory files, 6,000 characters",
+   "scope": "10 conversations, 1,540 questions. As the 6,000-character view, with OpenViking's stores also searched again (50 items) and each event file shown as its summary only, without the chat log beneath, then cut to 6,000 characters; shown directly beneath OpenViking. The other rows are the 6,000-character view's. One summary-rendering answer whose verdict the judge returned empty is counted as not correct (unjudged). Answered 2026-10-09 (D107).",
+   "wall_time": "-",
+   "requests": null,
+   "failed": null,
+   "tokens": "-",
+   "chars_per_question": {
+    "hindsight": 5925,
+    "mem0": 5923,
+    "openviking": 5952,
+    "openviking-summary": 5943,
+    "everos": 5987,
+    "falda": 5963,
+    "rag-plus": 5947,
+    "rag-rerank": 5879,
+    "rag": 5875,
+    "fullcontext": 88921
+   },
+   "settings": {
+    "retrieval": "ranked list cut to 6,000 characters, date labels included"
+   }
   }
  ],
  "published": [
@@ -622,6 +664,10 @@
  "change_log": [
   {
    "date": "2026-10-09",
+   "text": "LongMemEval: FALDA's 3 stalled questions answered again under the re-ask rule (1 of 3 now graded differently); the 120- and 60-question reports regenerated with those answers, the unrounded Holm adjustment and OpenViking's summary rendering as a variant (D103, D107, D109)."
+  },
+  {
+   "date": "2026-10-09",
    "text": "LoCoMo reports regenerated with the conversation sign-flip test and Holm; earlier values unchanged."
   },
   {
@@ -638,7 +684,7 @@
   },
   {
    "date": "2026-10-09",
-   "text": "FALDA re-ask rule (D103; a limit added in D106): a stalled FALDA store is asked again at each new session. FALDA's stalled HaluMem stores and LongMemEval's 3 stalled stores were rewound to where distillation had stopped and continued under the rule. 3 of FALDA's 120 LongMemEval questions are being answered again: af082822 is done; 06f04340 and 9ee3ecd6 are in progress (9ee3ecd6's first re-run crashed and was restarted at 12:30). FALDA's LongMemEval figures here are the earlier ones until all 3 are in."
+   "text": "FALDA re-ask rule (D103; a limit added in D106): a stalled FALDA store is asked again at each new session. FALDA's stalled HaluMem stores and LongMemEval's 3 stalled stores were rewound to where distillation had stopped and continued under the rule. The 3 LongMemEval questions were answered again on 2026-10-09."
   },
   {
    "date": "2026-10-09",
@@ -760,7 +806,7 @@
    {
     "benchmark": "longmemeval",
     "state": "subset",
-    "text": "120 of 500 questions; 3 of FALDA's being answered again"
+    "text": "120 of 500 questions"
    },
    {
     "benchmark": "halumem",
@@ -1518,7 +1564,7 @@
    {
     "system": "falda",
     "benchmark": "longmemeval",
-    "text": "3 of its 120 questions are being answered again under the re-ask rule: af082822 is done; 06f04340 and 9ee3ecd6 are in progress. Its figures here are the earlier ones until all 3 are in (marked †).",
+    "text": "3 of its 120 stores stalled (D69) and were rewound to where distillation had stopped, continued under the re-ask rule and answered again on 2026-10-09 (D103); the views use those answers (06f04340 now graded correct; af082822 and 9ee3ecd6 unchanged).",
     "scope": "3 of 120 questions",
     "ref": "D103"
    },
