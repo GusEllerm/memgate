@@ -483,3 +483,15 @@ def test_halumem_resume_takes_extraction_against_the_saved_listing_and_pauses_cl
     rows = [json.loads(l) for l in (tmp_path / "results" / "halumem" / "r" / "sessions.jsonl").read_text().splitlines()]
     assert [r["session"] for r in rows] == [1, 2, 3]
     assert rows[1]["extracted_memories"] == ["stored by an interrupted session 2", "fact from session 2"]
+
+
+def test_openviking_summary_render_drops_the_chat_log(monkeypatch):
+    """SMBENCH_OV_RENDER=summary shows an event as its summary, as OpenViking's own context assembler does first (D106)."""
+    from smbench.adapters.openviking import to_memory
+    hit = {"uri": "viking://user/u/peers/c/memories/events/2023/05/24/run.md",
+           "content": "# Summary\nUser ran a 5K in 32 minutes.\n# 2023-05-24 (Wednesday) ChatLog:\n**c**: User: I ran a 5K."}
+    assert "ChatLog" in to_memory(hit).text
+    monkeypatch.setenv("SMBENCH_OV_RENDER", "summary")
+    m = to_memory(hit)
+    assert m.text == "User ran a 5K in 32 minutes." and m.said is not None
+    assert to_memory({"uri": "viking://x/profile.md", "content": "# Ann\n- Born 1997"}).text == "# Ann\n- Born 1997"

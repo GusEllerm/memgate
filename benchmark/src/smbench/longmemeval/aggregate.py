@@ -10,8 +10,10 @@ system whose runs were named otherwise, e.g. a re-ingest or a re-answer). Every 
 answered once per system, by runs with one answer model, one judge model, one k and one budget; a missing
 question is listed under `missing` and the system is left out of the pairs. Scores have the shape of
 `smbench.longmemeval.run.summarise`, keyed by the benchmark's category names for the site, with Wilson
-intervals. Each question is its own store, so questions are independent: pairs get an exact McNemar test, a
-paired bootstrap over questions for the difference, and Holm-adjusted p values across all pairs.
+intervals. Each question is its own store, so questions are independent (the clustering unit is the question,
+`clustering` in the report): pairs get an exact McNemar test, a paired bootstrap over questions for the difference,
+and Holm-adjusted p values across all pairs. The Holm family (`holm_family`) is every pair of complete systems,
+variants such as hindsight-nodate included; Holm runs on the unrounded p values, stored to 6 significant digits.
 """
 
 from __future__ import annotations
@@ -21,7 +23,7 @@ import json
 import random
 from pathlib import Path
 
-from smbench.locomo.aggregate import mcnemar, wilson
+from smbench.locomo.aggregate import holm_adjust, mcnemar, sig, wilson
 from smbench.longmemeval import data
 from smbench.longmemeval.run import summarise
 
@@ -82,16 +84,16 @@ def paired(a: list[dict], b: list[dict], resamples: int = 10_000, seed: int = 0)
     boot = sorted(sum(rng.choice(d) for _ in d) / len(d) for _ in range(resamples))
     q = lambda p: round(boot[min(len(boot) - 1, int(p * len(boot)))], 4)
     only_a, only_b = d.count(1), d.count(-1)
-    return {"n": len(keys), "only_first_correct": only_a, "only_second_correct": only_b, "mcnemar_p": mcnemar(only_a, only_b),
+    return {"n": len(keys), "only_first_correct": only_a, "only_second_correct": only_b, "mcnemar_p": sig(mcnemar(only_a, only_b)),
             "diff": round(sum(d) / len(d), 4), "diff_ci95": [q(0.025), q(0.975)], "diff_ci95_method": "paired bootstrap over questions"}
 
 
 def holm(pairs: list[dict]) -> None:
-    """Holm's step-down adjustment of the McNemar p values, in place (`mcnemar_p_holm`)."""
-    order, running = sorted(range(len(pairs)), key=lambda i: pairs[i]["mcnemar_p"]), 0.0
-    for rank, i in enumerate(order):
-        running = max(running, min(1.0, (len(pairs) - rank) * pairs[i]["mcnemar_p"]))
-        pairs[i]["mcnemar_p_holm"] = round(running, 4)
+    """Holm's step-down adjustment of the McNemar p values across all `pairs`, in place (`mcnemar_p_holm`). It runs on
+    the unrounded p (recomputed from the discordant counts; `mcnemar_p` itself is rounded for display)."""
+    raw = [mcnemar(p["only_first_correct"], p["only_second_correct"]) if "only_first_correct" in p else p["mcnemar_p"] for p in pairs]
+    for p, adj in zip(pairs, holm_adjust(raw)):
+        p["mcnemar_p_holm"] = sig(adj)
 
 
 def main() -> None:
@@ -126,6 +128,10 @@ def main() -> None:
     pairs = [{"systems": [a, b], **paired(loaded[a][0], loaded[b][0])} for i, a in enumerate(complete) for b in complete[i + 1:]]
     holm(pairs)
     report["paired"] = pairs
+    report["clustering"] = {"unit": "question", "note": "each question is its own store (one ingest per question), so questions are independent"}
+    report["holm_family"] = {"tests": len(pairs), "systems": complete,
+                             "note": "every pair of complete systems, variants included; a system with missing questions is left out "
+                                     "of the pairs and of the family"}
     text = json.dumps(report, indent=1)
     if args.out:
         args.out.write_text(text)

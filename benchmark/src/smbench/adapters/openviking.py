@@ -147,10 +147,19 @@ def message(m: tuple, peer: str) -> dict:
     return {"role": role, "content": text, "peer_id": from_peer, "created_at": at}
 
 
+def summary_only(text: str) -> str:
+    """An event file without the chat log OpenViking files under its summary (its own context assembler shows events at
+    the overview tier, the summary, and adds the body only when budget is left, D106); other files are unchanged."""
+    text = re.split(r"^# .*ChatLog:?[ \t]*$", text, flags=re.M)[0].strip()
+    return re.sub(r"^# Summary\n", "", text)
+
+
 def to_memory(hit: dict) -> Memory:
     m = _DATE_IN_URI.search(hit.get("uri", ""))
     said = day(f"{m.group(1)}-{m.group(2)}-{m.group(3)}") if m else None
     text = (hit.get("content") or hit.get("abstract") or "").strip()
+    if os.environ.get("SMBENCH_OV_RENDER") == "summary":
+        text = summary_only(text)
     return Memory(text=re.sub(r"\n{2,}", "\n", text), said=said)
 
 
@@ -236,4 +245,6 @@ class OpenVikingAdapter:
                           "peer memory per conversation, working memory off, types entities/events/preferences/profile; "
                           "commit and wait for the task before the next session",
                 "search": "find over the peer memory directory, level 2 records, limit k, no threshold, no reranker; "
-                          "said = the events/<yyyy>/<mm>/<dd> directory"}
+                          "said = the events/<yyyy>/<mm>/<dd> directory",
+                "render": ("events as their summary only, without the chat log beneath (SMBENCH_OV_RENDER=summary, D106)"
+                           if os.environ.get("SMBENCH_OV_RENDER") == "summary" else "whole files, events with their chat log")}

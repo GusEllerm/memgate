@@ -14,6 +14,14 @@ interval conditions on one ingest per system. A non-significant McNemar test alo
 systems are equal. Unjudged rows count as wrong. A system may be given as
 SYSTEM@PREFIX to take it from another run (e.g. hindsight@full-2026-09-28). `--repeat CONV:PREFIX`
 compares a conversation with an earlier run of it (run-to-run variance).
+
+The clustering unit is the conversation (`clustering` in the report): the questions of one conversation share one
+store and one ingest. Wilson intervals and McNemar treat questions as independent and are kept for reference. The
+clustered test of a pair is `conv_signflip_p`, an exact sign-flip permutation test over conversations (all 2^G sign
+assignments of the per-conversation difference in correct answers; its statistic is the pooled accuracy
+difference), Holm-adjusted across every pair in `paired` (`conv_signflip_p_holm`). With G conversations the smallest
+attainable p is 2/2^G (0.00195 for 10), so with many pairs no Holm-adjusted p can fall below m * 2/2^G (stated in
+`significance`). p values are computed unrounded and stored to 6 significant digits.
 """
 
 from __future__ import annotations
@@ -42,11 +50,43 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 
 
 def mcnemar(b: int, c: int) -> float:
+    """Exact two-sided McNemar p (binomial on the discordant pairs), unrounded: adjust it (Holm) before rounding."""
     n = b + c
     if n == 0:
         return 1.0
     tail = sum(math.comb(n, k) for k in range(0, min(b, c) + 1)) / 2**n
-    return round(min(1.0, 2 * tail), 4)
+    return min(1.0, 2 * tail)
+
+
+def sig(p: float, digits: int = 6) -> float:
+    """A p value for the report: `digits` significant digits, still a number (tiny values stay e.g. 1.9e-06)."""
+    return float(f"{p:.{digits}g}")
+
+
+def holm_adjust(ps: list[float]) -> list[float]:
+    """Holm's step-down adjusted p values, in input order and unrounded; the family is every p in `ps`."""
+    out, running = [1.0] * len(ps), 0.0
+    for rank, i in enumerate(sorted(range(len(ps)), key=ps.__getitem__)):
+        running = max(running, min(1.0, (len(ps) - rank) * ps[i]))
+        out[i] = running
+    return out
+
+
+def sign_flip_p(diffs, scale: int = 10**6) -> float:
+    """Exact two-sided sign-flip permutation p over clusters: the share of all 2^G sign assignments to the clusters'
+    paired differences whose |sum| is at least the observed |sum| (the identity counts, so p >= 2/2^G). Under the null
+    the two systems are exchangeable within each cluster. Counted exactly over reachable sums, values scaled to
+    integers at 1e-6 (exact for counts and for HaluMem's importance weights)."""
+    ints = [round(d * scale) for d in diffs]
+    dist = {0: 1}
+    for d in ints:
+        nxt: dict[int, int] = defaultdict(int)
+        for s, c in dist.items():
+            nxt[s + d] += c
+            nxt[s - d] += c
+        dist = nxt
+    obs = abs(sum(ints))
+    return sum(c for s, c in dist.items() if abs(s) >= obs) / 2 ** len(ints)
 
 
 def load_runs(prefix: str, system: str) -> tuple[list[dict], dict]:
@@ -119,13 +159,37 @@ def paired(a: list[dict], b: list[dict], resamples: int = 4000, seed: int = 0) -
     lo90, hi90 = q(0.05), q(0.95)
     t95, t90 = cluster_t_interval(by_conv, "95"), cluster_t_interval(by_conv, "90")
     few = len(convs) < 10       # a percentile bootstrap over few clusters is too narrow: report the t interval, claim no equivalence
+    conv_diff = [sum(by_conv[c]) for c in convs]
+    flip_p = sign_flip_p(conv_diff)
     return {"n": len(keys), "conversations": len(convs), "only_first_correct": only_a, "only_second_correct": only_b,
-            "mcnemar_p": mcnemar(only_a, only_b), "diff": round(diff, 4),
+            "mcnemar_p": sig(mcnemar(only_a, only_b)), "diff": round(diff, 4),
             "diff_ci95": t95 if few else [q(0.025), q(0.975)], "diff_ci95_method": "cluster t (G-1 df)" if few else "conversation bootstrap",
             "diff_ci95_conv_bootstrap": [q(0.025), q(0.975)], "diff_ci95_cluster_t": t95,
             "diff_ci90_conv_bootstrap": [lo90, hi90], "diff_ci90_cluster_t": t90,
             "equivalent_within_3pts": None if few else (-EQUIVALENCE_MARGIN < lo90 and hi90 < EQUIVALENCE_MARGIN),
-            "note": "intervals condition on one ingest per system; ingest variance is not included"}
+            "note": "intervals condition on one ingest per system; ingest variance is not included",
+            "convs_first_better": sum(d > 0 for d in conv_diff), "convs_second_better": sum(d < 0 for d in conv_diff),
+            "conv_signflip_p": sig(flip_p), "_conv_signflip_p": flip_p}
+
+
+def clustered_significance(pairs: list[dict]) -> dict:
+    """Holm across every pair in the report on the unrounded sign-flip p (`conv_signflip_p_holm`, in place), and the
+    report's description of the clustering and the tests."""
+    for p, adj in zip(pairs, holm_adjust([p.pop("_conv_signflip_p") for p in pairs])):
+        p["conv_signflip_p_holm"] = sig(adj)
+    g = max((p["conversations"] for p in pairs), default=0)
+    floor = 2 / 2**g if g else 1.0
+    return {"clustering": {"unit": "conversation", "conversations": g,
+                           "note": "the questions of a conversation share one store and one ingest, so they are not independent; "
+                                   "Wilson intervals (ci95) and mcnemar_p treat questions as independent and overstate precision"},
+            "significance": {"test": "conv_signflip_p: exact two-sided sign-flip permutation over conversations (all 2^G sign "
+                                     "assignments of the per-conversation difference in correct answers; statistic = the pooled "
+                                     "accuracy difference)",
+                             "holm_family": f"all {len(pairs)} pairs in `paired` (conv_signflip_p_holm)",
+                             "min_attainable_p": sig(floor), "min_attainable_p_holm": sig(min(1.0, len(pairs) * floor)),
+                             "mcnemar_p": "question-level exact McNemar, unadjusted, treats questions as independent (reference only)",
+                             "intervals": "diff_ci95 per diff_ci95_method (conversation bootstrap, or cluster t with fewer than 10 "
+                                          "conversations), unadjusted; they can disagree with the sign-flip test"}}
 
 
 def main() -> None:
@@ -144,6 +208,8 @@ def main() -> None:
         report["paired"] = {"systems": [a, b], **paired(runs[a][0], runs[b][0])}
     elif pairs:
         report["paired"] = [{"systems": [a, b], **paired(runs[a][0], runs[b][0])} for a, b in pairs]
+    if pairs:
+        report.update(clustered_significance(report["paired"] if len(pairs) > 1 else [report["paired"]]))
     repeats = {}
     for spec in args.repeat:
         conv, old_prefix = spec.split(":")
@@ -155,6 +221,7 @@ def main() -> None:
             new = [r for r in runs[s][0] if r["conversation_id"] == conv]
             acc = lambda rs: round(sum(r.get("label") == "CORRECT" for r in rs) / max(1, len(rs)), 4)
             repeats[f"{s}:{conv}"] = {"earlier": acc(old), "now": acc(new), **paired(old, new)}
+            repeats[f"{s}:{conv}"].pop("_conv_signflip_p")
     if repeats:
         report["run_to_run"] = repeats
     text = json.dumps(report, indent=1)

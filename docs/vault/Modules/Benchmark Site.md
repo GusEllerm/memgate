@@ -2,9 +2,9 @@
 type: module
 status: active
 authority: describes
-summary: "The published benchmark record (a private claude.ai artifact) built from benchmark/site/registry.json and the run reports: systems, benchmarks, results with 95% intervals, published comparisons, protocol, runs and findings. Edit the registry, rebuild, republish to the same URL."
+summary: "The published benchmark record (a claude.ai artifact) built from benchmark/site/registry.json and the run reports: systems, benchmarks, results with 95% intervals and paired tables, published figures apart from ours, protocol, runs and a change log; data and method only, no conclusions. Edit the registry, rebuild, republish to the same URL."
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-10-09
 tags: [module, benchmark, site]
 ---
 
@@ -24,13 +24,15 @@ The built page, benchmark/site/build/smbench.html, is gitignored.
 
 ## How to update
 
+The page shows data and how it was produced, not conclusions (Gus, 2026-10-09; D105): runs carry a descriptive `kind` and `scope`, never a verdict, and dated events go in a change log, not findings.
+
 1. **Edit `benchmark/site/registry.json`:**
-   - a memory system goes in `systems`; its `slot` (1–10, or null for grey) fixes its chart colour, and an optional `order` places it among the others (default: its slot);
-   - a benchmark goes in `benchmarks`, with its categories;
-   - a run goes in `runs`, pointing at its report JSON (or `null` while it is running); `headline: true` puts it at the top of the page; `requests` may be null when not counted;
-   - vendor or paper figures go in `published`, each with a `kind` of `paper` or `vendor`. They appear inline in that benchmark's results, as a hollow ○ (paper) or ◇ (vendor claim) in the system's colour on the chart, and as indented rows under the system in the table;
-   - dated lessons go in `findings`;
-   - fixed settings go in `protocol`.
+   - a memory system goes in `systems`; its position in that list is its place in every chart and table, and its `slot` (1–10, or null for grey) fixes its colour;
+   - a variant of a system (a report key `system@prefix`, e.g. `falda@faldasci`) is mapped in `variants` to its own id, drawn in its parent's colour with a hollow dot; two report keys landing on one system stop the build;
+   - a benchmark goes in `benchmarks`, with its categories and an optional fixed `axis` range (one range per benchmark across its views);
+   - a run goes in `runs`, pointing at its report JSON (or `null` while it is running), with `kind` and `scope`, an optional `status` (a pending note) and `pending` (systems whose figures may change, marked †); `headline: true` puts it at the top;
+   - vendor or paper figures go in `published`, each with a `kind` of `paper` or `vendor` and its setup; they appear only in the "Published figures" table, never on our charts;
+   - dated data events (runs added, re-run, superseded, rule changes, reviews) go in `change_log`; terms in `glossary`; shared settings in `protocol`; the header status list in `status`.
 2. **Rebuild:** `uv run python -m smbench.site.build` (from benchmark/, in any env with smbench installed).
 3. **Republish:**
    - **In the session that first published it:** republish the same file path.
@@ -39,14 +41,14 @@ The built page, benchmark/site/build/smbench.html, is gitignored.
 ## Report formats
 
 `normalise` reads two formats:
-- **`aggregate`:** the output of `benchmark/src/smbench/locomo/aggregate.py`; a system named `system@prefix` (taken from another run) is shown as the system itself. The LongMemEval report (`reports/longmemeval-lme5-2026-10-04.json`) is written in the same shape, its scores keyed by the lowercased category names; since 2026-10-06 `benchmark/src/smbench/longmemeval/aggregate.py` writes it, pooling several subsets (and reproduces that 30-question report exactly).
+- **`aggregate`:** the output of `benchmark/src/smbench/locomo/aggregate.py`, and of `benchmark/src/smbench/longmemeval/aggregate.py` (same shape, scores keyed by the lowercased category names). Percentages are computed once from the correct count and n (the count recovered exactly from the 4-decimal accuracy), and Wilson intervals from them. `paired` is kept in any form (list, dict, or mapping of pairs) and shown per view as a collapsed table: A, B, only A, only B, A−B, its interval and method, p and Holm p where the report has them, with no outcome labels.
 - **`pilot`:** the early single-conversation report.
 
-Category scores are matched to the benchmark's categories by name. A new benchmark whose report looks different needs a new format branch in `normalise`.
+Category scores are matched to the benchmark's categories by name. A new benchmark whose report looks different (HaluMem's stages) needs a new format branch in `normalise`.
 
 ## Design
 
-- **Results:** a dot at each accuracy with its 95% interval, per category and system, plus a table with the same numbers.
+- **Results:** a dot at each accuracy with its 95% interval, per category and system, in registry order on a fixed axis per benchmark, plus a table with the same numbers and a paired table.
 - **Colours:** each system keeps one colour across every chart. Since 2026-10-05: Hindsight, Mem0, OpenViking, EverOS, rag-plus, rag-rerank, rag, full context and memgate take slots 1–9, and Falda (added 2026-10-06) slot 10 (olive), listed after EverOS; controls and checks are grey. Slots 1–4 were validated for colour-blind separation in light and dark; slots 5–10 (violet, raspberry, slate, bronze, the page accent, olive) were not.
 - **Accessibility:** aqua and yellow fall below 3:1 contrast on light, so every chart has a legend, labels and a table view.
 - **Tooltips:** on every dot, reachable by keyboard.

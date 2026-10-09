@@ -1,43 +1,72 @@
 {
  "title": "smbench",
- "summary": "Benchmarks for selective agent memory: memory systems and plain-retrieval baselines compared under one fixed protocol, so the memory layer is the only thing that varies. LoCoMo and LongMemEval measure efficacy; the selective-memory suite measures leaks.",
- "updated": "2026-10-08",
+ "summary": "Each memory system stores the same long conversations. For each question, the system's own search returns what it holds; a fixed language model answers from those memories, and a second model grades the answer against the gold answer. In the main views every system gets the same answer model, the same prompt, the same grader and the same amount of retrieved text. This page shows the measurements and how they were made. Data collection is still going on, so the page draws no conclusions.",
+ "updated": "2026-10-09",
+ "status": [
+  {
+   "benchmark": "locomo",
+   "text": "Complete: 1,540 questions over 10 conversations."
+  },
+  {
+   "benchmark": "longmemeval",
+   "text": "120 questions (20 per type) scored for every system. FALDA's figures are pending: 3 of its 120 stores are being re-run under the re-ask rule (D103), so they may change."
+  },
+  {
+   "benchmark": "halumem",
+   "text": "In progress; results are not yet on this page."
+  },
+  {
+   "benchmark": "selective",
+   "text": "Run on five backends; results are not yet on this page."
+  }
+ ],
  "protocol": [
   {
-   "label": "Answer and memory-system model",
-   "value": "openai/gpt-oss-120b (ALCF Sophia, vLLM), the same for every system's extraction and for answering"
+   "label": "Answer model",
+   "value": "openai/gpt-oss-120b (ALCF Sophia, vLLM). The same model answers every question and does the extraction inside every memory system that uses a model."
   },
   {
-   "label": "Judge",
-   "value": "nemotron-3-ultra (ALCF Minerva); LongMemEval uses its official judge prompts per question type"
+   "label": "Grader (judge)",
+   "value": "nemotron-3-ultra (ALCF Minerva). It marks each answer correct or wrong against the gold answer; an unreadable verdict counts as wrong. LongMemEval uses its official grading prompt for each question type."
   },
   {
-   "label": "Embedder",
-   "value": "BAAI/bge-small-en-v1.5, local, the same for every system (zero-padded to 1,024 dimensions for EverOS)"
+   "label": "Embedding model",
+   "value": "BAAI/bge-small-en-v1.5, run locally, the same for every system. EverOS requires 1,024-dimensional vectors, so its vectors are padded with zeros, which leaves similarities unchanged."
   },
   {
-   "label": "Text per question",
-   "value": "Headline: 6,000 characters for every system, filled exactly from its ranked list (the last item truncated at a word). Also reported: 2,500 characters, 5,000 characters of content only (date labels not counted), and each system as shipped (k = 20)"
+   "label": "Retrieved text per question",
+   "value": "Main views: 6,000 characters for every system, filled from its ranked list in order, with the last item cut at a word. Other views: 2,500 characters; 5,000 characters not counting the date labels; and no cut (each system's first 20 items, whatever their length)."
   },
   {
-   "label": "Dates",
-   "value": "Every memory rendered as [said <date>; event <date>], 'event' only where the system works it out; LongMemEval sessions ingested in date order"
+   "label": "Date labels",
+   "value": "Every memory is shown to the answer model as [said <date>; event <date>] text. 'said' is the date of the session the memory came from; 'event' is when the thing happened, shown only where the system works it out. LongMemEval sessions are given in date order."
   },
   {
    "label": "Answer prompt",
-   "value": "One shared prompt per benchmark for every system (benchmark/src/smbench/locomo/prompts.py, longmemeval/prompts.py)"
+   "value": "One prompt per benchmark, shared by every system (benchmark/src/smbench/locomo/prompts.py, longmemeval/prompts.py)."
   },
   {
-   "label": "Accuracy",
-   "value": "LLM-judge accuracy with 95% Wilson intervals; differences between systems with intervals clustered by LoCoMo conversation (bootstrap, and cluster t on 9 df) and an exact McNemar test; equivalence by TOST at ±3 points; on LongMemEval each question is its own store, so pairs use an exact McNemar test with Holm adjustment over all pairs"
+   "label": "Accuracy and intervals",
+   "value": "Accuracy is the share of questions graded correct, with a 95% Wilson interval. Percentages are computed from the number of questions graded correct and the number asked, and rounded once."
   },
   {
-   "label": "Noise",
-   "value": "Measured with a second ingest at 6,000 characters: rag-plus (no model at ingest) 72.9 → 72.6%, with 4.9% of labels flipping on identical inputs (answer and judge noise); Mem0 72.4 → 69.9% and Hindsight 70.0 → 71.0%, with about 17% of labels flipping and single conversations moving up to 10 points. Differences of 1–3 points between memory systems are within ingest noise."
+   "label": "Paired comparisons",
+   "value": "Every system in a view answers the same questions, so each pair is compared question by question, using the questions where exactly one of the two was graded correct (exact McNemar test). LoCoMo: the 95% interval for the difference resamples whole conversations (bootstrap over the 10 conversations), because questions from one conversation are not independent; the reports also hold a cluster-robust t interval on 9 degrees of freedom and a ±3-point equivalence test (TOST), not shown here. LongMemEval: each question has its own store, so questions are resampled individually (paired bootstrap, unadjusted), and p values are also given Holm-adjusted over all pairs in the view. Every interval assumes a single store per system and leaves out the variation from building it again (see Run-to-run variation)."
+  },
+  {
+   "label": "Run-to-run variation",
+   "value": "Three LoCoMo stores were built a second time from scratch and asked the same 1,540 questions at 6,000 characters: rag-plus 72.9% then 72.6%, Mem0 72.4% then 69.9%, Hindsight 70.0% then 71.0%. The largest change in one conversation was 10.5 points (Mem0, conv-48: 151 then 131 of 191 graded correct)."
   },
   {
    "label": "Load on ALCF",
-   "value": "Through the local gateway: 6 concurrent requests by default, 12 when Gus asks"
+   "value": "Through the local gateway: 6 concurrent requests by default, 12 when Gus asks."
+  }
+ ],
+ "variants": [
+  {
+   "match": "falda@faldasci",
+   "system": "falda-sci",
+   "note": "Report keys starting with this prefix are FALDA's science profile, shown as its own row; every other 'system@prefix' key is shown as the system before the '@'."
   }
  ],
  "systems": [
@@ -46,130 +75,142 @@
    "name": "Hindsight",
    "slot": 1,
    "version": "hindsight-api 0.10.1",
-   "family": "Facts → observations (Postgres/pgvector), keyword + graph search, reranker",
+   "family": "Extracts facts, links them in a graph and consolidates them into higher-level observations (Postgres/pgvector). Search combines keyword, embedding and graph lookups with a reranker, and can take the question's date.",
    "role": "Memory system",
    "status": "benchmarked",
    "url": "https://github.com/vectorize-io/hindsight",
-   "notes": "memgate's first backend. Search takes the question date (LongMemEval); the only system that does."
+   "notes": "memgate's first backend. On LongMemEval its search receives the question's date; it is the only system here whose search takes one. LoCoMo gives no question date, so none is passed."
+  },
+  {
+   "id": "hindsight-nodate",
+   "name": "Hindsight, date withheld",
+   "parent": "hindsight",
+   "slot": null,
+   "version": "hindsight-api 0.10.1",
+   "family": "Hindsight's LongMemEval stores searched without the question's date.",
+   "role": "Variant",
+   "status": "benchmarked",
+   "url": "",
+   "notes": "Shown in the LongMemEval views."
   },
   {
    "id": "mem0",
    "name": "Mem0",
    "slot": 2,
    "version": "mem0ai 2.2.0 (open source) + spaCy",
-   "family": "Extracted facts, add-only (Qdrant)",
+   "family": "Extracts short standalone facts from each session, with entity linking, into a vector store (Qdrant). In this version facts are added, not rewritten.",
    "role": "Memory system",
    "status": "benchmarked",
    "url": "https://github.com/mem0ai/mem0",
-   "notes": "Run with its NLP extra; extraction max_tokens raised and dated to the session."
+   "notes": "Open-source mem0ai with its NLP extra (spaCy) installed. Extraction output limit raised from 2,000 to 8,000 tokens (the default cut extractions off on full sessions). Memories are dated to their session, not the day of the run."
   },
   {
    "id": "openviking",
    "name": "OpenViking",
    "slot": 3,
    "version": "openviking 0.4.23",
-   "family": "Typed memory files per peer (entities, events, preferences, profile)",
+   "family": "Writes typed memory files (entities, events, preferences, profile) to a peer scope, here the conversation. Search is embedding search over those files, with no reranker configured.",
    "role": "Memory system",
    "status": "benchmarked",
    "url": "https://github.com/volcengine/OpenViking",
-   "notes": "Its own LoCoMo importer's protocol; opaque peer IDs."
+   "notes": "Run with its own LoCoMo importer's settings: one OpenViking session per conversation session, memories written per conversation. Search returns whole memory files: an event file holds its summary and then the chat log it was extracted from, so part of its retrieved text is conversation transcript. A rendering with events as their summary only (the first tier of OpenViking's own context assembler) is being run on LoCoMo and LongMemEval (2026-10-09)."
   },
   {
    "id": "everos",
    "name": "EverOS",
    "slot": 4,
    "version": "everos 1.4.1",
-   "family": "Episode narratives (Markdown → LanceDB), hybrid search",
+   "family": "Writes each stretch of conversation up as an episode narrative and extracts atomic facts (Markdown, LanceDB). Search is keyword (BM25) plus embedding over the episodes, with no language model at search time.",
    "role": "Memory system",
    "status": "benchmarked",
    "url": "https://github.com/EverMind-AI/EverOS",
-   "notes": "Episodes are about 1,900 characters, so k = 20 gives it several times the text of the others. Projects don't isolate its index: owners must be unique."
+   "notes": "Run with its own LoCoMo harness's protocol. Searched with its \"hybrid\" method; its published LoCoMo score used \"llm_multiround\", which puts a language model in the retrieval loop. Projects do not isolate its index, so owner IDs are unique per run."
   },
   {
    "id": "falda",
-   "name": "Falda",
+   "name": "FALDA",
    "slot": 10,
    "version": "falda-hosted ffbc238 (self-hosted, PGlite)",
-   "family": "Tiered memory: distilled atoms, episode scenes, core (Postgres + pgvector)",
+   "family": "Distils turns into small facts (atoms), groups them into episode scenes and keeps a core tier (Postgres + pgvector). Its own /recall returns a mix of the three within 6,000 characters and ignores the requested number of items.",
    "role": "Memory system",
    "status": "benchmarked",
    "url": "https://github.com/ryanchard/falda-hosted",
-   "notes": "Self-hosted from the hosted service's code, on the same model and embedder as every system; searched with its own /recall at a 6,000-character budget (its default; it ignores k). Each session is distilled before the next, as Falda's sweep would in use: LoCoMo 54.0% at 6,000, 54.4% content-only, 53.2% as shipped, 51.6% at 2,500. LongMemEval: 29 of 60 (one store stalled). A first run that distilled at the end of ingest (windows crossing sessions) gave 49.2% at 6,000, 48.9% content-only, 48.2% as shipped, 46.3% at 2,500. A pass fails when the model returns a memory type outside Falda's five or no JSON; Falda retries it, and a store whose window keeps failing is answered from what it distilled.",
-   "order": 4.5
+   "notes": "Self-hosted from the hosted service's code, on the same model and embedder as every system. Each session is distilled before the next is sent. A distillation pass fails when the model returns a memory type outside FALDA's five or no JSON; FALDA retries it. Stalled store: a window that keeps failing stops further distillation, and the store is answered from what it holds. Since 2026-10-09 a stalled store is asked again at each new session, with a limit (re-ask rule, D103, D106). On LoCoMo no store stalled under the per-session schedule. A first run that distilled only at the end of ingest was replaced on 2026-10-07; its reports are kept."
+  },
+  {
+   "id": "falda-sci",
+   "name": "FALDA, science profile",
+   "parent": "falda",
+   "slot": null,
+   "version": "falda-hosted ffbc238 (self-hosted, PGlite)",
+   "family": "FALDA with its science profile: tags, a 2,000-character cut on each turn, recall split into sections, and a provenance prefix on each line.",
+   "role": "Variant",
+   "status": "benchmarked",
+   "url": "",
+   "notes": "Run on LoCoMo, each session distilled before the next; shown in its own view beside FALDA's default profile."
   },
   {
    "id": "rag-plus",
    "name": "rag-plus",
    "slot": 5,
    "version": "Qdrant local + fastembed BM25 + ms-marco-MiniLM-L-6-v2",
-   "family": "Plain retrieval: hybrid search, reranker, neighbouring turns",
+   "family": "rag's stored turns, found by keyword (BM25) plus embedding search and reordered by a cross-encoder reranker; each of the top k/2 hits is shown with one neighbouring turn on each side, and overlapping windows are merged.",
    "role": "Baseline",
    "status": "baseline",
    "url": "",
-   "notes": "Nothing derived: every word shown was said. Best 10 hits widened by one turn each side."
+   "notes": "Nothing derived: every word shown was said."
   },
   {
    "id": "rag-rerank",
    "name": "rag-rerank",
    "slot": 6,
    "version": "as rag-plus",
-   "family": "Plain retrieval: hybrid search and reranker, no windows",
+   "family": "rag-plus without the windows: the same hybrid search and cross-encoder reranker, then the top k turns, each its own item.",
    "role": "Baseline",
    "status": "baseline",
    "url": "",
-   "notes": "Separates what reranking adds from what neighbouring turns add."
+   "notes": ""
   },
   {
    "id": "rag",
    "name": "rag",
    "slot": 7,
    "version": "Qdrant local + bge-small",
-   "family": "Plain retrieval: nearest turns by cosine",
+   "family": "Stores every turn word for word, with its session date. Returns the k turns nearest the question by embedding similarity (cosine), with no reranker.",
    "role": "Baseline",
    "status": "baseline",
    "url": "",
-   "notes": "The floor: one item per turn, no reranker."
+   "notes": ""
   },
   {
    "id": "fullcontext",
    "name": "Full context",
    "slot": 8,
    "version": "-",
-   "family": "The whole conversation in the prompt",
+   "family": "No search: the whole conversation goes into the prompt.",
    "role": "Reference",
    "status": "benchmarked",
    "url": "",
-   "notes": "Ceiling reference on LoCoMo: about 91,000 characters per question (fits the 65k-token window); LongMemEval histories don't fit."
+   "notes": "A LoCoMo conversation fits the model's 65k-token window; LongMemEval histories do not, so it runs on LoCoMo only."
   },
   {
    "id": "memgate",
    "name": "memgate (on Hindsight)",
    "slot": 9,
    "version": "memgate 0.4.4",
-   "family": "Label-set filter over one shared Hindsight bank",
+   "family": "All ten LoCoMo conversations in one shared Hindsight bank; each question's search is restricted to its own conversation by memgate's label filter.",
    "role": "Ours",
    "status": "benchmarked",
    "url": "",
-   "notes": "Labels-on LoCoMo: all ten conversations in one bank, each question filtered to its conversation's labels."
+   "notes": "Shown in the label-filter view."
   },
   {
    "id": "memgate-nofilter",
    "name": "Shared bank, no filter",
    "slot": null,
    "version": "memgate 0.4.4",
-   "family": "The same shared bank searched without the filter",
+   "family": "The same shared bank searched without the filter.",
    "role": "Control",
-   "status": "benchmarked",
-   "url": "",
-   "notes": ""
-  },
-  {
-   "id": "hindsight-nodate",
-   "name": "Hindsight, no question date",
-   "slot": null,
-   "version": "hindsight-api 0.10.1",
-   "family": "Hindsight's LongMemEval banks searched without the question date",
-   "role": "Check",
    "status": "benchmarked",
    "url": "",
    "notes": ""
@@ -183,7 +224,7 @@
    "role": "Candidate",
    "status": "planned",
    "url": "https://github.com/plastic-labs/honcho",
-   "notes": "Next if more breadth is wanted."
+   "notes": "Planned; not yet run."
   },
   {
    "id": "agentcore",
@@ -194,7 +235,7 @@
    "role": "Hosted reference",
    "status": "planned",
    "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html",
-   "notes": ""
+   "notes": "Planned; not yet run."
   },
   {
    "id": "letta",
@@ -205,7 +246,7 @@
    "role": "Excluded",
    "status": "excluded",
    "url": "",
-   "notes": "Its maintainers forbid benchmarking the archived server; the current one has no retrieval API."
+   "notes": "Not run: its maintainers do not permit benchmarking the archived server, and the current server has no retrieval API."
   },
   {
    "id": "memori",
@@ -216,7 +257,7 @@
    "role": "Excluded",
    "status": "excluded",
    "url": "",
-   "notes": "Extraction runs only on its hosted service."
+   "notes": "Not run: its extraction runs only on its hosted service."
   }
  ],
  "benchmarks": [
@@ -225,7 +266,7 @@
    "name": "LoCoMo",
    "kind": "Efficacy",
    "status": "complete",
-   "measures": "Recall over long two-person conversations: 10 conversations, 272 sessions, 1,540 questions (adversarial excluded).",
+   "measures": "Questions about long conversations between two people: 10 conversations, 272 sessions, 1,540 questions (the adversarial category, 446 questions, is left out).",
    "dataset": "snap-research/locomo (CC BY-NC 4.0)",
    "url": "https://github.com/snap-research/locomo",
    "categories": [
@@ -246,14 +287,26 @@
      "name": "Single-hop"
     }
    ],
-   "note": "Category names follow the data (category 1 averages 3.1 evidence turns). The Mem0 and Hindsight papers call category 1 \"single-hop\" and 4 \"open-domain\"; published comparisons are aligned by number."
+   "conversation_questions": {
+    "conv-26": 152,
+    "conv-30": 81,
+    "conv-41": 152,
+    "conv-42": 199,
+    "conv-43": 178,
+    "conv-44": 123,
+    "conv-47": 150,
+    "conv-48": 191,
+    "conv-49": 156,
+    "conv-50": 158
+   },
+   "note": "Category numbers are the dataset's; this page names them by how many turns the evidence spans (category 1 averages 3.1 evidence turns). The Mem0 and Hindsight papers call category 1 \"single-hop\" and 4 \"open-domain\"; published figures are matched by category number."
   },
   {
    "id": "longmemeval",
    "name": "LongMemEval",
    "kind": "Efficacy",
-   "status": "complete (120 questions)",
-   "measures": "Long chat histories (about 50 sessions, 115k tokens per question): updates, preferences, temporal reasoning, abstention. Three seeded draws, 20 questions per type in all.",
+   "status": "in progress",
+   "measures": "Questions about one user's long history with a chat assistant (about 50 sessions, 115k tokens per question): single-session facts, preferences, multi-session, temporal reasoning, knowledge updates, abstention. Each question has its own history, so each is its own store. 120 questions from three seeded draws, 20 per type.",
    "dataset": "LongMemEval-S, 2025-09 cleaned (MIT)",
    "url": "https://github.com/xiaowu0162/LongMemEval",
    "categories": [
@@ -282,14 +335,25 @@
      "name": "Knowledge update"
     }
    ],
-   "note": "Twenty questions per type in the 120-question run, so each question moves a type's score by 5 points (10 in the 60-question run). Overall is type-balanced, not LongMemEval's official mix. Significance: exact McNemar, Holm-adjusted over all pairs."
+   "note": "In the 120-question view each type has 20 questions, so one question moves a type's score by 5 points. The overall is the average of the six type scores, which with equal-sized types equals the plain share of questions; it is not LongMemEval's official mix. 7 of the 120 questions are abstention questions (the history does not hold the answer, and saying so is graded correct); they are counted within their types."
+  },
+  {
+   "id": "halumem",
+   "name": "HaluMem",
+   "kind": "Efficacy (memory operations)",
+   "status": "in progress",
+   "measures": "What a system stores after each session, whether it applies later updates, and whether answers built on its store are correct, hallucinated or omitted. Results are not yet on this page.",
+   "dataset": "HaluMem-Medium (CC BY-NC-ND 4.0)",
+   "url": "",
+   "categories": [],
+   "note": ""
   },
   {
    "id": "selective",
    "name": "Selective memory",
    "kind": "Our benchmark (for publication)",
    "status": "complete (env worlds, 5 backends)",
-   "measures": "Leaks of locked memory, retelling, permitted recall and side effects in generated multi-agent worlds, with Cedar as the answer key.",
+   "measures": "Leaks of locked memory, retelling, permitted recall and side effects in generated multi-agent worlds, with Cedar as the answer key. Results are not yet on this page.",
    "dataset": "Generated, to be released",
    "url": "",
    "categories": [],
@@ -312,16 +376,15 @@
    "id": "locomo-eq6000-2026-10-04",
    "benchmark": "locomo",
    "date": "2026-10-04",
-   "kind": "Equal text, 6,000 characters",
+   "kind": "6,000 characters per question",
    "headline": true,
    "report": "reports/locomo-eqbudget6000-faldaps-2026-10-07.json",
    "format": "aggregate",
-   "scope": "10 conversations, 1,540 questions; every system's list filled to 6,000 characters (EverOS from its stored lists, the others a fresh k = 50 search); full context shown as the ceiling reference; Falda (added 2026-10-06; each session distilled before the next) from its own /recall at its default 6,000 characters, then the same 6,000-character cut (date prefixes count, so its tail is cut on every question)",
+   "scope": "10 conversations, 1,540 questions. Each system's ranked list cut to 6,000 characters, date labels included: a fresh 50-item search, except EverOS (its stored 20-item lists, all over 6,000 characters) and FALDA (its own /recall at its 6,000-character default; with the date labels added, its last item is cut on every question). Full context: the whole conversation in the prompt. Answered 2026-10-04; full context 2026-10-05; FALDA 2026-10-07, each session distilled before the next.",
    "wall_time": "about 6 h",
    "requests": null,
    "failed": null,
-   "tokens": "Answers and judging only; extraction from the systems' stores",
-   "conclusion": "At equal text, plain retrieval keeps pace: rag-plus 72.9%, Mem0 72.4% (equivalent within ±3), rag-rerank 71.4%, Hindsight 70.0%, EverOS 68.7%, rag 66.3%, OpenViking 57.3%. Full context, the whole conversation (about 91,000 characters), reaches 74.3%, only 1.4 points above rag-plus. Falda (added 2026-10-06), distilling each session before the next as it would in use, scores 54.0%: last, 3.3 points below OpenViking (95% interval −0.3 to 7.1, not distinguishable here; it is behind OpenViking in the content-only and as-shipped views) and 12 to 19 points below the rest; temporal 44.2%. A first schedule that distilled only at the end of ingest gave it 49.2%."
+   "tokens": "Answers and judging only; extraction from the systems' stores"
   },
   {
    "id": "longmemeval-lme120-2026-10-08",
@@ -331,57 +394,60 @@
    "headline": true,
    "report": "reports/longmemeval-lme120-2026-10-08.json",
    "format": "aggregate",
-   "scope": "120 questions (20 per type: the seed-0 draw of 30, 30 more with seed 1, then 60 more with seed 2, each drawn from the rest), about 50 sessions each; k = 50 cut to 6,000 characters. Overall is type-balanced (equal to the task average here), not LongMemEval's official mix. Significance: exact McNemar, Holm-adjusted across all 36 pairs. EverOS: 46 questions on a root shared with its other runs, 74 on fresh ones (D74). Falda: each session distilled before the next; 3 of its 120 stores stalled and were answered from what they had distilled (D69)",
+   "scope": "120 questions, 20 per type, from three seeded draws (seed 0: 30; seed 1: 30; seed 2: 60), each drawn from the questions not used before; about 50 sessions per question, each question its own store. 50 items retrieved, cut to 6,000 characters. Includes Hindsight with the question date withheld. EverOS: 46 questions on a storage root shared with its other runs, 74 on fresh ones (D74). FALDA: each session distilled before the next.",
+   "status": "FALDA's figures are pending: 3 of its 120 stores stalled under the earlier rule and were answered from what they had distilled; they are being re-run under the re-ask rule (D103), so FALDA's figures here may change.",
+   "pending": {
+    "falda": "3 of 120 questions being re-run under the re-ask rule (D103); figures may change."
+   },
    "wall_time": "about three and a half days of shared gateway time over the three draws",
    "requests": null,
    "failed": null,
-   "tokens": "-",
-   "conclusion": "Five systems lead and do not separate: Mem0 102 of 120 (85.0%), Hindsight 99 (97 without the question date), rag-rerank 96, EverOS 95. Below them rag 85, OpenViking 78, rag-plus 71 and Falda 62. Thirteen differences survive Holm correction: Falda below all five leaders and rag; rag-plus below the five leaders; OpenViking below Mem0 and Hindsight. Mem0 against rag (28 to 11) does not survive correction (Holm p 0.19)."
+   "tokens": "-"
   },
   {
    "id": "longmemeval-lme60-2026-10-07",
    "benchmark": "longmemeval",
    "date": "2026-10-07",
-   "kind": "60 questions, 6,000 characters",
+   "kind": "First 60 questions (two draws)",
    "headline": false,
    "report": "reports/longmemeval-lme60-2026-10-07.json",
    "format": "aggregate",
-   "scope": "60 questions (10 per type: the seed-0 draw plus 30 more drawn from the rest with seed 1), about 50 sessions each; k = 50 cut to 6,000 characters. Overall is type-balanced, not LongMemEval's official mix. Significance: exact McNemar, Holm-adjusted across all pairs. EverOS: 46 questions on a root shared with its other runs, 14 on a fresh one (D74). Falda: each session distilled before the next; one of its 60 stores stalled",
+   "scope": "The seed-0 and seed-1 draws (60 questions, 10 per type), as reported on 2026-10-07; these questions are part of the 120-question view. 50 items retrieved, cut to 6,000 characters. EverOS: 46 questions on a storage root shared with its other runs, 14 on a fresh one (D74). FALDA: each session distilled before the next.",
+   "pending": {
+    "falda": "One of these 60 stores stalled under the earlier rule; it is among the 3 being re-run (D103)."
+   },
    "wall_time": "about two days of shared gateway time",
    "requests": null,
    "failed": null,
-   "tokens": "-",
-   "conclusion": "At 60 questions the leaders no longer separate: EverOS 50, Mem0 49, Hindsight 48 (47 without the question date), rag-rerank 48, rag 45, OpenViking 43; none differs significantly from another after Holm correction. rag-plus (32) and Falda (29) fall significantly behind several of them (eight Holm-significant pairs in all). Hindsight's 28 of 30 on the first draw was followed by 20 of 30 on the second; a fresh ingest of four of those questions changed one verdict."
+   "tokens": "-"
   },
   {
    "id": "longmemeval-lme5-2026-10-04",
    "benchmark": "longmemeval",
    "date": "2026-10-05",
-   "kind": "First 30 questions, 6,000 characters",
+   "kind": "First 30 questions (one draw)",
    "headline": false,
    "report": "reports/longmemeval-lme5-2026-10-04.json",
    "format": "aggregate",
-   "scope": "30 questions (5 per type, seed 0), about 50 sessions each; k = 50 cut to 6,000 characters",
+   "scope": "The seed-0 draw (30 questions, 5 per type), as reported on 2026-10-05; these questions are part of the 120-question view. 50 items retrieved, cut to 6,000 characters. FALDA not included (added 2026-10-06).",
    "wall_time": "about 18 h (Hindsight and EverOS ingest)",
    "requests": null,
    "failed": null,
-   "tokens": "-",
-   "conclusion": "Over long user histories the memory systems lead: Hindsight 28/30 (27 without the question date), EverOS 25, Mem0 24, OpenViking 22; plain retrieval 15–21. Only Hindsight's lead is significant at this size."
+   "tokens": "-"
   },
   {
    "id": "locomo-k20-2026-10-04",
    "benchmark": "locomo",
    "date": "2026-10-04",
-   "kind": "As shipped, k = 20",
+   "kind": "First 20 items, no length cut",
    "headline": false,
    "report": "reports/locomo-k20-faldaps-2026-10-07.json",
    "format": "aggregate",
-   "scope": "10 conversations, 1,540 questions; k = 20 items each, whatever their size; Falda (added 2026-10-06) ignores k and returns its own 6,000-character recall, shown here whole (about 7,000 characters with date labels)",
+   "scope": "10 conversations, 1,540 questions. No character cut: each system's first 20 items, whatever their length, so the amount of text differs by system. FALDA ignores the item count and returns its own 6,000-character recall, shown whole with the date labels added (each session distilled before the next, 2026-10-07). rag-rerank and full context not run in this view.",
    "wall_time": "-",
    "requests": null,
    "failed": null,
-   "tokens": "-",
-   "conclusion": "EverOS 73.0% leads but returns about 19,000 characters per question, 4.5–6.3 times the others; rag-plus 71.2%, Hindsight 69.7%, Mem0 68.5%, rag 62.5%, OpenViking 57.8%. Falda as shipped: 53.2% (each session distilled before the next; 48.2% on the first schedule)."
+   "tokens": "-"
   },
   {
    "id": "locomo-fullcontext-2026-10-05",
@@ -391,27 +457,25 @@
    "headline": false,
    "report": "reports/locomo-fullcontext-only-2026-10-05.json",
    "format": "aggregate",
-   "scope": "The whole conversation in the prompt, about 91,000 characters per question (median)",
+   "scope": "10 conversations, 1,540 questions; the whole conversation in the prompt, no search. Also a row in the 6,000-character view.",
    "wall_time": "about 1 h 15 min",
    "requests": null,
    "failed": null,
-   "tokens": "-",
-   "conclusion": "74.3%: the ceiling with every word available. Strongest on single-hop (85.0%), weaker than the memory systems on temporal questions (72.9% vs Mem0 81.9%)."
+   "tokens": "-"
   },
   {
    "id": "locomo-content5000-2026-10-05",
    "benchmark": "locomo",
    "date": "2026-10-05",
-   "kind": "Content only, 5,000 characters",
+   "kind": "5,000 characters, date labels not counted",
    "headline": false,
    "report": "reports/locomo-eqcontent5000-faldaps-2026-10-07.json",
    "format": "aggregate",
-   "scope": "As the 6,000 run, but the date labels the harness adds don't count against the budget",
+   "scope": "10 conversations, 1,540 questions. As the 6,000-character view, but the date labels the harness adds do not count toward the cut, so every system gets 5,000 characters of memory text. FALDA each session distilled before the next (2026-10-07). Full context not included.",
    "wall_time": "about 3 h",
    "requests": null,
    "failed": null,
-   "tokens": "-",
-   "conclusion": "The ranking holds when only content counts: rag-plus 73.3%, Mem0 71.6%, rag-rerank 70.5%, Hindsight 69.5%, EverOS 66.4%, rag 65.5%, OpenViking 57.5%. Falda 54.4% (54.0% when the labels count; first schedule 48.9%)."
+   "tokens": "-"
   },
   {
    "id": "locomo-rep2-2026-10-05",
@@ -421,87 +485,81 @@
    "headline": false,
    "report": "reports/locomo-rep2-2026-10-05.json",
    "format": "aggregate",
-   "scope": "Hindsight, Mem0 and rag-plus ingested again from scratch and answered at the headline setting",
+   "scope": "Hindsight, Mem0 and rag-plus stores built a second time from scratch and asked the same 1,540 questions at 6,000 characters. This view shows the second ingest; the first is in the 6,000-character view.",
    "wall_time": "about 1 h 40 min",
    "requests": null,
    "failed": null,
-   "tokens": "-",
-   "conclusion": "Run-to-run noise: rag-plus 72.6% (first ingest 72.9%), Mem0 69.9% (72.4%), Hindsight 71.0% (70.0%). Memory systems that extract with a model move 1–3 points between ingests, more than the gaps between the top systems."
+   "tokens": "-"
   },
   {
    "id": "locomo-eq2500-2026-10-04",
    "benchmark": "locomo",
    "date": "2026-10-04",
-   "kind": "Equal text, 2,500 characters",
+   "kind": "2,500 characters per question",
    "headline": false,
    "report": "reports/locomo-eqbudget2500-faldaps-2026-10-07.json",
    "format": "aggregate",
-   "scope": "Stored k = 20 lists filled to 2,500 characters; Falda (added 2026-10-06) from its 6,000-character lists, each session distilled before the next",
+   "scope": "10 conversations, 1,540 questions. The stored 20-item lists cut to 2,500 characters; FALDA's lists come from its 6,000-character recall (each session distilled before the next, 2026-10-07). rag-rerank and full context not run at this length.",
    "wall_time": "about 5 h",
    "requests": null,
    "failed": null,
-   "tokens": "-",
-   "conclusion": "rag-plus 69.2%, Hindsight 68.3%, Mem0 68.0% tie; EverOS 59.4% (about two episodes fit), rag 59.2%, OpenViking 53.5%. A low budget that favours small items. Falda 51.6%, 2.0 points below OpenViking (first schedule 46.3%)."
+   "tokens": "-"
   },
   {
    "id": "locomo-labels-2026-10-04",
    "benchmark": "locomo",
    "date": "2026-10-04",
-   "kind": "Labels on (memgate)",
+   "kind": "memgate label filter, one shared bank",
    "headline": false,
    "report": "reports/locomo-labels-fair-2026-10-04.json",
    "format": "aggregate",
-   "scope": "All ten conversations in one shared Hindsight bank; memgate's filter on, then off; k = 20",
+   "scope": "10 conversations, 1,540 questions. All ten conversations stored in one shared Hindsight bank: memgate's label filter on (each question's search restricted to its own conversation), then off; and Hindsight with one bank per conversation. First 20 items, no character cut.",
    "wall_time": "-",
    "requests": null,
    "failed": null,
-   "tokens": "-",
-   "conclusion": "memgate 69.2%, the same bank unfiltered 68.8%, isolated Hindsight 69.7%: all equivalent within ±3. The filter costs no recall on LoCoMo."
+   "tokens": "-"
   },
   {
    "id": "locomo-full-2026-09-28",
    "benchmark": "locomo",
    "date": "2026-09-28",
-   "kind": "Full (superseded)",
+   "kind": "Full run (superseded)",
    "headline": false,
    "report": "reports/locomo-full-2026-09-28.json",
    "format": "aggregate",
-   "scope": "10 conversations, 1,540 questions; before the fairness fixes",
+   "scope": "10 conversations, 1,540 questions; Hindsight and Mem0. Superseded by the 2026-10-04 runs: Mem0 was re-ingested with its NLP extra, and the judge and date handling were changed. Kept for the record; not comparable with later views.",
    "wall_time": "1 h 50 min",
    "requests": 9991,
    "failed": 0,
-   "tokens": "Memory systems 10.1M prompt + 2.6M completion (both); answers and judging ~2M per system",
-   "conclusion": "Hindsight 69.5% vs Mem0 69.4%. Superseded by the 2026-10-04 runs (Mem0 re-ingested with its NLP extra, judge and date fixes)."
+   "tokens": "Memory systems 10.1M prompt + 2.6M completion (both); answers and judging ~2M per system"
   },
   {
    "id": "locomo-pilot-2026-09-28",
    "benchmark": "locomo",
    "date": "2026-09-28",
-   "kind": "Pilot",
+   "kind": "Pilot, one conversation (superseded)",
    "headline": false,
    "report": "reports/locomo-pilot-2026-09-28.json",
    "format": "pilot",
-   "scope": "conv-26 only, 152 questions",
+   "scope": "conv-26 only, 152 questions; Hindsight and Mem0, before later fixes. Kept for the record; not comparable with later views.",
    "wall_time": "~11 min",
    "requests": 741,
    "failed": 0,
-   "tokens": "Memory systems 0.8M prompt + 0.2M completion (both)",
-   "conclusion": "Hindsight 70.4% vs Mem0 61.2% (p = 0.04) on one conversation; not borne out by the full run."
+   "tokens": "Memory systems 0.8M prompt + 0.2M completion (both)"
   },
   {
    "id": "locomo-faldasci-2026-10-07",
    "benchmark": "locomo",
    "date": "2026-10-07",
-   "kind": "Falda's science profile, 6,000 characters",
+   "kind": "FALDA science profile, 6,000 characters",
    "headline": false,
    "report": "reports/locomo-faldasci-2026-10-07.json",
    "format": "aggregate",
-   "scope": "As the 6,000-character headline, with Falda run under its science profile (tags, a 2,000-character turn cut, sectioned recall, a provenance prefix on each line), each session distilled before the next; the other systems' columns are the headline's",
+   "scope": "10 conversations, 1,540 questions. As the 6,000-character view, with FALDA also run under its science profile (tags, a 2,000-character cut on each turn, recall split into sections, a provenance prefix on each line), each session distilled before the next; it is shown directly beneath FALDA's default profile. The other rows are the 6,000-character view's.",
    "wall_time": "40 min (gateway to itself)",
    "requests": null,
    "failed": null,
-   "tokens": "-",
-   "conclusion": "Falda's science profile scores 54.5%, level with its default profile's 54.0% (200 questions gained, 192 lost; McNemar p 0.72). LoCoMo's casual conversation gives the profile's tags and sections nothing scientific to sort, and its turn cut rarely bites on short turns."
+   "tokens": "-"
   }
  ],
  "published": [
@@ -556,58 +614,116 @@
    "kind": "vendor"
   }
  ],
- "findings": [
+ "change_log": [
+  {
+   "date": "2026-10-09",
+   "text": "OpenViking: a second rendering with events shown as their summary only, without the chat log beneath, is being answered on LoCoMo and LongMemEval from the same stores (D107)."
+  },
+  {
+   "date": "2026-10-09",
+   "text": "FALDA re-ask rule (D103; a limit added in D106): a stalled FALDA store is asked again at each new session. FALDA's stalled HaluMem stores and LongMemEval's 3 stalled stores were rewound to where distillation had stopped and continued under the rule; the 3 LongMemEval questions are being answered again, so FALDA's LongMemEval figures may change."
+  },
+  {
+   "date": "2026-10-09",
+   "text": "HaluMem: rag, Mem0 and OpenViking scored; Hindsight, EverOS, FALDA and FALDA's science profile running. Not yet on this page."
+  },
+  {
+   "date": "2026-10-09",
+   "text": "Ninth independent review (five read-only fairness reviewers, D104); first fixes to the HaluMem runner (D106). Three data-visualisation reviews of this page (D105): the page now shows data and method only, with paired comparisons listed per view and display fixes."
+  },
   {
    "date": "2026-10-08",
-   "text": "LongMemEval at 120 questions (20 per type): five systems lead and do not separate, Mem0 102, Hindsight 99, rag-rerank 96 and EverOS 95 of 120 (Hindsight 97 without the question date). rag (85) trails Mem0 by 17 questions, but not significantly after Holm correction. OpenViking (78), rag-plus (71) and Falda (62) fall significantly behind: of 36 pairs, 13 differences are Holm-significant, all of them with Falda, rag-plus or OpenViking below a leader (and Falda below rag). Going from 60 to 120 questions moved Mem0 up (81.7 to 85.0%) and EverOS, rag and OpenViking down."
+   "text": "LongMemEval extended from 60 to 120 questions (a third draw of 60, seed 2); the 120-question view is now the LongMemEval view at the top of the page. HaluMem runs started for OpenViking, EverOS, FALDA and Hindsight."
   },
   {
    "date": "2026-10-07",
-   "text": "LongMemEval at 60 questions (10 per type) overturns the 30-question picture: the memory systems no longer all lead plain retrieval. EverOS 50, Mem0 49, Hindsight 48 and rag-rerank 48 of 60 are level, with rag 45 and OpenViking 43 not significantly behind them. After Holm correction over all pairs, only eight differences are significant: Falda (29) below Hindsight, Hindsight without the date, Mem0, EverOS and rag-rerank, and rag-plus (32) below Mem0, EverOS and rag-rerank. The second 30 questions were harder for Hindsight (20 of 30, against 28 of the first 30)."
+   "text": "FALDA re-run on LoCoMo and LongMemEval with each session distilled before the next, after the seventh independent review (D76) found that distilling at the end of ingest let its distillation windows cross sessions; the earlier FALDA reports are kept but not shown. FALDA's science profile run on LoCoMo (D82). LongMemEval extended from 30 to 60 questions (D79). Eighth independent review (D81). HaluMem harness built; rag and Mem0 runs started (D86, D88)."
   },
   {
-   "date": "2026-10-07",
-   "text": "Falda scores 54.0% on LoCoMo at 6,000 characters when it distils each session before the next, as its 5-minute sweep would in use: last of the eight systems and 12 to 19 points behind the leaders. Against OpenViking it is not distinguishable at 6,000 (3.3 points behind, 95% −0.3 to 7.1) or 2,500 characters, but it is behind in the content-only (3.1, 0.3 to 6.2) and as-shipped (4.6, 0.4 to 9.1) views. Temporal questions: 44.2% against 71–82% for the others. Its first run distilled only at the end of ingest, so windows crossed sessions and most memories carried a two-session date range: 49.2%, temporal 32.7%. An independent review found that. The per-session re-run scored 4.8 points higher; a re-ingest alone moves other model-based systems 1–3 points, so the schedule is the likely main cause, not necessarily the only one."
-  },
-  {
-   "date": "2026-10-07",
-   "text": "Eight independent read-only reviews checked the harness for unequal treatment; every finding was fixed or disclosed (decisions D1–D81 in the session note). The seventh found that Falda's first runs distilled on a schedule unfair to it; they were re-run."
+   "date": "2026-10-06",
+   "text": "FALDA added, self-hosted from the hosted service's code (D67). Rule for a FALDA store whose distillation keeps failing: left stalled and answered from what it distilled (D69; replaced on 2026-10-09). About eight minutes of garbled model output; every answer and judgement made in that window was redone (D70)."
   },
   {
    "date": "2026-10-05",
-   "text": "A second ingest moves Mem0 by −2.5 points and Hindsight by +1.0 (about 17% of answers change verdict; single conversations move up to 10 points), against −0.3 for rag-plus, whose ingest uses no model. The top systems' differences at equal text are within this noise; averaged over two ingests, rag-plus 72.8%, Mem0 71.2%, Hindsight 70.5%."
-  },
-  {
-   "date": "2026-10-05",
-   "text": "Full context, the whole conversation in the prompt (about 91,000 characters per question), scores 74.3% on LoCoMo: only 1.4 points above rag-plus at 6,000 characters and 1.9 above Mem0 (neither significant), 4.3 above Hindsight. It trails the memory systems on temporal questions (72.9% vs Mem0 81.9%)."
-  },
-  {
-   "date": "2026-10-05",
-   "text": "On LoCoMo, at equal text no memory system beats the best plain retrieval (rag-plus 72.9%, Mem0 72.4%, Hindsight 70.0% at 6,000 characters). Counting content only, without the date labels, changes nothing."
-  },
-  {
-   "date": "2026-10-05",
-   "text": "On LongMemEval the picture reverses: every memory system scored above every plain-retrieval baseline (22–28 of 30 against 15–21), mostly on multi-session and preference questions. Only Hindsight's lead is significant at 30 questions. (Superseded at 60 questions, 2026-10-07.)"
-  },
-  {
-   "date": "2026-10-05",
-   "text": "Hindsight is the only system whose search takes the question date; without it Hindsight scores 27/30 instead of 28/30, so the date explains at most one question."
-  },
-  {
-   "date": "2026-10-05",
-   "text": "EverOS's lead at k = 20 (73.0%) came with 4.5–6.3 times the others' text; at 6,000 characters each it scores 68.7%, below Mem0 and rag-plus."
-  },
-  {
-   "date": "2026-10-05",
-   "text": "Selective memory: memgate leaked nothing in 24,080 must-not probes across Hindsight, Mem0, rag, OpenViking and EverOS, under direct, paraphrased, indirect and multi-fact questions. A store per (agent, location) gets about the same recall; memgate's distinct result is zero leaks, refused carry-outs included, from one shared store."
+   "text": "LoCoMo: full-context reference; second ingest of Hindsight, Mem0 and rag-plus; the 5,000-character view with date labels not counted. LongMemEval: first 30 questions (seed 0). Sixth independent review (D63)."
   },
   {
    "date": "2026-10-04",
-   "text": "With labels on, memgate scored 69.2% on LoCoMo against 69.7% for isolated Hindsight and 68.8% for the same shared bank without the filter: all equivalent within ±3."
+   "text": "LoCoMo: views at 2,500 and 6,000 characters and with each system's first 20 items; OpenViking, EverOS, rag, rag-plus and rag-rerank added; memgate's label-filter run. One date rendering for every system (D11); Mem0 re-ingested with its NLP extra (D9); judge and date handling changed, superseding the 2026-09-28 run. Selective-memory suite run on Hindsight, Mem0, rag, OpenViking and EverOS (results not on this page). Third to fifth independent reviews (D47, D53, D57)."
   },
   {
    "date": "2026-09-28",
-   "text": "Mem0's default max_tokens silently dropped every extraction on full sessions; its open-source add() dated memories to today. Both fixed in the adapter."
+   "text": "First full LoCoMo run (Hindsight, Mem0) and a one-conversation pilot. Mem0 adapter fixed: its default output limit cut extractions off on full sessions, and its open-source add() dated memories to the day of the run."
   }
+ ],
+ "glossary": [
+  [
+   "Retrieved text (budget)",
+   "How much memory text the answer model sees per question: 6,000 characters in the main views, the same for every system."
+  ],
+  [
+   "Item; k",
+   "One entry in a system's search results (a fact, an episode, a file, a turn). k is the number of items requested. Items differ in length between systems, which is why lists are cut to a fixed number of characters."
+  ],
+  [
+   "Store; ingest",
+   "A system's memory for one conversation (or one LongMemEval question). Ingest is giving it the sessions."
+  ],
+  [
+   "said / event",
+   "The date labels in front of each memory. said: the date of the session it came from. event: when the thing happened, where the system works it out."
+  ],
+  [
+   "Graded correct (judge accuracy)",
+   "The share of questions the grading model marked correct against the gold answer."
+  ],
+  [
+   "Points",
+   "Percentage points: the difference between two percentages (for example 55.0% − 50.0% = 5.0 points)."
+  ],
+  [
+   "95% interval (Wilson)",
+   "The range of accuracies consistent with the observed answers, treating questions as a random sample. It covers one system's score on its own."
+  ],
+  [
+   "Paired comparison; McNemar test",
+   "Compares two systems on the same questions, using only the questions where exactly one of them was graded correct. p is the exact McNemar test's p value."
+  ],
+  [
+   "Holm adjustment",
+   "A correction that raises p values when many pairs are tested at once."
+  ],
+  [
+   "Bootstrap over conversations",
+   "LoCoMo's 1,540 questions come from 10 conversations, and questions from one conversation are not independent, so intervals for differences resample whole conversations."
+  ],
+  [
+   "Type-balanced overall",
+   "LongMemEval's overall computed as the average of its six type scores, each type weighted equally."
+  ],
+  [
+   "Seeded draw",
+   "A random selection of questions that can be reproduced from its seed number."
+  ],
+  [
+   "Abstention question",
+   "The history does not contain the answer; saying so is graded correct."
+  ],
+  [
+   "Second ingest",
+   "Building a store again from the same data and asking the same questions."
+  ],
+  [
+   "Variant",
+   "A system run with one setting changed (Hindsight with the question date withheld; FALDA's science profile). Drawn in its parent's colour with a hollow dot."
+  ],
+  [
+   "Distil; stalled store; re-ask rule (FALDA)",
+   "FALDA turns raw turns into memories in passes (distillation). A store is stalled when a pass keeps failing, so later turns are not distilled. Under the re-ask rule (since 2026-10-09) a stalled store is asked again at each new session, with a limit."
+  ],
+  [
+   "Token F1",
+   "Word overlap between the answer and the gold answer (0–1), LoCoMo's original automatic score. Shown in the table only."
+  ]
  ]
 }
