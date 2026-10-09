@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Rewind FALDA HaluMem users that stalled (D69) to the session where they stalled, so the run continues them under
-SMBENCH_FALDA_REASK=session (D103) instead of redoing them from the start (D103).
+SMBENCH_FALDA_REASK=session instead of redoing them from the start (D103).
 
     python scripts/falda_rewind.py hm-2026-10-08-falda [--apply]
+    python scripts/falda_rewind.py lme10c-2026-10-07-falda-s0 06f04340 --lme [--apply]
 
 For each "stalled after" warning in results/logs/<run>-s<N>.log, the session it belongs to (K) is the next session line
 for that user. Sessions after K were ingested but never distilled, so the store holds K's state plus their messages:
@@ -10,6 +11,11 @@ their messages are deleted from FALDA (/stream/delete by session_id; no atom may
 moved to sessions.before-reask.jsonl, and state.json keeps sessions up to K. Session K itself is the same under both
 rules (it stalled, and its questions were answered from what was distilled), so it is kept. Without --apply, prints
 the plan. Run it with the run's runner stopped, from benchmark/, with SMBENCH_FALDA_SERVERS set as for the run.
+
+RUN QID --lme: a LongMemEval store (one question). By the time it was rewound, FALDA's own startup sweeps had re-asked
+it and distilled some sessions past the stall before sticking again, so it is rewound to where FALDA had reached: the
+last session any atom cites (J). Sessions after J are deleted from FALDA, state.json keeps sessions up to J, and the
+question's answer moves to answers.before-reask.jsonl, so the run ingests the rest, answers and judges it again.
 """
 
 from __future__ import annotations
@@ -45,11 +51,50 @@ def stalls(run: str, shard: int) -> dict[str, int]:
     return out
 
 
+def rewind_lme(run: str, qid: str, apply: bool) -> None:
+    out = Path("results/longmemeval") / run
+    adapter = FaldaAdapter(run)
+    tenant = adapter._tenant(qid)
+    server, cited, offset = adapter._server(tenant), set(), 0
+    while True:
+        page = server.call(tenant, "/atoms/query", {"limit": 500, "offset": offset})
+        cited |= {int(m.group(1)) for a in page.get("items", []) for s in (a.get("source_session_ids") or [])
+                  if (m := re.search(r"-s(\d+)$", s))}
+        offset += len(page.get("items", []))
+        if not page.get("items") or offset >= int(page.get("total") or 0):
+            break
+    state = json.loads((out / "state.json").read_text())
+    done = state["ingested"][qid]
+    j = max(cited) if cited else 0
+    print(f"{run} {qid}: {len(done)} sessions ingested, atoms cite up to session {j}; rewinding {len([s for s in done if s > j])} sessions")
+    if not apply:
+        return
+    deleted = 0
+    for s in [s for s in done if s > j]:
+        res = server.call(tenant, "/stream/delete", {"session_id": f"{qid}-s{s}"})
+        if res.get("affected_atom_ids"):
+            raise SystemExit(f"{tenant} session {s}: atoms cite it; not an undistilled tail")
+        deleted += int(res.get("deleted_count") or 0)
+    rows = [json.loads(line) for line in (out / "answers.jsonl").read_text().splitlines() if line.strip()]
+    with (out / "answers.before-reask.jsonl").open("a") as f:
+        f.writelines(json.dumps(r) + "\n" for r in rows if r["question_id"] == qid)
+    (out / "answers.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows if r["question_id"] != qid))
+    state["ingested"][qid] = [s for s in done if s <= j]
+    state.get("finalize", {}).pop(qid, None)
+    (out / "state.json").write_text(json.dumps(state, indent=1))
+    print(f"  deleted {deleted} messages; answer moved aside; state keeps sessions up to {j}")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("run")
+    p.add_argument("qid", nargs="?")
+    p.add_argument("--lme", action="store_true", help="RUN is a LongMemEval run and QID its stalled question")
     p.add_argument("--apply", action="store_true")
     args = p.parse_args()
+    if args.lme:
+        rewind_lme(args.run, args.qid, args.apply)
+        return
     users = {u["uuid"]: u for u in data.load()}
     for shard in range(10):
         out = RESULTS / f"{args.run}-s{shard}"
