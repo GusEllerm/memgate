@@ -443,7 +443,7 @@ sig = "e4cb0f88e5a8280c"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/halumem/run.py#Runner"
-sig = "a88803a1a8c446d1"
+sig = "6361cd44d47f3422"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -868,7 +868,7 @@ sig = "bb39430b53e5c97f"
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/halumem/run.py#Runner"
-sig = "a88803a1a8c446d1"
+sig = "6361cd44d47f3422"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"

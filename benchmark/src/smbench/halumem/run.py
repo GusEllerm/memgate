@@ -87,6 +87,8 @@ class Runner:
     def user(self, user: dict) -> None:
         cid = user["uuid"]
         done = set(self.state["done"].get(cid, []))
+        if len(done) >= len(user["sessions"]):
+            return                                                        # finished: nothing to list or resume
         listing = self.out / "listings" / f"{cid}.json"
         saved = json.loads(listing.read_text()) if listing.exists() else None
         if not done:
