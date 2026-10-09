@@ -333,7 +333,35 @@ def test_falda_distils_each_session_before_the_next(tmp_path, monkeypatch):
     a.finalize("c1")
     adds = [i for i, c in enumerate(calls) if c == "/stream/add"]
     assert len(adds) == 2 and "/distill" in calls[adds[0]:adds[1]]   # distilled between the two sessions
-    assert a.reports["c1"] == {"passes": 5, "turns": 5, "failed": 0, "dead": 0, "stalled": False}
+    assert a.reports["c1"] == {"passes": 5, "turns": 5, "failed": 0, "dead": 0, "stalled": False, "stalls": 0}
+
+
+@pytest.mark.parametrize("reask", [False, True])
+def test_falda_stalled_store_asked_again_at_each_session_only_with_reask(tmp_path, monkeypatch, reask):
+    """D69 by default: a store whose window died twice is not asked again. With SMBENCH_FALDA_REASK=session it is asked
+    again at the next session, as FALDA's sweep would keep re-asking between sessions days apart (D103)."""
+    from datetime import datetime
+    from smbench.adapters import Session, Turn
+    from smbench.adapters.falda import FaldaAdapter
+    log = tmp_path / "falda.log"
+    log.write_text("")
+    monkeypatch.setenv("SMBENCH_FALDA_SERVERS", f"http://falda.invalid|{log}")
+    if reask:
+        monkeypatch.setenv("SMBENCH_FALDA_REASK", "session")
+    monkeypatch.chdir(tmp_path)
+    a = FaldaAdapter("run")
+    fake = _FakeFalda(log, ["dead", "dead", 5, 0])                  # session 1 stalls; a re-ask at session 2 passes
+    a.servers, distil = [fake.client], fake.call
+    fake.client.call = lambda tenant, path, body: {} if path == "/stream/add" else distil(tenant, path, body)
+    for i in range(2):
+        a.ingest_session(Session("c1", i + 1, datetime(2023, 5, 8 + i), "", ("A", "B"), [Turn("A", "t", f"D{i}:0")]))
+    report = a.reports["c1"]
+    if reask:
+        assert report == {"passes": 2, "turns": 5, "failed": 0, "dead": 2, "stalled": False, "stalls": 1}
+        assert fake.script == []
+    else:
+        assert report == {"passes": 0, "turns": 0, "failed": 0, "dead": 2, "stalled": True, "stalls": 1}
+        assert fake.script == [5, 0]                                 # never asked again
 
 
 def test_halumem_extraction_is_what_a_session_added():

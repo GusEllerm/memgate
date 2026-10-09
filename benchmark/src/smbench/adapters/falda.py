@@ -15,6 +15,12 @@ prompt shows only "role: content", so it never sees dates; the memories it makes
 and the harness renders those sessions' dates as "said" (the same rendering every system gets). Search is /recall, FALDA's
 own cross-tier retrieval (pinned and query-ranked atoms, then scenes, then a core excerpt), at a character
 budget: SMBENCH_FALDA_BUDGET, default 6,000, which is FALDA's own default.
+
+A window whose job dies twice leaves the store stalled (D69). By default a stalled store is not asked again. With
+SMBENCH_FALDA_REASK=session it is asked again at each new session, with the same two-job limit each time (D103): in
+use FALDA's sweep re-asks every 5 minutes, and sessions are days apart, so a stuck window would be retried many times
+before the next one (on HaluMem, 9 of 17 first dead jobs passed on the second). The LoCoMo and LongMemEval runs used
+the default.
 """
 
 from __future__ import annotations
@@ -147,6 +153,7 @@ class FaldaAdapter:
         self.servers = servers()
         self.budget = int(os.environ.get("SMBENCH_FALDA_BUDGET", "6000"))
         self.per_session = os.environ.get("SMBENCH_FALDA_DISTILL", "session") == "session"
+        self.reask = os.environ.get("SMBENCH_FALDA_REASK", "") == "session"
         self.reports: dict[str, dict] = {}
         self._dates: dict[str, dict[str, datetime]] = {}           # tenant -> session_id -> date
         self._atoms: dict[str, dict[str, list[str]]] = {}          # tenant -> atom id -> source session ids
@@ -192,14 +199,15 @@ class FaldaAdapter:
 
     def _distill(self, conversation_id: str) -> None:
         """Distil what the store has not yet distilled, adding to the conversation's report. A stalled store (its
-        window died repeatedly) is not asked again: FALDA would stay stuck on that window (D69)."""
+        window died repeatedly) is not asked again (D69), unless `reask`: then it is asked again at each session (D103)."""
         tenant = self._tenant(conversation_id)
         total = self.reports.setdefault(conversation_id, {"passes": 0, "turns": 0, "failed": 0, "dead": 0, "stalled": False})
-        if not total["stalled"]:
+        if not total["stalled"] or self.reask:
             done = self._server(tenant).distill_all(tenant)
             for key in ("passes", "turns", "failed", "dead"):
                 total[key] += done[key]
             total["stalled"] = done["stalled"]
+            total["stalls"] = total.get("stalls", 0) + int(done["stalled"])
         with self._lock:                                            # atoms changed: drop the provenance cache
             self._atoms.pop(tenant, None)
 
@@ -269,7 +277,9 @@ class FaldaAdapter:
                 "ingest": "/stream/add per session: role = speaker, timestamp = session date + i s, one session_id per session; "
                           + ("each session distilled before the next (passes of up to 20 turns until one takes none)" if self.per_session
                              else "every session sent, then distilled at the end (windows cross sessions)")
-                          + f"; {os.environ.get('SMBENCH_FALDA_PROFILE', 'default')} profile",
+                          + f"; {os.environ.get('SMBENCH_FALDA_PROFILE', 'default')} profile"
+                          + ("; a stalled store is asked again at each session (D103)" if self.reask
+                             else "; a stalled store is not asked again (D69)"),
                 "models": "gpt-oss-120b through the gateway (FALDA sets reasoning_effort=low and temperature 0 for it); "
                           "bge-small 384-d embeddings from the local server",
                 "search": f"/recall, budget {self.budget} characters (atoms, scenes, core excerpt in FALDA's order); "

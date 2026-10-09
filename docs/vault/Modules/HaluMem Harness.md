@@ -51,3 +51,4 @@ tags: [module, benchmark, halumem]
 - The update search takes the top 10 items, which are not the same amount of text for every system (as in the authors' protocol). Questions use the equal 6,000-character budget.
 - The data has known gold errors, which the authors acknowledge (their issue #5; 95.7% accuracy reported by annotators).
 - A session interrupted before its result line is written is ingested again on resume.
+- FALDA runs with `SMBENCH_FALDA_REASK=session`: a store whose window died twice (D69) is asked again at each new session, as FALDA's sweep would keep re-asking between sessions days apart. Users that stalled under the first rule were rewound to their stall with `benchmark/scripts/falda_rewind.py` and continued ([[2026-10-04 Benchmark breadth]] D103).
