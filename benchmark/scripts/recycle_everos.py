@@ -6,7 +6,10 @@
 EverOS compacts its LanceDB tables constantly and keeps the replaced files open, so the disk space they used is not
 returned until the server restarts (about 2.4 GB an hour on 2026-10-07). Every --interval seconds this reads how many
 bytes of deleted files the server's processes hold (`lsof +L1`). Above --max-held-gb:
-  1. stop the runner job (it resumes from its state file; unflushed messages are re-sent, and EverOS de-duplicates them);
+  1. stop the runner job. With --pause-file (HaluMem: results/jobs/pause-halumem-everos), create that file and wait for
+     the runner to exit at its next session boundary (D106): stopped mid-session, EverOS extracts the re-sent session a
+     second time. Without it, or if the runner has not exited within --pause-wait-min, stop it (it resumes from its
+     state file; unflushed messages are re-sent, and EverOS de-duplicates them);
   2. wait until no strategy run is in progress in the root (none left "running" by the restart, D62);
   3. restart the server with its recorded command, wait for /health;
   4. start the runner again with its recorded command.
@@ -84,6 +87,8 @@ def main() -> None:
     p.add_argument("--port", type=int, default=8422)
     p.add_argument("--max-held-gb", type=float, default=8)
     p.add_argument("--interval", type=float, default=600)
+    p.add_argument("--pause-file", type=Path, help="ask the runner to stop at a session boundary by creating this file")
+    p.add_argument("--pause-wait-min", type=float, default=60)
     args = p.parse_args()
     while not (jobs.JOBS / f"{args.runner}.exit").exists():
         reg = jobs.load()
@@ -91,6 +96,12 @@ def main() -> None:
         h = held(server["pid"]) / GB if jobs.alive(server) else 0
         if h > args.max_held_gb:
             say(f"RECYCLE {args.server} holds {h:.1f} GB of deleted files: restarting")
+            if args.pause_file:
+                args.pause_file.touch()
+                deadline = time.time() + args.pause_wait_min * 60
+                while jobs.alive(jobs.load()[args.runner]) and time.time() < deadline:
+                    time.sleep(15)
+                say(f"{args.runner} {'paused at a session boundary' if not jobs.alive(jobs.load()[args.runner]) else 'did not pause in time: stopping it'}")
             jobs.stop(args.runner)
             quiet = 0                                  # the server keeps extracting what was flushed: wait until it is
             for _ in range(480):                       # idle three samples in a row, or a stop orphans runs (D93)
@@ -112,6 +123,8 @@ def main() -> None:
             if not healthy:
                 say(f"RECYCLE FAILED: {args.server} did not come back; {args.runner} left stopped")
                 return
+            if args.pause_file:
+                args.pause_file.unlink(missing_ok=True)
             jobs.start(args.runner, reg[args.runner]["command"])
             say(f"RECYCLE done: {args.server} restarted, {args.runner} resumed")
         reap()

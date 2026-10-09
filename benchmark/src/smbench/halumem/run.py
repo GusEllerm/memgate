@@ -12,8 +12,11 @@ shared answer prompt and text budget. Per user (one store), sessions in order:
   4. questions: answer each of the session's questions from k memories cut to the shared character budget, with
      the LongMemEval answer prompt dated to the session's end (answers change as facts are updated, so each
      question is asked at its own session).
-One JSON line per session in sessions.jsonl; state.json lists the sessions done, so a run resumes at the next session
-(a session interrupted before its line was written is ingested again).
+One JSON line per session in sessions.jsonl; state.json lists the sessions done, so a run resumes at the next session.
+The listing after each session is kept in listings/<user>.json, so a resumed user's next extraction is taken against
+it rather than a fresh listing (which would already hold what an interrupted session stored, D106). To stop a run
+cleanly, create results/jobs/pause-halumem-<system> (or pause-halumem for every system): each runner exits with code
+75 before its next session, and resumes there when started again (the EverOS recycler does this, D106).
 """
 
 from __future__ import annotations
@@ -21,6 +24,7 @@ from __future__ import annotations
 import argparse
 import inspect
 import json
+import sys
 import time
 from collections import Counter
 from pathlib import Path
@@ -74,15 +78,32 @@ class Runner:
 
     def _search(self, cid: str, query: str, k: int, as_of) -> list[str]:
         kw = {"as_of": as_of} if "as_of" in inspect.signature(self.adapter.search).parameters else {}
-        return [m.render() for m in self.adapter.search(cid, query, k, **kw)]
+        return [m.render() for m in self.adapter.search(cid, query, k, **kw)][:k]    # FALDA's /recall ignores k (D106)
+
+    def _paused(self) -> bool:
+        jobs = Path("results/jobs")
+        return (jobs / "pause-halumem").exists() or (jobs / f"pause-halumem-{self.args.system}").exists()
 
     def user(self, user: dict) -> None:
         cid = user["uuid"]
         done = set(self.state["done"].get(cid, []))
-        before = self.adapter.memories(cid) if done else []
+        listing = self.out / "listings" / f"{cid}.json"
+        saved = json.loads(listing.read_text()) if listing.exists() else None
+        if not done:
+            before = []
+        elif saved and saved["session"] == max(done):
+            before = saved["memories"]
+        else:
+            print(f"WARNING {cid[:8]}: no saved listing after session {max(done)}; listing the store", flush=True)
+            before = self.adapter.memories(cid)
+        if done and saved and saved.get("finalize") and hasattr(self.adapter, "reports"):
+            self.adapter.reports[cid] = dict(saved["finalize"])          # FALDA's stall and re-ask counts (D106)
         for session, raw in zip(data.sessions(user), user["sessions"]):
             if session.index in done:
                 continue
+            if self._paused():
+                print(f"paused before {cid[:8]} session {session.index}", flush=True)
+                sys.exit(75)
             t0 = time.monotonic()
             self.adapter.ingest_session(session)
             self.adapter.finalize(cid)
@@ -101,9 +122,15 @@ class Runner:
                 answers.append({"index": qi, "question": q["question"], "system_response": answer.strip(),
                                 "answer_attempts": attempts, "retrieved": mems, "retrieved_chars": sum(map(len, mems)),
                                 "found_chars": sum(map(len, found))})
+            report = self.adapter.finalize_report(cid) if hasattr(self.adapter, "finalize_report") else {}
             row = {"uuid": cid, "session": session.index, "store_size": len(after), "extracted_memories": extracted,
                    "updates": updates, "questions": answers, "ingest_s": round(t_ingest, 2),
-                   "total_s": round(time.monotonic() - t0, 2)}
+                   "total_s": round(time.monotonic() - t0, 2), "finalize": report}
+            listing.parent.mkdir(exist_ok=True)
+            tmp = listing.with_suffix(".tmp")
+            tmp.write_text(json.dumps({"session": session.index, "memories": after,
+                                       "finalize": report.get("operations", report) if isinstance(report, dict) else None}))
+            tmp.replace(listing)
             with (self.out / "sessions.jsonl").open("a") as f:
                 f.write(json.dumps(row) + "\n")
             done.add(session.index)

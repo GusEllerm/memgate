@@ -12,9 +12,10 @@ moved to sessions.before-reask.jsonl, and state.json keeps sessions up to K. Ses
 rules (it stalled, and its questions were answered from what was distilled), so it is kept. Without --apply, prints
 the plan. Run it with the run's runner stopped, from benchmark/, with SMBENCH_FALDA_SERVERS set as for the run.
 
-RUN QID --lme: a LongMemEval store (one question). By the time it was rewound, FALDA's own startup sweeps had re-asked
-it and distilled some sessions past the stall before sticking again, so it is rewound to where FALDA had reached: the
-last session any atom cites (J). Sessions after J are deleted from FALDA, state.json keeps sessions up to J, and the
+RUN QID --lme: a LongMemEval store (one question). By the time it was rewound, FALDA's startup sweeps (one per server
+restart) had re-asked it: each sweep's job ran one pass, which passed, and nothing asked again. So it is rewound to where
+those passes had reached: the last session any atom cites (J). Those passes crossed sessions (a sweep runs one pass of up
+to 20 turns), so the sessions up to J were distilled less evenly than per session (D106). Sessions after J are deleted from FALDA, state.json keeps sessions up to J, and the
 question's answer moves to answers.before-reask.jsonl, so the run ingests the rest, answers and judges it again.
 """
 

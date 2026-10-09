@@ -22,10 +22,10 @@ tags: [module, benchmark, halumem]
 - **Run:** `benchmark/src/smbench/halumem/run.py`, HaluMem's protocol. Per user, sessions are taken in order:
   1. **Ingest and finalize** the session.
   2. **Extraction:** list the store with the adapter's `memories` and keep what is new since the previous session (`new_items`, a multiset difference). The authors read what each system's add() returned; listing before and after does the same for systems whose ingest returns nothing, and a memory rewritten by an update counts as extracted in that session.
-  3. **Update:** for each updated memory point, search with its content, top 10 as the authors do.
+  3. **Update:** for each updated memory point, search with its content, top 10 as the authors do (every search is cut to k items; FALDA's /recall returns its whole budget otherwise, D106).
   4. **Questions:** answer the session's questions from k = 50 memories cut to 6,000 characters (`fit_budget`), with the shared LongMemEval answer prompt dated to the session's end.
 
-  Results go to `results/halumem/<run>/sessions.jsonl`; state.json makes runs resumable.
+  Results go to `results/halumem/<run>/sessions.jsonl`, with each system's finalize report; state.json makes runs resumable, and `listings/<user>.json` keeps the listing after each session, so a resumed user's next extraction is taken against it (D106). To stop runs cleanly, create `results/jobs/pause-halumem` (or `pause-halumem-<system>`): each runner exits with code 75 before its next session.
 - **Judge:** `benchmark/src/smbench/halumem/judge.py` applies the authors' four prompts with the benchmark's judge model, giving integrity, accuracy, update and question verdicts. `--accuracy-sample` judges a stable fraction of extracted memories (a hash of the item's key, so a smaller sample is a subset of a larger one); the full runs use 25% for every system, and `aggregate --accuracy-sample` counts only that sample, so systems judged at different rates compare.
 - **Metrics:** `benchmark/src/smbench/halumem/aggregate.py` ports the authors' `aggregate_eval_results`:
   - recall and weighted recall;

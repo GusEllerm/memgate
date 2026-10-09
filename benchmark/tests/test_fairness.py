@@ -333,35 +333,51 @@ def test_falda_distils_each_session_before_the_next(tmp_path, monkeypatch):
     a.finalize("c1")
     adds = [i for i, c in enumerate(calls) if c == "/stream/add"]
     assert len(adds) == 2 and "/distill" in calls[adds[0]:adds[1]]   # distilled between the two sessions
-    assert a.reports["c1"] == {"passes": 5, "turns": 5, "failed": 0, "dead": 0, "stalled": False, "stalls": 0}
+    assert a.reports["c1"] == {"passes": 5, "turns": 5, "failed": 0, "dead": 0, "stalled": False, "stalls": 0, "failed_reasks": 0}
 
 
-@pytest.mark.parametrize("reask", [False, True])
-def test_falda_stalled_store_asked_again_at_each_session_only_with_reask(tmp_path, monkeypatch, reask):
-    """D69 by default: a store whose window died twice is not asked again. With SMBENCH_FALDA_REASK=session it is asked
-    again at the next session, as FALDA's sweep would keep re-asking between sessions days apart (D103)."""
+def _falda_sessions(tmp_path, monkeypatch, script, n, env):
+    """Ingest n one-turn sessions (each followed by finalize, as the HaluMem runner does) against a fake FALDA."""
     from datetime import datetime
     from smbench.adapters import Session, Turn
     from smbench.adapters.falda import FaldaAdapter
     log = tmp_path / "falda.log"
     log.write_text("")
     monkeypatch.setenv("SMBENCH_FALDA_SERVERS", f"http://falda.invalid|{log}")
-    if reask:
-        monkeypatch.setenv("SMBENCH_FALDA_REASK", "session")
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
     monkeypatch.chdir(tmp_path)
     a = FaldaAdapter("run")
-    fake = _FakeFalda(log, ["dead", "dead", 5, 0])                  # session 1 stalls; a re-ask at session 2 passes
-    a.servers, distil = [fake.client], fake.call
-    fake.client.call = lambda tenant, path, body: {} if path == "/stream/add" else distil(tenant, path, body)
-    for i in range(2):
+    fake = _FakeFalda(log, script)
+    a.servers, distil, asks = [fake.client], fake.call, []
+    fake.client.call = lambda tenant, path, body: {} if path == "/stream/add" else (asks.append(path) if path == "/distill" else None) or distil(tenant, path, body)
+    for i in range(n):
         a.ingest_session(Session("c1", i + 1, datetime(2023, 5, 8 + i), "", ("A", "B"), [Turn("A", "t", f"D{i}:0")]))
-    report = a.reports["c1"]
+        a.finalize("c1")
+    return a.reports["c1"], fake.script, len(asks)
+
+
+@pytest.mark.parametrize("reask", [False, True])
+def test_falda_stalled_store_asked_again_once_per_session_only_with_reask(tmp_path, monkeypatch, reask):
+    """D69 by default: a store whose window died twice is not asked again. With SMBENCH_FALDA_REASK=session it is asked
+    again once per new session, not again at that session's finalize (D103, D106)."""
+    env = {"SMBENCH_FALDA_REASK": "session"} if reask else {}
+    report, left, asks = _falda_sessions(tmp_path, monkeypatch, ["dead", "dead", 5, 0, 0], 2, env)
     if reask:
-        assert report == {"passes": 2, "turns": 5, "failed": 0, "dead": 2, "stalled": False, "stalls": 1}
-        assert fake.script == []
+        # session 1: two dead jobs, then finalize does not ask; session 2: the re-ask passes (5 turns, then none); finalize: none
+        assert report == {"passes": 3, "turns": 5, "failed": 0, "dead": 2, "stalled": False, "stalls": 1, "failed_reasks": 0}
+        assert left == [] and asks == 5
     else:
         assert report == {"passes": 0, "turns": 0, "failed": 0, "dead": 2, "stalled": True, "stalls": 1}
-        assert fake.script == [5, 0]                                 # never asked again
+        assert left == [5, 0, 0] and asks == 2                       # never asked again
+
+
+def test_falda_reask_gives_up_after_the_limit(tmp_path, monkeypatch):
+    """A window that keeps dying is asked again at most SMBENCH_FALDA_REASK_LIMIT sessions in a row (D106)."""
+    env = {"SMBENCH_FALDA_REASK": "session", "SMBENCH_FALDA_REASK_LIMIT": "2"}
+    report, left, asks = _falda_sessions(tmp_path, monkeypatch, ["dead"] * 6 + [9, 0], 5, env)
+    assert report["stalled"] and report["failed_reasks"] == 2 and report["dead"] == 6
+    assert left == [9, 0] and asks == 6                              # sessions 1-3 asked (2 jobs each); 4-5 not
 
 
 def test_halumem_extraction_is_what_a_session_added():
@@ -417,3 +433,53 @@ def test_openviking_memories_keep_their_subject_and_leave_out_chat_logs(tmp_path
     assert sorted(a.memories("c1")) == sorted([
         "Ann Lee: Born 1997-05-11", "Ann Lee: Lives in Albi", "Father: Born 1968", "Father: Parent of Ann Lee",
         "ann lee, music: Likes jazz", "On 2025-09-04, Ann Lee planned a trip."])
+
+
+def test_halumem_resume_takes_extraction_against_the_saved_listing_and_pauses_cleanly(tmp_path, monkeypatch):
+    """D106: a session interrupted after the store took memories must count them on resume, and a pause file stops a
+    runner before its next session."""
+    import argparse
+    import json
+    from smbench.halumem import run as hrun
+
+    class Fake:
+        def __init__(self):
+            self.store = []
+        def ingest_session(self, s):
+            self.store.append(f"fact from session {s.index}")
+        def finalize(self, cid):
+            pass
+        def memories(self, cid):
+            return list(self.store)
+        def search(self, cid, query, k):
+            return []
+        def finalize_report(self, cid):
+            return {"operations": {}}
+        def describe(self):
+            return {}
+
+    fake = Fake()
+    monkeypatch.setattr(hrun, "load_adapter", lambda *a: fake)
+    monkeypatch.chdir(tmp_path)
+    sess = lambda i: {"start_time": f"Sep 0{i}, 2025, 10:00:00", "end_time": f"Sep 0{i}, 2025, 11:00:00",
+                      "dialogue": [{"role": "user", "content": "hi"}], "memory_points": [], "questions": []}
+    user = {"uuid": "u1", "sessions": [sess(1), sess(2), sess(3)]}
+    args = argparse.Namespace(system="fake", run_id="r", k=50, budget=6000, gateway="http://x.invalid/v1", model="m")
+    (tmp_path / "results" / "jobs").mkdir(parents=True)
+    pause = tmp_path / "results" / "jobs" / "pause-halumem-fake"
+
+    runner = hrun.Runner(args)
+    sessions = hrun.data.sessions(user)
+    monkeypatch.setattr(hrun.data, "sessions", lambda u: sessions[:1])          # stop after session 1
+    runner.user(user)
+    fake.store.append("stored by an interrupted session 2")                       # then the process died mid-session
+    monkeypatch.setattr(hrun.data, "sessions", lambda u: sessions)
+    pause.write_text("")
+    with pytest.raises(SystemExit) as stop:
+        hrun.Runner(args).user(user)
+    assert stop.value.code == 75
+    pause.unlink()
+    hrun.Runner(args).user(user)
+    rows = [json.loads(l) for l in (tmp_path / "results" / "halumem" / "r" / "sessions.jsonl").read_text().splitlines()]
+    assert [r["session"] for r in rows] == [1, 2, 3]
+    assert rows[1]["extracted_memories"] == ["stored by an interrupted session 2", "fact from session 2"]

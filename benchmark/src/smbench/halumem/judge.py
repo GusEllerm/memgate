@@ -24,6 +24,7 @@ from openai import OpenAI
 
 from smbench.halumem import data
 from smbench.halumem.prompts import json_reply, prompts
+from smbench.halumem.run import UPDATE_K
 
 RESULTS = Path("results/halumem")
 
@@ -48,7 +49,7 @@ def items(run_rows: list[dict], users: dict[str, dict], accuracy_sample: float) 
     for row in run_rows:
         raw = users[row["uuid"]]["sessions"][row["session"] - 1]
         base = {"uuid": row["uuid"], "session": row["session"]}
-        found = {u["index"]: u["memories_from_system"] for u in row["updates"]}
+        found = {u["index"]: u["memories_from_system"][:UPDATE_K] for u in row["updates"]}   # FALDA returned more (D106)
         extracted = "\n".join(row["extracted_memories"])
         for mp in raw["memory_points"]:
             if mp["is_update"] == "True" and found.get(mp["index"]):
@@ -103,7 +104,7 @@ def main() -> None:
             return {"key": it["key"], "kind": it["kind"], **it["meta"], "verdict": {"score": 0}, "raw": "", "attempts": 0}
         reply, verdict = "", None
         for attempt in range(1, 4):
-            reply = llm.chat.completions.create(model=args.judge, temperature=0, max_tokens=4000,
+            reply = llm.chat.completions.create(model=args.judge, temperature=0, max_tokens=4000 * attempt,   # an empty reply ran out (D106)
                                                 messages=[{"role": "user", "content": it["prompt"]}]).choices[0].message.content or ""
             verdict = json_reply(reply)
             if verdict:

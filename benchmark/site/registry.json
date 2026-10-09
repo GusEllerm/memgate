@@ -282,7 +282,7 @@
      "name": "Knowledge update"
     }
    ],
-   "note": "Ten questions per type, so each type's score moves 10 points per question; read the types as anecdotes and the overall (type-balanced, not the official mix) as the result. Significance: exact McNemar, Holm-adjusted over all pairs."
+   "note": "Twenty questions per type in the 120-question run, so each question moves a type's score by 5 points (10 in the 60-question run). Overall is type-balanced, not LongMemEval's official mix. Significance: exact McNemar, Holm-adjusted over all pairs."
   },
   {
    "id": "selective",

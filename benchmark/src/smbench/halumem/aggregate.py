@@ -92,8 +92,9 @@ def score(records: list[dict]) -> dict:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--runs", nargs="+", required=True, help="NAME=RUN[,RUN...]")
-    p.add_argument("--accuracy-sample", type=float, default=1.0,
-                   help="count only accuracy verdicts inside this stable sample (the judge's), so systems judged at different rates compare")
+    p.add_argument("--accuracy-sample", type=float, default=0.25,
+                   help="count only accuracy verdicts inside this stable sample (the judge's, 0.25 in every run), so runs "
+                        "judged at different rates compare (Mem0's pilot was judged in full, D106)")
     p.add_argument("--out", type=Path)
     args = p.parse_args()
     report = {"systems": {}}

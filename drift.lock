@@ -103,7 +103,7 @@ sig = "c18f0089bffe34b1"
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/site/registry.json"
-sig = "1c1312e5411587e3"
+sig = "58ad8939e3e4aadc"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
@@ -143,7 +143,7 @@ sig = "8181db69062c10fe"
 [[bindings]]
 doc = "docs/vault/Modules/HaluMem Harness.md"
 target = "benchmark/src/smbench/adapters/falda.py#FaldaAdapter"
-sig = "e477b43ff2e49112"
+sig = "db61f2ccb2cbb237"
 
 [[bindings]]
 doc = "docs/vault/Modules/HaluMem Harness.md"
@@ -203,7 +203,7 @@ sig = "c6bf37ec9e5a5d97"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/scripts/serve_falda.sh"
-sig = "ddda9511b3c7afc2"
+sig = "e51688bd254a4faf"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -268,7 +268,7 @@ sig = "7e90a97680b88d6d"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/falda.py#FaldaAdapter"
-sig = "e477b43ff2e49112"
+sig = "db61f2ccb2cbb237"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -373,7 +373,7 @@ sig = "e4cb0f88e5a8280c"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/halumem/run.py#Runner"
-sig = "870b4e1408ad6d6e"
+sig = "a88803a1a8c446d1"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -718,7 +718,7 @@ sig = "8181db69062c10fe"
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/adapters/falda.py#FaldaAdapter"
-sig = "e477b43ff2e49112"
+sig = "db61f2ccb2cbb237"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -778,7 +778,7 @@ sig = "62fa4a92e1ca35ee"
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/halumem/run.py#Runner"
-sig = "870b4e1408ad6d6e"
+sig = "a88803a1a8c446d1"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
