@@ -19,9 +19,9 @@ The clustering unit is the conversation (`clustering` in the report): the questi
 store and one ingest. Wilson intervals and McNemar treat questions as independent and are kept for reference. The
 clustered test of a pair is `conv_signflip_p`, an exact sign-flip permutation test over conversations (all 2^G sign
 assignments of the per-conversation difference in correct answers; its statistic is the pooled accuracy
-difference), Holm-adjusted across every pair in `paired` (`conv_signflip_p_holm`). With G conversations the smallest
-attainable p is 2/2^G (0.00195 for 10), so with many pairs no Holm-adjusted p can fall below m * 2/2^G (stated in
-`significance`). p values are computed unrounded and stored to 6 significant digits.
+difference), Holm-adjusted across every pair in `paired` (`conv_signflip_p_holm`). With G conversations a pair's p is
+at least 2/2^G (0.00195 for 10; larger when some conversations show no difference), so no Holm-adjusted p can fall
+below m * 2/2^G for m pairs (stated in `significance`): with 36 pairs that is 0.070. p values are computed unrounded and stored to 6 significant digits.
 """
 
 from __future__ import annotations
@@ -221,7 +221,8 @@ def main() -> None:
             new = [r for r in runs[s][0] if r["conversation_id"] == conv]
             acc = lambda rs: round(sum(r.get("label") == "CORRECT" for r in rs) / max(1, len(rs)), 4)
             repeats[f"{s}:{conv}"] = {"earlier": acc(old), "now": acc(new), **paired(old, new)}
-            repeats[f"{s}:{conv}"].pop("_conv_signflip_p")
+            for key in ("_conv_signflip_p", "conv_signflip_p", "convs_first_better", "convs_second_better"):
+                repeats[f"{s}:{conv}"].pop(key, None)          # one conversation: a sign-flip test says nothing
     if repeats:
         report["run_to_run"] = repeats
     text = json.dumps(report, indent=1)

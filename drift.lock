@@ -448,7 +448,7 @@ sig = "a88803a1a8c446d1"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/locomo/aggregate.py"
-sig = "109f5ea92d332cee"
+sig = "308f9c587f8365c3"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"

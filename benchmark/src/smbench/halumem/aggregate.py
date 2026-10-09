@@ -9,7 +9,9 @@ Per system:
     interference accuracy (planted false memories not stored), F1 of target accuracy and recall;
   - update: shares judged Correct, Hallucination, Omission, Other;
   - questions: shares judged Correct, Hallucination, Omission, overall and by question type.
-"all" divides by every item, "valid" by those with a readable verdict (unreadable verdicts count as failures in "all").
+"all" divides by every item, "valid" by those with a readable verdict. An unreadable verdict, or a label outside the
+authors' set (the judge sometimes writes "Correct Update"), adds to no outcome: it counts against the Correct rate and
+also lowers the Hallucination and Omission rates in "all", as in the authors' code (counted in `label_counts`).
 
 Those fields are the authors' and stay as they compute them. Added beside them (the clustering unit is the user: a
 user's ~170 questions and memory points come from one store, so items within a user are not independent):
