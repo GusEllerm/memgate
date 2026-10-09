@@ -432,7 +432,7 @@
    "conversations": 10,
    "only_first_correct": 168,
    "only_second_correct": 164,
-   "mcnemar_p": 0.8693,
+   "mcnemar_p": 0.869254,
    "diff": 0.0026,
    "diff_ci95": [
     -0.0328,
@@ -456,7 +456,11 @@
     0.0362
    ],
    "equivalent_within_3pts": true,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 6,
+   "convs_second_better": 3,
+   "conv_signflip_p": 0.90625,
+   "conv_signflip_p_holm": 1.0
   },
   {
    "systems": [
@@ -467,7 +471,7 @@
    "conversations": 10,
    "only_first_correct": 299,
    "only_second_correct": 159,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 5.93311e-11,
    "diff": 0.0909,
    "diff_ci95": [
     0.0429,
@@ -491,7 +495,11 @@
     0.1349
    ],
    "equivalent_within_3pts": false,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 9,
+   "convs_second_better": 1,
+   "conv_signflip_p": 0.0117188,
+   "conv_signflip_p_holm": 0.0820312
   },
   {
    "systems": [
@@ -502,7 +510,7 @@
    "conversations": 10,
    "only_first_correct": 173,
    "only_second_correct": 187,
-   "mcnemar_p": 0.4933,
+   "mcnemar_p": 0.493296,
    "diff": -0.0091,
    "diff_ci95": [
     -0.0485,
@@ -526,7 +534,11 @@
     0.0261
    ],
    "equivalent_within_3pts": false,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 5,
+   "convs_second_better": 4,
+   "conv_signflip_p": 0.683594,
+   "conv_signflip_p_holm": 1.0
   },
   {
    "systems": [
@@ -537,7 +549,7 @@
    "conversations": 10,
    "only_first_correct": 357,
    "only_second_correct": 129,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 8.74935e-26,
    "diff": 0.1481,
    "diff_ci95": [
     0.1026,
@@ -561,7 +573,11 @@
     0.1909
    ],
    "equivalent_within_3pts": false,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 9,
+   "convs_second_better": 1,
+   "conv_signflip_p": 0.00390625,
+   "conv_signflip_p_holm": 0.0429688
   },
   {
    "systems": [
@@ -572,7 +588,7 @@
    "conversations": 10,
    "only_first_correct": 298,
    "only_second_correct": 160,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 1.12047e-10,
    "diff": 0.0896,
    "diff_ci95": [
     0.0565,
@@ -596,7 +612,11 @@
     0.1199
    ],
    "equivalent_within_3pts": false,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 9,
+   "convs_second_better": 1,
+   "conv_signflip_p": 0.00585938,
+   "conv_signflip_p_holm": 0.0527344
   },
   {
    "systems": [
@@ -607,7 +627,7 @@
    "conversations": 10,
    "only_first_correct": 293,
    "only_second_correct": 157,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 1.43531e-10,
    "diff": 0.0883,
    "diff_ci95": [
     0.0471,
@@ -631,7 +651,11 @@
     0.1251
    ],
    "equivalent_within_3pts": false,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 9,
+   "convs_second_better": 1,
+   "conv_signflip_p": 0.00585938,
+   "conv_signflip_p_holm": 0.0527344
   },
   {
    "systems": [
@@ -642,7 +666,7 @@
    "conversations": 10,
    "only_first_correct": 161,
    "only_second_correct": 179,
-   "mcnemar_p": 0.3566,
+   "mcnemar_p": 0.35657,
    "diff": -0.0117,
    "diff_ci95": [
     -0.0385,
@@ -666,7 +690,11 @@
     0.0164
    ],
    "equivalent_within_3pts": false,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 1,
+   "convs_second_better": 8,
+   "conv_signflip_p": 0.503906,
+   "conv_signflip_p_holm": 1.0
   },
   {
    "systems": [
@@ -677,7 +705,7 @@
    "conversations": 10,
    "only_first_correct": 364,
    "only_second_correct": 140,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 5.18551e-24,
    "diff": 0.1455,
    "diff_ci95": [
     0.1166,
@@ -701,7 +729,11 @@
     0.1723
    ],
    "equivalent_within_3pts": false,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 10,
+   "convs_second_better": 0,
+   "conv_signflip_p": 0.00195312,
+   "conv_signflip_p_holm": 0.0292969
   },
   {
    "systems": [
@@ -712,7 +744,7 @@
    "conversations": 10,
    "only_first_correct": 290,
    "only_second_correct": 156,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 2.22779e-10,
    "diff": 0.087,
    "diff_ci95": [
     0.0565,
@@ -736,7 +768,11 @@
     0.1169
    ],
    "equivalent_within_3pts": false,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 9,
+   "convs_second_better": 1,
+   "conv_signflip_p": 0.00390625,
+   "conv_signflip_p_holm": 0.0429688
   },
   {
    "systems": [
@@ -747,7 +783,7 @@
    "conversations": 10,
    "only_first_correct": 86,
    "only_second_correct": 240,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 5.5716e-18,
    "diff": -0.1,
    "diff_ci95": [
     -0.1216,
@@ -771,7 +807,11 @@
     -0.0776
    ],
    "equivalent_within_3pts": false,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 0,
+   "convs_second_better": 10,
+   "conv_signflip_p": 0.00195312,
+   "conv_signflip_p_holm": 0.0292969
   },
   {
    "systems": [
@@ -782,7 +822,7 @@
    "conversations": 10,
    "only_first_correct": 299,
    "only_second_correct": 211,
-   "mcnemar_p": 0.0001,
+   "mcnemar_p": 0.000112818,
    "diff": 0.0571,
    "diff_ci95": [
     0.0221,
@@ -806,7 +846,11 @@
     0.0899
    ],
    "equivalent_within_3pts": false,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 8,
+   "convs_second_better": 2,
+   "conv_signflip_p": 0.015625,
+   "conv_signflip_p_holm": 0.09375
   },
   {
    "systems": [
@@ -817,7 +861,7 @@
    "conversations": 10,
    "only_first_correct": 238,
    "only_second_correct": 240,
-   "mcnemar_p": 0.9635,
+   "mcnemar_p": 0.963525,
    "diff": -0.0013,
    "diff_ci95": [
     -0.0344,
@@ -841,7 +885,11 @@
     0.0347
    ],
    "equivalent_within_3pts": false,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 4,
+   "convs_second_better": 5,
+   "conv_signflip_p": 0.972656,
+   "conv_signflip_p_holm": 1.0
   },
   {
    "systems": [
@@ -852,7 +900,7 @@
    "conversations": 10,
    "only_first_correct": 375,
    "only_second_correct": 133,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 1.03623e-27,
    "diff": 0.1571,
    "diff_ci95": [
     0.1225,
@@ -876,7 +924,11 @@
     0.1908
    ],
    "equivalent_within_3pts": false,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 10,
+   "convs_second_better": 0,
+   "conv_signflip_p": 0.00195312,
+   "conv_signflip_p_holm": 0.0292969
   },
   {
    "systems": [
@@ -887,7 +939,7 @@
    "conversations": 10,
    "only_first_correct": 268,
    "only_second_correct": 116,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 5.75425e-15,
    "diff": 0.0987,
    "diff_ci95": [
     0.0693,
@@ -911,7 +963,11 @@
     0.1275
    ],
    "equivalent_within_3pts": false,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 10,
+   "convs_second_better": 0,
+   "conv_signflip_p": 0.00195312,
+   "conv_signflip_p_holm": 0.0292969
   },
   {
    "systems": [
@@ -922,7 +978,7 @@
    "conversations": 10,
    "only_first_correct": 218,
    "only_second_correct": 308,
-   "mcnemar_p": 0.0001,
+   "mcnemar_p": 0.000100526,
    "diff": -0.0584,
    "diff_ci95": [
     -0.0967,
@@ -946,7 +1002,24 @@
     -0.0192
    ],
    "equivalent_within_3pts": false,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 3,
+   "convs_second_better": 7,
+   "conv_signflip_p": 0.0371094,
+   "conv_signflip_p_holm": 0.185547
   }
- ]
+ ],
+ "clustering": {
+  "unit": "conversation",
+  "conversations": 10,
+  "note": "the questions of a conversation share one store and one ingest, so they are not independent; Wilson intervals (ci95) and mcnemar_p treat questions as independent and overstate precision"
+ },
+ "significance": {
+  "test": "conv_signflip_p: exact two-sided sign-flip permutation over conversations (all 2^G sign assignments of the per-conversation difference in correct answers; statistic = the pooled accuracy difference)",
+  "holm_family": "all 15 pairs in `paired` (conv_signflip_p_holm)",
+  "min_attainable_p": 0.00195312,
+  "min_attainable_p_holm": 0.0292969,
+  "mcnemar_p": "question-level exact McNemar, unadjusted, treats questions as independent (reference only)",
+  "intervals": "diff_ci95 per diff_ci95_method (conversation bootstrap, or cluster t with fewer than 10 conversations), unadjusted; they can disagree with the sign-flip test"
+ }
 }

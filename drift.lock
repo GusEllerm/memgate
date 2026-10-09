@@ -108,7 +108,7 @@ sig = "8664c3b873a53127"
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/site/template.html"
-sig = "206d0dbaad75cf24"
+sig = "bada1cbe5f4c04f5"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"

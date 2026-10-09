@@ -41,7 +41,7 @@ The page shows data and how it was produced, not conclusions (Gus, 2026-10-09; D
 ## Report formats
 
 `normalise` reads two formats:
-- **`aggregate`:** the output of `benchmark/src/smbench/locomo/aggregate.py`, and of `benchmark/src/smbench/longmemeval/aggregate.py` (same shape, scores keyed by the lowercased category names). Percentages are computed once from the correct count and n (the count recovered exactly from the 4-decimal accuracy), and Wilson intervals from them. `paired` is kept in any form (list, dict, or mapping of pairs) and shown per view as a collapsed table: A, B, only A, only B, A−B, its interval and method, p and Holm p where the report has them, with no outcome labels.
+- **`aggregate`:** the output of `benchmark/src/smbench/locomo/aggregate.py`, and of `benchmark/src/smbench/longmemeval/aggregate.py` (same shape, scores keyed by the lowercased category names). Percentages are computed once from the correct count and n (the count recovered exactly from the 4-decimal accuracy), and Wilson intervals from them. `paired` is kept in any form (list, dict, or mapping of pairs) and shown per view as a collapsed table: A, B, only A, only B, A−B, its interval and method, p and Holm p where the report has them, with no outcome labels; where the report has the conversation sign-flip test (LoCoMo), also conversations better on each side, the sign-flip p and its Holm p.
 - **`pilot`:** the early single-conversation report.
 
 Category scores are matched to the benchmark's categories by name. A new benchmark whose report looks different (HaluMem's stages) needs a new format branch in `normalise`.

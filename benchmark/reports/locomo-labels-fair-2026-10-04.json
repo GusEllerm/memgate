@@ -222,7 +222,7 @@
    "conversations": 10,
    "only_first_correct": 58,
    "only_second_correct": 53,
-   "mcnemar_p": 0.7044,
+   "mcnemar_p": 0.704379,
    "diff": 0.0032,
    "diff_ci95": [
     -0.0105,
@@ -246,7 +246,11 @@
     0.0176
    ],
    "equivalent_within_3pts": true,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 5,
+   "convs_second_better": 4,
+   "conv_signflip_p": 0.742188,
+   "conv_signflip_p_holm": 1.0
   },
   {
    "systems": [
@@ -257,7 +261,7 @@
    "conversations": 10,
    "only_first_correct": 109,
    "only_second_correct": 118,
-   "mcnemar_p": 0.5955,
+   "mcnemar_p": 0.595531,
    "diff": -0.0058,
    "diff_ci95": [
     -0.0244,
@@ -281,7 +285,11 @@
     0.0135
    ],
    "equivalent_within_3pts": true,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 4,
+   "convs_second_better": 5,
+   "conv_signflip_p": 0.632812,
+   "conv_signflip_p_holm": 1.0
   },
   {
    "systems": [
@@ -292,7 +300,7 @@
    "conversations": 10,
    "only_first_correct": 106,
    "only_second_correct": 120,
-   "mcnemar_p": 0.3872,
+   "mcnemar_p": 0.387223,
    "diff": -0.0091,
    "diff_ci95": [
     -0.0246,
@@ -316,7 +324,24 @@
     0.0069
    ],
    "equivalent_within_3pts": true,
-   "note": "intervals condition on one ingest per system; ingest variance is not included"
+   "note": "intervals condition on one ingest per system; ingest variance is not included",
+   "convs_first_better": 4,
+   "convs_second_better": 5,
+   "conv_signflip_p": 0.351562,
+   "conv_signflip_p_holm": 1.0
   }
- ]
+ ],
+ "clustering": {
+  "unit": "conversation",
+  "conversations": 10,
+  "note": "the questions of a conversation share one store and one ingest, so they are not independent; Wilson intervals (ci95) and mcnemar_p treat questions as independent and overstate precision"
+ },
+ "significance": {
+  "test": "conv_signflip_p: exact two-sided sign-flip permutation over conversations (all 2^G sign assignments of the per-conversation difference in correct answers; statistic = the pooled accuracy difference)",
+  "holm_family": "all 3 pairs in `paired` (conv_signflip_p_holm)",
+  "min_attainable_p": 0.00195312,
+  "min_attainable_p_holm": 0.00585938,
+  "mcnemar_p": "question-level exact McNemar, unadjusted, treats questions as independent (reference only)",
+  "intervals": "diff_ci95 per diff_ci95_method (conversation bootstrap, or cluster t with fewer than 10 conversations), unadjusted; they can disagree with the sign-flip test"
+ }
 }

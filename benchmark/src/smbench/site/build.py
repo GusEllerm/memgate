@@ -82,9 +82,10 @@ def pairs(raw, resolve, rank, n_default: int | None) -> list[dict]:
             continue
         a, b = (resolve(x) for x in names)
         oa, ob, n = e.get("only_first_correct"), e.get("only_second_correct"), e.get("n") or n_default
+        ca, cb = e.get("convs_first_better"), e.get("convs_second_better")
         diff, ci = e.get("diff"), e.get("diff_ci95")
         if rank(b) < rank(a):
-            a, b, oa, ob = b, a, ob, oa
+            a, b, oa, ob, ca, cb = b, a, ob, oa, cb, ca
             diff = None if diff is None else -diff
             ci = None if not ci else [-ci[1], -ci[0]]
         exact = oa is not None and ob is not None and n
@@ -92,6 +93,8 @@ def pairs(raw, resolve, rank, n_default: int | None) -> list[dict]:
                     "diff": pct((oa - ob) / n) if exact else pct(diff),
                     "ci": [pct(ci[0]), pct(ci[1])] if ci else None, "method": e.get("diff_ci95_method"),
                     "p": e.get("mcnemar_p"), "p_holm": e.get("mcnemar_p_holm"),
+                    "p_cluster": e.get("conv_signflip_p"), "p_cluster_holm": e.get("conv_signflip_p_holm"),
+                    "units_a": ca, "units_b": cb,
                     "conversations": e.get("conversations"), "note": e.get("note")})
     return sorted(out, key=lambda p: (rank(p["a"]), rank(p["b"])))
 

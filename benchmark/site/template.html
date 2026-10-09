@@ -272,7 +272,7 @@ function dotChart(run, res, { overallOnly = false } = {}) {
 function pairedTable(run, res) {
   const P = res.paired || [];
   if (!P.length) return null;
-  const holm = P.some(p => p.p_holm != null), anyCi = P.some(p => p.ci);
+  const holm = P.some(p => p.p_holm != null), anyCi = P.some(p => p.ci), cl = P.some(p => p.p_cluster != null);
   const methods = [...new Set(P.map(p => p.method).filter(Boolean))], manyMethods = methods.length > 1;
   const notes = [...new Set(P.map(p => p.note).filter(Boolean))];
   const conv = P.find(p => p.conversations)?.conversations;
@@ -280,16 +280,20 @@ function pairedTable(run, res) {
   const lines = [
     `Each row compares two systems on the same ${num(n)} questions${conv ? ` (${conv} conversations)` : ""}. Only A / only B: questions graded correct for one of the two and not the other. A − B: A's share graded correct minus B's, in percentage points, from those two counts.`,
     anyCi ? `95% interval for A − B: ${manyMethods ? "method per row" : methods[0] || "as given in the report"}${holm ? ", unadjusted" : ""}.` : "The report gives no interval for the difference.",
-    `p: exact McNemar test on the questions only one system answered correctly, unadjusted${holm ? `; Holm p: adjusted over the ${P.length} pairs in the report` : ""}.`,
+    `p: exact McNemar test on the questions only one system answered correctly, treating questions as independent, unadjusted${holm ? `; Holm p: adjusted over the ${P.length} pairs in the report` : ""}.`,
+    ...(cl ? [`Conversations A / B better: conversations in which each system's share graded correct was higher. Sign-flip p: exact test over the ${conv || "the"} conversations (every assignment of signs to the per-conversation differences), the unit whose questions are not independent; Holm: adjusted over the ${P.length} pairs. With ${conv || "N"} conversations the smallest possible sign-flip p is ${conv ? (2 / 2 ** conv).toPrecision(2) : "2/2^N"}.`] : []),
     ...notes.map(t => t.charAt(0).toUpperCase() + t.slice(1) + ".")];
   const head = el("tr", {}, ...["A", "B"].map(h => el("th", { text: h })),
-    ...["Only A", "Only B", "A − B (points)", ...(anyCi ? ["95% interval"] : []), ...(manyMethods ? ["Interval method"] : []), "p", ...(holm ? ["Holm p"] : [])].map(h => el("th", { class: "n", text: h })));
+    ...["Only A", "Only B", "A − B (points)", ...(anyCi ? ["95% interval"] : []), ...(manyMethods ? ["Interval method"] : []), "p", ...(holm ? ["Holm p"] : []),
+        ...(cl ? ["Conversations A / B better", "Sign-flip p", "Sign-flip Holm p"] : [])].map(h => el("th", { class: "n", text: h })));
   const body = P.map(p => el("tr", {},
     el("td", { class: "sysname" }, swatch(p.a), name(p.a)), el("td", { class: "sysname" }, swatch(p.b), name(p.b)),
     el("td", { class: "n", text: num(p.only_a) }), el("td", { class: "n", text: num(p.only_b) }), el("td", { class: "n", text: pts(p.diff) }),
     ...(anyCi ? [el("td", { class: "n", text: p.ci ? `${pts(p.ci[0])} to ${pts(p.ci[1])}` : "–" })] : []),
     ...(manyMethods ? [el("td", { class: "small", text: p.method || "–" })] : []),
-    el("td", { class: "n", text: pval(p.p) }), ...(holm ? [el("td", { class: "n", text: pval(p.p_holm) })] : [])));
+    el("td", { class: "n", text: pval(p.p) }), ...(holm ? [el("td", { class: "n", text: pval(p.p_holm) })] : []),
+    ...(cl ? [el("td", { class: "n", text: p.units_a != null ? `${num(p.units_a)} / ${num(p.units_b)}` : "–" }),
+              el("td", { class: "n", text: pval(p.p_cluster) }), el("td", { class: "n", text: pval(p.p_cluster_holm) })] : [])));
   return el("details", {}, el("summary", { class: "small muted", text: `Paired comparisons (${P.length} ${P.length === 1 ? "pair" : "pairs"})` }),
     ...lines.map(t => el("p", { class: "small muted", text: t })),
     el("div", { class: "tablewrap", style: "margin-top:8px" }, el("table", { class: "paired" }, el("thead", {}, head), el("tbody", {}, ...body))));
