@@ -1,15 +1,19 @@
 """The redesigned results page (site/template-v2.html): data and how it was produced, not conclusions (no LLM, no network).
 
 Built from the same registry and reports as the current page, plus the registry's "v2" key. Checks: the build and its
-page contract, the current page's build unchanged by the "v2" key, no claim words outside the glossary, every percentage
-rounded once from its counts (in the data and, where Chrome is installed, in the rendered page), HaluMem's per-user
-values for every scored system, the variants as their own rows, and the HaluMem section without a combined score or F1.
+page contract, the current page's build unchanged by the "v2" key, no claim words outside the glossary, the lede, every
+percentage rounded once from its counts (in the data and, where Chrome is installed, in the rendered page), HaluMem's
+per-user values for every scored system, the variants as their own rows carrying their parents' conditions, OpenViking's
+undated items per view, LongMemEval's regenerated reports, no report field names in the visible copy outside the labelled
+raw-text row, keyboard focus kept on a view switch, links into collapsed parts, and the HaluMem section without a
+combined score or F1.
 """
 
 import json
 import re
 import shutil
 import subprocess
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -283,3 +287,174 @@ def test_every_report_file_is_listed_with_its_hash(data):
     assert all(re.fullmatch(r"[0-9a-f]{12}", r["sha256"]) for r in data["reports"])
     shown = {r["report"] for r in data["runs"] if r.get("report")}
     assert {r["path"] for r in data["reports"] if r["runs"]} == shown
+
+
+# ---------------------------------------------------------------- copy, conditions and the regenerated reports
+
+def test_lede_states_no_conclusions_without_tying_it_to_data_collection(data):
+    assert data["lede"].endswith("The page shows measurements and how they were made, not conclusions. Data collection is still going on.")
+    assert "so the page draws no conclusions" not in data["lede"]
+
+
+def condition(data, system, bench, start):
+    hits = [c for c in data["conditions"] if c["system"] == system and c["benchmark"] == bench and c["text"].startswith(start)]
+    assert len(hits) == 1, (system, bench, start)
+    return hits[0]
+
+
+def test_variants_inherit_their_parents_conditions(data):
+    """A condition on a system is shown beside its variants too, unless it leaves them out (`not_for`) or the variant has
+    no run on that benchmark."""
+    assert "openviking-summary" in condition(data, "openviking", "all", "Run with its own LoCoMo importer")["applies_to"]
+    assert "openviking-summary" in condition(data, "openviking", "locomo", "Search returns whole memory files")["applies_to"]
+    assert "falda-sci" in condition(data, "falda", "all", "Self-hosted")["applies_to"]
+    assert "hindsight-nodate" in condition(data, "hindsight", "longmemeval", "4 questions were ingested")["applies_to"]
+    assert "hindsight-nodate" not in condition(data, "hindsight", "longmemeval", "Its search receives the question's date")["applies_to"]
+    assert "falda-sci" not in condition(data, "falda", "halumem", "8 stores")["applies_to"]
+    assert "hindsight-nodate" not in condition(data, "hindsight", "locomo", "LoCoMo gives no question date")["applies_to"]   # LongMemEval only
+    assert all(c["applies_to"] == "all" for c in data["conditions"] if c["system"] == "all")
+    assert "c.applies_to.includes(sid)" in TEMPLATE_V2.read_text()
+    with pytest.raises(ValueError):
+        build.conditions_v2([{"system": "mem0", "benchmark": "all", "text": "", "scope": "", "not_for": ["falda-sci"]}], data["systems"])
+
+
+@pytest.mark.skipif(CHROME is None, reason="needs headless Chrome")
+def test_variant_rows_name_their_inherited_conditions(built, data):
+    dom = render(built, "locomo-ovsum6000-2026-10-09")
+    ids = [c["id"] for c in data["conditions"] if isinstance(c["applies_to"], list) and "openviking-summary" in c["applies_to"]
+           and c["benchmark"] in ("locomo", "all")]
+    assert len(ids) == 2
+    assert re.search(rf'aria-label="OpenViking, events as summaries: 55\.6%, 856 of 1,540;[^"]*; 5,943 characters per question \(mean\); conditions {", ".join(ids)}"', dom)
+    assert f'href="#cond-{ids[0]}"' in dom
+
+
+NODATE = {"eqbudget6000-2026-10-04-openviking": "8–50% in the 6,000-character view", "eqbudget2500-2026-10-04-openviking": "21–56% at 2,500",
+          "eqcontent5000-2026-10-04-openviking": "10–52% at 5,000", "fair-2026-10-04-openviking": "5–45% in first-20 lists",
+          "ovsum6000-2026-10-09-openviking": "3–41% with events as summaries"}
+
+
+def test_openviking_undated_items_are_given_per_view(data):
+    """The share of OpenViking's LoCoMo items with no date label, per conversation, for every view it is in (not the
+    first-20 range for all of them)."""
+    texts = [condition(data, "openviking", "locomo", "Search returns whole memory files")["text"],
+             next(k["text"] for k in data["known_issues"] if k["text"].startswith("OpenViking")),
+             next(s["notes"] for s in data["systems"] if s["id"] == "openviking")]
+    for text in texts:
+        assert "5–45% of its LoCoMo items" not in text and all(phrase in text for phrase in NODATE.values()), text
+
+
+ROWS = build.ROOT / "results" / "locomo"
+
+
+@pytest.mark.skipif(not any(ROWS.glob("eqbudget6000-2026-10-04-openviking-conv-*")), reason="answer rows not on this machine")
+def test_openviking_undated_ranges_match_the_answer_rows():
+    for prefix, phrase in NODATE.items():
+        shares = []
+        for d in sorted(ROWS.glob(f"{prefix}-conv-*")):
+            items = [m for line in (d / "answers.jsonl").read_text().splitlines() if line.strip() for m in json.loads(line)["retrieved"]]
+            shares.append(100 * sum(not re.match(r"\s*\[said ", m) for m in items) / len(items))
+        assert len(shares) == 10, prefix
+        lo, hi = (int(x) for x in re.match(r"(\d+)–(\d+)%", phrase).groups())
+        assert (round(min(shares)), round(max(shares))) == (lo, hi), (prefix, min(shares), max(shares))
+
+
+def test_longmemeval_uses_the_regenerated_reports(data):
+    r120, r60 = data["results"]["longmemeval-lme120-2026-10-08"], data["results"]["longmemeval-lme60-2026-10-07"]
+    assert (r120["systems"]["falda"]["overall"]["k"], r120["systems"]["falda"]["overall"]["n"]) == (63, 120)
+    assert (r120["systems"]["openviking-summary"]["overall"]["k"], r120["systems"]["openviking-summary"]["overall"]["n"]) == (73, 120)
+    assert (r60["systems"]["openviking-summary"]["overall"]["k"], r60["systems"]["falda"]["overall"]["k"]) == (40, 29)
+    assert len(r120["paired"]) == 45 and r120["meta"]["holm_family"]["tests"] == 45 and "overall_is" not in r120["meta"]
+    runs = {r["id"]: r for r in data["runs"]}
+    assert not runs["longmemeval-lme120-2026-10-08"].get("pending") and not runs["longmemeval-lme60-2026-10-07"].get("pending")
+    notes = {Path(r["path"]).name: r for r in data["reports"]}
+    for old, new in [("longmemeval-lme120-2026-10-08.json", "longmemeval-lme120-2026-10-09.json"), ("longmemeval-lme60-2026-10-07.json", "longmemeval-lme60-2026-10-09.json")]:
+        assert not notes[old]["runs"] and "kept as history" in notes[old]["note"] and new in notes[old]["note"]
+        assert notes[new]["runs"] and old in notes[new]["note"]
+    copy = json.dumps({k: data[k] for k in ("status", "conditions", "known_issues", "change_log")}, ensure_ascii=False)
+    assert not re.search(r"later regeneration|Not yet on this page|FALDA[^.]{0,40}pending", copy)
+    assert "FALDA's 3 re-asked answers" in next(s["text"] for s in data["status"] if s["benchmark"] == "longmemeval")
+
+
+# report field names (and the report's own shorthand) that the visible copy must not show outside the raw-text row
+RAW = re.compile(r"`|\b\w+_p(_holm)?\b|\b\w+_holm\b|2\^G|\((all|valid)\)|diff_ci95|task_averaged|\bci95\b|only_first|only_second|by_user")
+
+
+class VisibleText(HTMLParser):
+    """Text and aria-labels of a rendered page, without scripts, styles and the <dd class="raw"> rows."""
+
+    def __init__(self):
+        super().__init__()
+        self.stack, self.out = [], []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        hidden = tag in ("script", "style") or (tag == "dd" and "raw" in (a.get("class") or "").split())
+        self.stack.append((tag, hidden))
+        if a.get("aria-label") and not self.hidden():
+            self.out.append(a["aria-label"])
+
+    def handle_endtag(self, tag):
+        while self.stack and self.stack.pop()[0] != tag:
+            pass
+
+    def hidden(self):
+        return any(x for _, x in self.stack)
+
+    def handle_data(self, d):
+        if not self.hidden():
+            self.out.append(d)
+
+
+def visible(dom: str) -> str:
+    p = VisibleText()
+    p.feed(dom[dom.index("<body"):] if "<body" in dom else dom)
+    return " ".join(" ".join(p.out).split())
+
+
+def test_overlay_copy_has_no_report_field_names(data):
+    registry = json.loads((build.SITE / "registry.json").read_text())
+    assert RAW.findall(json.dumps(registry["v2"], ensure_ascii=False)) == []
+
+
+@pytest.mark.skipif(CHROME is None, reason="needs headless Chrome")
+def test_no_report_field_names_in_the_visible_copy(built):
+    """The reports' own wording (with names like conv_signflip_p_holm) appears only in the row labelled as raw text."""
+    raw_rows = 0
+    for view in ("", "locomo-budgets", "locomo-rep2-2026-10-05", "locomo-labels-2026-10-04", "locomo-pilot-2026-09-28", "longmemeval-lme60-2026-10-07"):
+        dom = render(built, view)
+        assert RAW.findall(visible(dom)) == [], view
+        raw_rows += dom.count("The report's own wording (raw text")
+    assert raw_rows >= 6 and "prefer task_averaged" not in render(built)
+
+
+def test_view_switch_keeps_the_buttons(html):
+    """Choosing a view updates aria-pressed on the existing buttons and redraws only the panel (focus is kept)."""
+    js = html[html.index("function benchSection"):html.index("const VIEW_SELECT = {}")]
+    assert 'btn.setAttribute("aria-pressed"' in js and "picker.replaceChildren" not in js
+    assert 'addEventListener("hashchange"' in html and 'd.open = true' in html
+
+
+def harness(page: Path, script: str, name: str) -> str:
+    """The page with a script appended, as Chrome renders it; the script writes its result to body[data-result]."""
+    wrapped = page.with_name(f"harness-{name}.html")
+    wrapped.write_text('<!doctype html><meta charset="utf-8">\n' + page.read_text() + f"\n<script>{script}</script>")
+    out = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--host-resolver-rules=MAP * ~NOTFOUND",
+                          "--proxy-server=127.0.0.1:9", "--virtual-time-budget=3000", "--dump-dom", wrapped.as_uri()],
+                         capture_output=True, text=True, timeout=180)
+    m = re.search(r'data-result="([^"]*)"', out.stdout)
+    assert m, out.stderr[-2000:]
+    return m.group(1)
+
+
+@pytest.mark.skipif(CHROME is None, reason="needs headless Chrome")
+def test_keyboard_focus_stays_on_the_pressed_view_button(built):
+    result = harness(built, """setTimeout(() => { const b = document.querySelectorAll("#locomo .views button")[2]; b.focus(); b.click();
+      document.body.setAttribute("data-result", String(document.activeElement === b && b.getAttribute("aria-pressed") === "true")); }, 300);""", "focus")
+    assert result == "true"
+
+
+@pytest.mark.skipif(CHROME is None, reason="needs headless Chrome")
+def test_links_into_collapsed_details_open_them(built, data):
+    dom = render(built, f"cond-{data['conditions'][7]['id']}")
+    assert re.search(r'<details id="methods-conditions" open="">', dom)
+    assert '<details id="methods-conditions">' in render(built)

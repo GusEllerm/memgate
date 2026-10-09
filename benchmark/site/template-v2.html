@@ -235,7 +235,7 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-si
 
   <section id="measured" aria-labelledby="h-measured">
     <h2 id="h-measured">What was measured</h2>
-    <p class="intro">Three public benchmarks. Each pairs a long conversation history with questions whose answers the dataset authors wrote; HaluMem also checks what each system stores.</p>
+    <p class="intro">Three public benchmarks. Each pairs a long conversation history with questions and gold answers supplied with the dataset; HaluMem also checks what each system stores.</p>
     <div class="grid3" id="measured-cards"></div>
   </section>
 
@@ -303,7 +303,8 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null && k !== false) n.append(k);
   return n;
 };
-/* every percentage and every difference arrives rounded once (build.py: from counts); here it is only formatted */
+/* percentages and differences computed from counts arrive rounded once (build.py); interval bounds taken from a report
+   (paired differences, HaluMem rates) are its 4-decimal values in percent, rounded to one decimal; here they are only formatted */
 const f1 = v => (Object.is(v, -0) ? 0 : v).toFixed(1);
 const pct = v => v == null ? "–" : `${f1(v)}%`;
 const pts = v => v == null ? "–" : v === 0 ? "0.0" : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`;
@@ -326,7 +327,10 @@ const shape = id => { const s = SYS[id]; if (!s) return "dot"; if (s.parent) ret
   return { Baseline: "sq", Reference: "dia", Control: "ring" }[s.role] || "dot"; };
 const mark = id => h("span", { class: `mk ${shape(id)}`, style: { color: hue(id) }, "aria-hidden": "true" });
 const link = (href, text) => h("a", /^https?:\/\//.test(href) ? { href, target: "_blank", rel: "noopener", text } : { href, text });
-const conds = (sid, bench) => DATA.conditions.filter(c => c.system === sid && (c.benchmark === bench || c.benchmark === "all"));
+/* conditions shown beside a system: its own and its parent's (build.py's `applies_to`, which leaves out a variant a
+   condition excludes); conditions on every system are listed in Methods only */
+const conds = (sid, bench) => DATA.conditions.filter(c => Array.isArray(c.applies_to) && c.applies_to.includes(sid) && (c.benchmark === bench || c.benchmark === "all"));
+const condNote = (sid, bench) => { const ids = conds(sid, bench).map(c => c.id); return ids.length ? `; condition${ids.length > 1 ? "s" : ""} ${ids.join(", ")}` : ""; };
 const pending = (run, sid) => run?.pending?.[sid];
 const STATE_ICON = { complete: "●", subset: "◑", "in progress": "◐", "not on this page": "○" };
 
@@ -376,7 +380,7 @@ function interval(tr, sid, v, lo, hi) {
 }
 
 /* dot plot: one row per system, grouped by role, value and count printed on every row */
-function dotPlot({ ids, get, run, bench, lo, hi, method, units = null, value = null, groups = true, note = null, title = "" }) {
+function dotPlot({ ids, get, run, bench, lo, hi, method, units = null, value = null, groups = true, note = null, title = "", chars = null }) {
   const dp = h("div", { class: "dp", role: "list", "aria-label": title || null });
   const tk = ticks(lo, hi);
   dp.append(axisRow(lo, hi, undefined, tk));
@@ -388,13 +392,15 @@ function dotPlot({ ids, get, run, bench, lo, hi, method, units = null, value = n
     const lab = sysLabel(sid, run, bench, { note: note?.(sid) });
     if (!v || v.pct == null) {
       tr.append(h("span", { class: "na", text: v?.status || "not run in this view" }));
-      dp.append(h("div", { class: "row", role: "listitem", "aria-label": `${fullName(sid, run)}: ${v?.status || "not run in this view"}` }, lab, tr, h("span", { class: "val" })));
+      dp.append(h("div", { class: "row", role: "listitem", "aria-label": `${fullName(sid, run)}: ${v?.status || "not run in this view"}${condNote(sid, bench)}` }, lab, tr, h("span", { class: "val" })));
       return;
     }
     for (const u of units?.(sid) || []) if (u != null) tr.append(h("span", { class: "u", style: { left: at(u, lo, hi) } }));
     interval(tr, sid, v, lo, hi);
     const val = value ? value(sid, v) : [pct(v.pct), " ", h("small", { text: kn(v) })];
-    const aria = `${fullName(sid, run)}: ${pct(v.pct)}${v.k != null ? `, ${num(v.k)} of ${num(v.n)}` : ""}${v.ci ? `; 95% interval ${pct(v.ci[0])} to ${pct(v.ci[1])} (${method})` : ""}`;
+    const ch = chars?.(sid);
+    const aria = `${fullName(sid, run)}: ${pct(v.pct)}${v.k != null ? `, ${num(v.k)} of ${num(v.n)}` : ""}${v.ci ? `; 95% interval ${pct(v.ci[0])} to ${pct(v.ci[1])} (${method})` : ""}`
+      + `${ch != null ? `; ${num(ch)} characters per question (mean)` : ""}${condNote(sid, bench)}`;
     dp.append(h("div", { class: "row", role: "listitem", "aria-label": aria }, lab, tr, h("span", { class: "val", "aria-hidden": "true" }, ...[].concat(val))));
   });
   dp.append(axisRow(lo, hi, undefined, tk));
@@ -498,7 +504,7 @@ $("#how-labels").append(h("h3", { text: HW.labels_title }),
 $("#how-sde").append(h("h3", { text: "What is the same, and what differs" }), h("dl", { class: "sde" },
   h("dt", { text: "Same for every system" }), h("dd", { text: HW.same }),
   h("dt", { text: "Differs" }), h("dd", { text: HW.differs }),
-  h("dt", { text: "Exceptions" }), h("dd", {}, HW.exceptions.replace(/ Every known difference.*$/, " "), h("a", { href: "#methods-conditions", text: "Every known difference is listed with an ID in Methods › Conditions." }))));
+  h("dt", { text: "Exceptions" }), h("dd", {}, `${cap(HW.exceptions)} `, h("a", { href: "#methods-conditions", text: "Known differences are listed with an ID in Methods › Conditions." }))));
 
 /* ---------------------------------------------------------------- paired comparisons */
 const pairOf = (res, x, y) => {                                      // x minus y, from the pair as stored (a before b)
@@ -529,12 +535,12 @@ function diffBlock(run, res, bench) {
       const g = SYS[sid]?.group;
       if (g !== last) { dp.append(h("div", { class: `gh${last == null ? " first" : ""}`, "aria-hidden": "true", text: GROUP[g]?.name || "" })); last = g; }
       const p = pairOf(res, sid, ref), tr = track(lo, hi, tk, 0);
-      if (!p || p.d == null) { tr.append(h("span", { class: "na", text: "no pair in the report" })); dp.append(h("div", { class: "row", role: "listitem" }, sysLabel(sid, run, bench), tr, h("span", { class: "val" }))); continue; }
+      if (!p || p.d == null) { tr.append(h("span", { class: "na", text: "no pair in the report" })); dp.append(h("div", { class: "row", role: "listitem", "aria-label": `${fullName(sid, run)}: no pair in the report${condNote(sid, bench)}` }, sysLabel(sid, run, bench), tr, h("span", { class: "val" }))); continue; }
       interval(tr, sid, { pct: p.d, ci: p.dci }, lo, hi);
       const stats = [`only ${name(sid)} ${num(p.ox)} · only ${name(ref)} ${num(p.oy)}`];
       if (cl) stats.push(`conversations higher ${num(p.ux)} / ${num(p.uy)}`, `sign-flip p ${pval(p.p_cluster)}`, `Holm ${pval(p.p_cluster_holm)}`);
       else stats.push(`McNemar p ${pval(p.p)}`, ...(holm ? [`Holm ${pval(p.p_holm)}`] : []));
-      const aria = `${fullName(sid, run)} minus ${name(ref)}: ${pts(p.d)} points${p.dci ? `, 95% interval ${pts(p.dci[0])} to ${pts(p.dci[1])}` : ""}; ${stats.join("; ")}`;
+      const aria = `${fullName(sid, run)} minus ${name(ref)}: ${pts(p.d)} points${p.dci ? `, 95% interval ${pts(p.dci[0])} to ${pts(p.dci[1])}` : ""}; ${stats.join("; ")}${condNote(sid, bench)}`;
       dp.append(h("div", { class: "row", role: "listitem", "aria-label": aria }, sysLabel(sid, run, bench), tr,
         h("span", { class: "val", "aria-hidden": "true" }, pts(p.d), " ", h("small", { text: p.dci ? `${pts(p.dci[0])} to ${pts(p.dci[1])}` : "" }))),
         h("div", { class: "stats", "aria-hidden": "true", text: stats.join(" · ") }));
@@ -542,8 +548,8 @@ function diffBlock(run, res, bench) {
     dp.append(axisRow(lo, hi, t => t > 0 ? `+${t}` : t < 0 ? `−${-t}` : "0", tk));
     fitVal(dp);
     const lines = [`Each row: that system's share graded correct minus ${name(ref)}'s, in points, on the same ${num(n)} questions${conv ? ` (${conv} conversations)` : ""}. Interval: ${methods.join("; ") || "as given in the report"}, unadjusted; vertical line at zero.`];
-    if (cl) lines.push(`Conversations higher: in how many of the ${conv} conversations each system's share was higher. Sign-flip p: exact test over the conversations, the unit whose questions are not independent; Holm: adjusted over the ${res.paired.length} pairs in this view (${res.meta?.significance?.holm_family || "the pairs in this view"}). With ${conv} conversations a sign-flip p is at least 2/${2 ** conv}${res.meta?.significance?.min_attainable_p_holm != null ? `, so the smallest Holm value this view can show is ${pval(res.meta.significance.min_attainable_p_holm)} (as the report states)` : ""}. Only X / only Y: questions graded correct for one and not the other (the question-level counts that make up the difference).`);
-    else lines.push(`McNemar p: exact test on the questions only one of the two answered correctly; questions are treated as independent${res.meta?.clustering?.note ? ` (${res.meta.clustering.note})` : ""}.${holm ? ` Holm: adjusted over ${res.meta?.holm_family?.tests || res.paired.length} pairs (${res.meta?.holm_family?.note || "every pair in this view"}).` : ""}`);
+    if (cl) lines.push(`Conversations higher: in how many of the ${conv} conversations each system's share was higher. Sign-flip p: exact test over the conversations, the unit whose questions are not independent; Holm: adjusted over the ${res.paired.length} pairs in this view. With ${conv} conversations a sign-flip p is at least 2/${2 ** conv}${res.meta?.significance?.min_attainable_p_holm != null ? `, so the smallest Holm value this view can show is ${pval(res.meta.significance.min_attainable_p_holm)}` : ""}. The interval and the sign-flip test are computed separately and can disagree (for example, an interval that excludes zero beside a sign-flip p above 0.05). Only X / only Y: questions graded correct for one and not the other (the question-level counts that make up the difference).`);
+    else lines.push(`McNemar p: exact test on the questions only one of the two answered correctly; questions are treated as independent${bench === "longmemeval" ? " (each question is its own store)" : " (on LoCoMo the questions of one conversation share a store, so this overstates precision)"}.${holm ? ` Holm: adjusted over all ${res.meta?.holm_family?.tests || res.paired.length} pairs of complete systems in this view, variants included.` : ""} The interval and the McNemar test are computed separately and can disagree.`);
     body.replaceChildren(dp, ...lines.map(t => h("p", { class: "howto", text: t })));
   };
   sel.addEventListener("change", () => { ref = sel.value; draw(); });
@@ -568,21 +574,33 @@ function pairedTable(run, res, bench) {
     table(head, rows));
 }
 
-/* provenance: report file, hash, git state, the result runs each row comes from, settings */
-function provenance(run, res) {
+/* provenance: report file, hash, git state, the result runs each row comes from, settings; the report's own statements
+   (with its field names) only in the one row labelled as raw text */
+const RAW_LABEL = "The report's own wording (raw text, with its field names)";
+const clusterText = c => c ? `${c.unit}${c.conversations ? ` (${c.conversations})` : c.users ? ` (${c.users})` : ""}` : null;
+function rawWording(m, extra = []) {
+  const sig = m.significance;
+  const parts = [m.clustering?.note && `clustering: ${m.clustering.note}`,
+    ...(typeof sig === "string" ? [sig] : sig ? [sig.test, sig.holm_family && `Holm family: ${sig.holm_family}`, sig.intervals, sig.mcnemar_p, sig.discordant] : []),
+    m.holm_family?.note && `Holm family (${m.holm_family.tests} tests): ${m.holm_family.note}`, ...extra].filter(Boolean);
+  return parts.length ? [RAW_LABEL, parts.join(" | ")] : null;
+}
+const PROV_LABEL = { answer_model: "Answer model", judge_model: "Judge model", budget: "Characters of retrieved text", k: "Items requested (k)" };
+function provenance(run, res, bench) {
   const rep = DATA.reports.find(r => r.path === run.report);
   const rows = [["Report", rep ? `${rep.path} · SHA-256 ${rep.sha256} · ${rep.git}` : run.report], ["Built from", DATA.build?.commit ? `commit ${DATA.build.commit} (${DATA.build.branch})` : "–"],
-    ["Answered", run.date], ["Wall time", run.wall_time], run.requests != null ? ["Requests", `${num(run.requests)} (${run.failed} failed)`] : null, ["Tokens", run.tokens]];
+    ["Answered", run.answered || run.date], ["Wall time", run.wall_time], run.requests != null ? ["Requests", `${num(run.requests)} (${run.failed} failed)`] : null, ["Tokens", run.tokens]];
   const m = res.meta || {};
-  for (const k of ["answer_model", "judge_model", "budget", "k", "overall_is"]) if (m[k] != null) rows.push([k.replace("_", " "), typeof m[k] === "object" ? Object.entries(m[k]).map(([a, b]) => `${name(a)} ${b}`).join(", ") : String(m[k])]);
+  for (const k of Object.keys(PROV_LABEL)) if (m[k] != null) rows.push([PROV_LABEL[k], typeof m[k] === "object" ? Object.entries(m[k]).map(([a, b]) => `${name(a)} ${num(b)}`).join(", ") : typeof m[k] === "number" ? num(m[k]) : String(m[k])]);
+  const overall = settingsFor(BENCH[bench], run).find(([k]) => k === "overall");
+  if (overall) rows.push(["Overall", overall[1]]);
   if (m.prefixes || m.prefix) rows.push(["Run prefix", [].concat(m.prefixes || m.prefix).join(", ")]);
   if (m.subsets) rows.push(["Question subsets", m.subsets.join(", ")]);
-  if (m.clustering) rows.push(["Clustering (report)", `${m.clustering.unit}${m.clustering.conversations ? ` (${m.clustering.conversations})` : m.clustering.users ? ` (${m.clustering.users})` : ""}: ${m.clustering.note}`]);
-  const sig = m.significance;
-  if (sig) rows.push(["Tests (report)", typeof sig === "string" ? sig : [sig.test, sig.holm_family && `Holm family: ${sig.holm_family}`, sig.intervals].filter(Boolean).join(" · ")]);
+  if (m.clustering) rows.push(["Clustering unit", clusterText(m.clustering)]);
+  rows.push(rawWording(m));
   const runRows = res.order.filter(s => res.systems[s].runs?.length).map(s => h("tr", {}, nameTd(s, run), h("td", { class: "mono small", text: res.systems[s].runs.join(", ") })));
   return details("Source and settings",
-    h("dl", { class: "kv small" }, ...rows.filter(Boolean).flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { class: k === "Report" || k === "Run prefix" ? "mono small" : null, text: v ?? "–" })])),
+    h("dl", { class: "kv small" }, ...rows.filter(Boolean).flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { class: k === "Report" || k === "Run prefix" || k === RAW_LABEL ? "mono small raw" : null, text: v ?? "–" })])),
     runRows.length ? table([["System"], ["Result runs (results/…)"]], runRows) : null);
 }
 
@@ -591,7 +609,7 @@ const accMethod = "Wilson, questions treated as independent";
 function viewHead(run, res, bench, extraSettings = []) {
   const b = BENCH[bench];
   const kids = [h("h3", { text: run.title || `${b.name}: ${run.kind}` }), h("p", { class: "small", text: run.scope })];
-  kids.push(strip([...settingsFor(b, run), ["answered", run.date], ...extraSettings]));
+  kids.push(strip([...settingsFor(b, run), ["answered", run.answered || run.date], ...extraSettings]));
   if (run.notice) kids.push(h("p", { class: "note", text: run.notice }));
   if (run.status) kids.push(h("p", { class: "note", text: `In progress. ${run.status}` }));
   for (const sid of res.order.filter(s => pending(run, s) && !run.status)) kids.push(h("p", { class: "note", text: `† ${name(sid)}: ${pending(run, sid)}` }));
@@ -612,7 +630,7 @@ function accuracyView(run, res, bench) {
   panel.append(legend(ids, `95% interval (${accMethod})`, convs.length ? [h("span", {}, h("span", { style: { display: "inline-block", width: "2px", height: "8px", background: "var(--axis)" }, "aria-hidden": "true" }), `one tick per conversation (${convs.length})`)] : []));
   const value = (sid, v) => [pct(v.pct), " ", h("small", { text: kn(v) }), chars && res.systems[sid].chars != null ? h("small", { text: ` · ${num(res.systems[sid].chars)} ch` }) : null];
   panel.append(h("div", { class: "sub" }, h("h4", {}, "All questions ", h("span", { class: "muted", text: `· n = ${num(first.overall.n)}${chars ? " · ch: mean characters of retrieved memories per question" : ""}` })),
-    dotPlot({ ids, get: s => res.systems[s].overall, run, bench, lo, hi, method: accMethod, value, title: `${b.name}, all questions`,
+    dotPlot({ ids, get: s => res.systems[s].overall, run, bench, lo, hi, method: accMethod, value, title: `${b.name}, all questions`, chars: s => res.systems[s].chars,
       units: convs.length ? s => Object.values(res.systems[s].per_conversation || {}).map(v => v.pct) : null })));
   if (b.categories.length) {
     const ns = b.categories.map(c => first.categories[String(c.id)]?.n);
@@ -648,7 +666,7 @@ function accuracyView(run, res, bench) {
         ...ids.map(s => { const v = res.systems[s].per_conversation?.[cv]; return h("td", { class: "n" }, pct(v?.pct), v ? h("span", { class: "iv", text: kn(v) }) : null); }))));
     panel.append(details(`By conversation (${convs.length})`, t));
   }
-  panel.append(provenance(run, res));
+  panel.append(provenance(run, res, bench));
   return panel;
 }
 
@@ -659,7 +677,7 @@ function ingestView(run, res, bench) {
   const allv = Object.values(res.ingests).flat().flatMap(r => [r.first?.pct, r.second?.pct]).filter(v => v != null);
   const L = Math.trunc(Math.min(...allv) / 10) * 10, H = Math.ceil(Math.max(...allv) / 10) * 10;      // shares are positive
   panel.append(h("div", { class: "legend" }, h("span", {}, h("span", { class: "mk", style: { color: "var(--muted)" }, "aria-hidden": "true" }), `first ingest (${first.short || first.kind}, ${first.date})`),
-    h("span", {}, h("span", { class: "mk ring", style: { color: "var(--muted)" }, "aria-hidden": "true" }), `second ingest (${run.date})`),
+    h("span", {}, h("span", { class: "mk ring", style: { color: "var(--muted)" }, "aria-hidden": "true" }), `second ingest (${run.date}; the ring marks the second ingest here, not a variant)`),
     h("span", { class: "muted", text: "Value: first → second (change in points, from the counts)" })));
   const grid = h("div", { class: "smalls" });
   for (const sid of res.order) {
@@ -689,7 +707,7 @@ function ingestView(run, res, bench) {
   const rows = res.order.flatMap(sid => (res.ingests[sid] || []).map(r => h("tr", {}, nameTd(sid, run), h("td", { class: "mono", text: r.key }), cellTd(r.first), cellTd(r.second), h("td", { class: "n", text: pts(r.diff) }))));
   panel.append(details("Table of these numbers", table(head, rows)));
   const pt = pairedTable(run, res, bench); if (pt) panel.append(pt);
-  panel.append(provenance(run, res));
+  panel.append(provenance(run, res, bench));
   return panel;
 }
 
@@ -703,8 +721,8 @@ function budgetsView(comp, bench) {
   const grid = h("div", { class: "smalls" });
   for (const r of runs) {
     const res = DATA.results[r.id];
-    grid.append(h("div", { class: "card" }, h("h4", {}, r.short || r.kind, " ", h("span", { class: "muted small", text: `· ${r.date}` })),
-      dotPlot({ ids, get: s => res.systems[s]?.overall, run: r, bench, lo, hi, method: accMethod, groups: false, title: r.short,
+    grid.append(h("div", { class: "card" }, h("h4", {}, r.short || r.kind, " ", h("span", { class: "muted small", text: `· answered ${(r.answered || r.date).split(" (")[0]}` })),
+      dotPlot({ ids, get: s => res.systems[s]?.overall, run: r, bench, lo, hi, method: accMethod, groups: false, title: r.short, chars: s => res.systems[s]?.chars,
         value: (s, v) => [pct(v.pct), " ", h("small", { text: res.systems[s].chars != null ? `${num(res.systems[s].chars)} ch` : "" })] })));
   }
   panel.append(grid, h("p", { class: "howto", text: "ch: mean characters of retrieved memories per question, date labels included, measured from the answer rows. Each panel is the overall share graded correct of the view named above it; open a view for its categories and paired comparisons." }));
@@ -724,33 +742,45 @@ function benchSection(bench) {
   views.sort((x, y) => GROUP_ORDER.indexOf(x.group) - GROUP_ORDER.indexOf(y.group));
   const panelBox = h("div");
   let current = views[0]?.id;
+  /* the buttons are built once; choosing a view updates aria-pressed in place and redraws only the panel, so keyboard
+     focus stays on the button that was pressed */
   const picker = h("div", { class: "views", role: "group", "aria-label": `${b.name} views` });
-  const render = () => {
-    picker.replaceChildren();
-    for (const g of GROUP_ORDER) {
-      const vs = views.filter(v => v.group === g); if (!vs.length) continue;
-      picker.append(h("span", { class: "grp", text: g }));
-      for (const v of vs) {
-        const btn = h("button", { type: "button", "aria-pressed": String(v.id === current), text: v.label });
-        btn.addEventListener("click", () => { current = v.id; render(); });
-        picker.append(btn);
-      }
+  const buttons = new Map();
+  for (const g of GROUP_ORDER) {
+    const vs = views.filter(v => v.group === g); if (!vs.length) continue;
+    picker.append(h("span", { class: "grp", text: g }));
+    for (const v of vs) {
+      const btn = h("button", { type: "button", "aria-pressed": String(v.id === current), text: v.label });
+      btn.addEventListener("click", () => select(v.id));
+      buttons.set(v.id, btn);
+      picker.append(btn);
     }
+  }
+  const draw = () => {
     const v = views.find(v => v.id === current);
     panelBox.replaceChildren(!v ? h("p", { class: "muted", text: "No results yet." }) : v.comp ? budgetsView(v.comp, bench)
       : v.run.format === "halumem" ? halumemView(v.run, DATA.results[v.id]) : v.run.compare_to ? ingestView(v.run, DATA.results[v.id], bench) : accuracyView(v.run, DATA.results[v.id], bench));
   };
+  function select(id) {
+    if (id === current && panelBox.firstChild) return;
+    current = id;
+    for (const [vid, btn] of buttons) btn.setAttribute("aria-pressed", String(vid === current));
+    draw();
+  }
+  for (const v of views) VIEW_SELECT[v.id] = () => { select(v.id); return sec; };
   if (views.length > 1) sec.append(picker);
   sec.append(panelBox);
   const want = decodeURIComponent(location.hash.slice(1));
   if (views.some(v => v.id === want)) current = want;
-  render();
+  for (const [vid, btn] of buttons) btn.setAttribute("aria-pressed", String(vid === current));
+  draw();
 }
+const VIEW_SELECT = {};
 
 /* ---------------------------------------------------------------- HaluMem */
 const HM_METRICS = [["recall(all)", "Recall of memory points", "Points fully captured in what the system stored"],
   ["weighted_recall(all)", "Weighted recall", "By importance; half credit for a partial capture"],
-  ["target_accuracy(all)", "Precision of stored memories", "Stored memories that match a point, graded accurate; 25% sample"],
+  ["target_accuracy(all)", "Precision of stored memories", "Stored memories that match a point, graded accurate; about 25% sample"],
   ["interference_accuracy(all)", "Interference points kept out", "Points that should not be stored and were not"]];
 const OUT_CLASS = { Correct: "o-correct", Hallucination: "o-hall", Omission: "o-omit", Other: "o-other", rest: "o-rest" };
 const OUT_NAME = { Correct: "Correct", Hallucination: "Hallucination", Omission: "Omission", Other: "Other", rest: "Unreadable or outside the authors' labels (counted as not correct)" };
@@ -805,15 +835,18 @@ function halumemView(run, res) {
   const grid1 = h("div", { class: "smalls" });
   for (const [key, title, def] of HM_METRICS) {
     const dens = [...new Set(scored.map(s => res.systems[s].stage1[key]?.n))];
-    grid1.append(h("div", { class: "card" }, h("h4", {}, title, " ", dens.length === 1 ? h("span", { class: "muted mono small", text: `of ${num(dens[0])}` }) : null), h("p", { class: "def", text: def }),
+    const points = res.systems[scored[0]]?.stage1["recall(all)"]?.n;
+    const head = dens.length !== 1 ? null : key === "weighted_recall(all)" ? `${num(points)} points, weight ${num(dens[0])}` : `of ${num(dens[0])}`;
+    grid1.append(h("div", { class: "card" }, h("h4", {}, title, " ", head ? h("span", { class: "muted mono small", text: head }) : null), h("p", { class: "def", text: def }),
       dotPlot({ ids, get: s => res.systems[s] ? res.systems[s].stage1[key] : { status: "running, not scored yet" }, run, bench: "halumem", lo, hi, method: hmMethod, groups: false, title,
         units: s => res.systems[s]?.stage1[key]?.users.map(u => u[2]), note: s => run.row_notes?.[s] ? "verbatim storage" : null })));
   }
   s1.append(grid1);
-  s1.append(h("p", { class: "howto", text: `Stored items judged for precision (25% sample of everything stored over all sessions): ${scored.map(s => `${name(s)} ${num(res.systems[s].judged)}, of which ${num(res.systems[s].target_memories)} match a memory point`).join("; ")}. Weighted recall and precision use half credit, so their counts can end in .5.` }));
+  const s1n = res.systems[scored[0]]?.stage1;
+  s1.append(h("p", { class: "howto", text: `Items judged for precision (a stable hash sample of about 25% of everything extracted over the run; Methods › Conditions): ${scored.map(s => `${name(s)} ${num(res.systems[s].judged)}, of which ${num(res.systems[s].target_memories)} match a memory point`).join("; ")}. Weighted recall is an importance-weighted sum over the ${num(s1n?.["recall(all)"]?.n)} memory points: each point counts by its importance (together they weigh ${num(s1n?.["weighted_recall(all)"]?.n)}), and a partial capture gets half credit. Precision gives half credit for a partly accurate memory. So these numerators and denominators can have fractions.` }));
   const s1rows = ids.filter(s => res.systems[s]).map(s => h("tr", {}, nameTd(s, run), ...HM_METRICS.map(([k]) => cellTd(res.systems[s].stage1[k])),
     h("td", { class: "n", text: num(res.systems[s].judged) })));
-  s1.append(details("Table of these numbers", table([["System"], ...HM_METRICS.map(([, t]) => [t, 1]), ["Items judged (25% sample)", 1]], s1rows,
+  s1.append(details("Table of these numbers", table([["System"], ...HM_METRICS.map(([, t]) => [t, 1]), ["Items judged (about 25% sample)", 1]], s1rows,
     "Each cell: pooled rate; numerator / denominator; 95% interval over users.")));
   s1.append(details("Per user", ...HM_METRICS.map(([k, t]) => userTable(ids, run, res, t, s => s.stage1[k]))));
   panel.append(s1);
@@ -856,22 +889,22 @@ function halumemView(run, res) {
         h("td", { class: "n", text: `${num(p.only_a)} / ${num(p.only_b)}` }), h("td", { class: "n", text: num(p.n) })));
     }
     const sig = res.meta?.significance || {};
+    const nOut = new Set(P.map(p => p.outcome)).size, nPairs = new Set(P.map(p => `${p.a}|${p.b}`)).size;
     panel.append(h("div", { class: "sub" }, h("h3", { text: "Paired comparisons" }),
-      h("p", { class: "small", text: `Every pair of scored systems on each outcome, A before B in the page's order: A − B in points on the items both have, its 95% interval (${P[0].method}), how many users had the higher rate on each side, the exact sign-flip p over users and its Holm adjustment. Holm family: ${sig.holm_family || "every comparison in the table"}. With ${res.users.length} users a sign-flip p is at least 2/2^${res.users.length} (${sig.min_attainable_p != null ? sig.min_attainable_p.toPrecision(3) : (2 / 2 ** res.users.length).toPrecision(3)}). Items only A / only B: items where the outcome holds for one system only (weighted recall: a higher item score), counted as if items were independent; for reference.` }),
+      h("p", { class: "small", text: `Every pair of scored systems on each outcome, A before B in the page's order: A − B in points on the items both have, its 95% interval (${P[0].method}, unadjusted), how many users had the higher rate on each side, the exact sign-flip p over users and its Holm adjustment over all ${P.length} tests in this table (${plural(nPairs, "system pair", "system pairs")} × ${nOut} outcomes). With ${res.users.length} users a sign-flip p is at least 2/2^${res.users.length} (${sig.min_attainable_p != null ? sig.min_attainable_p.toPrecision(3) : (2 / 2 ** res.users.length).toPrecision(3)}). The interval and the sign-flip test are computed separately and can disagree. Items only A / only B: items where the outcome holds for one system only (weighted recall: a higher item score), counted as if items were independent; for reference.` }),
       table([["A"], ["B"], ["A − B (points)", 1], ["95% interval", 1], ["Users higher, A / B", 1], ["Sign-flip p", 1], ["Holm p", 1], ["Items only A / only B", 1], ["Items", 1]], rows)));
   }
-  const notes = scored.flatMap(s => res.systems[s].notes.map(t => `${name(s)}: ${t}`));
-  if (notes.length) panel.append(details(`Report notes (${notes.length})`, h("ul", { class: "small" }, ...notes.map(t => h("li", { text: t })))));
   panel.append(provenanceHM(run, res));
   return panel;
 }
 function provenanceHM(run, res) {
   const rep = DATA.reports.find(r => r.path === run.report), m = res.meta || {};
+  const notes = res.order.flatMap(s => res.systems[s].notes.map(t => `${name(s)}: ${t}`));
   const rows = [["Report", rep ? `${rep.path} · SHA-256 ${rep.sha256} · ${rep.git}` : run.report], ["Built from", DATA.build?.commit ? `commit ${DATA.build.commit} (${DATA.build.branch})` : "–"],
-    ["Clustering (report)", m.clustering ? `${m.clustering.unit} (${m.clustering.users}): ${m.clustering.note}` : "–"],
-    ["Tests (report)", m.significance ? [m.significance.test, m.significance.intervals, m.significance.discordant].filter(Boolean).join(" · ") : "–"]];
+    ["Answered", run.answered || run.date], ["Clustering unit", clusterText(m.clustering) || "–"],
+    rawWording(m, notes.map(t => `note, ${t}`))].filter(Boolean);
   const runRows = res.order.map(s => h("tr", {}, nameTd(s, run), h("td", { class: "mono small", text: res.systems[s].runs.join(", ") }), h("td", { class: "n", text: res.systems[s].accuracy_sample })));
-  return details("Source and settings", h("dl", { class: "kv small" }, ...rows.flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { class: k === "Report" ? "mono small" : null, text: v })])),
+  return details("Source and settings", h("dl", { class: "kv small" }, ...rows.flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { class: k === "Report" || k === RAW_LABEL ? "mono small raw" : null, text: v })])),
     table([["System"], ["Result runs (results/halumem/…)"], ["Precision sample", 1]], runRows));
 }
 
@@ -904,21 +937,32 @@ for (const id of ["locomo", "longmemeval", "halumem"]) benchSection(id);
 (function methods() {
   const M = $("#methods-body"), P = Object.fromEntries(DATA.protocol.map(p => [p.label, p.value]));
   const stat = h("ul", {}, ...["Accuracy and intervals", "Paired comparisons"].filter(k => P[k]).map(k => h("li", {}, h("b", { text: `${k}. ` }), P[k])));
+  /* each benchmark's clustering and tests in plain words, with the numbers read from its main report (the report's own
+     wording is in each view's Source and settings) */
+  const PLAIN = {
+    locomo: (res, m) => { const G = m.clustering.conversations, s = m.significance || {};
+      return `Clustering unit: the conversation (${G}). The questions of a conversation share one store and one ingest, so they are not independent; the Wilson intervals and the McNemar p treat questions as independent and overstate precision. Paired test: an exact two-sided sign-flip test over the ${G} conversations (all ${num(2 ** G)} ways of flipping the signs of the per-conversation differences in questions graded correct), Holm-adjusted over the pairs of each view; its p is at least 2/${num(2 ** G)} (${pval(s.min_attainable_p)}), so ${pval(s.min_attainable_p_holm)} after Holm over the ${res.paired.length} pairs of the 6,000-character view. Interval for a difference: a bootstrap over the conversations, unadjusted; it can disagree with the sign-flip test.`; },
+    longmemeval: (res, m) => `Clustering unit: the question. Each question is its own store (one ingest per question), so questions are treated as independent. Paired test: exact McNemar, Holm-adjusted over all ${m.holm_family?.tests ?? res.paired.length} pairs of complete systems in the view, variants included. Interval for a difference: a paired bootstrap over questions, unadjusted.`,
+    halumem: (res, m) => { const U = m.clustering.users, nOut = new Set(res.paired.map(p => p.outcome)).size, nPairs = new Set(res.paired.map(p => `${p.a}|${p.b}`)).size;
+      return `Clustering unit: the user (${U}). A user's questions, updates and memory points all come from one store built over that user's sessions, so items within a user are not independent. Rates: a percentile bootstrap over users (10,000 resamples), unadjusted. Paired test: an exact two-sided sign-flip test over the ${U} users, Holm-adjusted over all ${res.paired.length} tests (${plural(nPairs, "system pair", "system pairs")} × ${nOut} outcomes); its p is at least 2/2^${U} (${m.significance?.min_attainable_p != null ? m.significance.min_attainable_p.toPrecision(3) : (2 / 2 ** U).toPrecision(3)}). Interval for a difference: a paired bootstrap over users, unadjusted.`; },
+  };
   for (const [bench, run] of [["locomo", "locomo-eq6000-2026-10-04"], ["longmemeval", "longmemeval-lme120-2026-10-08"], ["halumem", hmRun?.id]]) {
-    const m = DATA.results[run]?.meta; if (!m?.clustering) continue;
-    stat.append(h("li", {}, h("b", { text: `${BENCH[bench].name}, as its report states. ` }), `Clustering unit: ${m.clustering.unit}. ${cap(m.clustering.note)}.`,
-      m.significance ? ` ${typeof m.significance === "string" ? m.significance : [m.significance.test, m.significance.holm_family && `Holm family: ${m.significance.holm_family}`].filter(Boolean).join(". ")}.` : "",
-      m.holm_family ? ` Holm family: ${m.holm_family.tests} tests (${m.holm_family.note}).` : ""));
+    const res = DATA.results[run], m = res?.meta; if (!m?.clustering) continue;
+    stat.append(h("li", {}, h("b", { text: `${BENCH[bench].name}. ` }), PLAIN[bench](res, m)));
   }
   M.append(details("Statistics: intervals and paired tests", stat));
   M.append(details("Run-to-run variation (second ingest)", h("p", { text: P["Run-to-run variation"] || "" }), h("p", { class: "small" }, "Per conversation: LoCoMo › Checks › Second ingest (", h("a", { href: "#locomo", text: "LoCoMo" }), ").")));
   const shared = DATA.protocol.filter(p => !["Accuracy and intervals", "Paired comparisons", "Run-to-run variation"].includes(p.label));
   M.append(details("Shared settings", h("dl", { class: "kv" }, ...shared.flatMap(p => [h("dt", { text: p.label }), h("dd", { text: p.value })]))));
   const BN = id => id === "all" ? "all" : BENCH[id]?.name || id;
+  const sysCell = c => { if (c.system === "all") return h("td", { text: "every system" });
+    const td = nameTd(c.system, null), also = (c.applies_to || []).filter(s => s !== c.system);
+    if (also.length) td.append(h("span", { class: "iv", text: `and its variant${also.length > 1 ? "s" : ""}: ${also.map(s => SYS[s]?.short || name(s)).join(", ")}` }));
+    return td; };
   const ct = table([["ID"], ["System"], ["Benchmark"], ["Condition"], ["Scope"], ["Ref"]], DATA.conditions.map(c => h("tr", { id: `cond-${c.id}` },
-    h("td", { class: "mono", text: c.id }), c.system === "all" ? h("td", { text: "every system" }) : nameTd(c.system, null), h("td", { text: BN(c.benchmark) }),
+    h("td", { class: "mono", text: c.id }), sysCell(c), h("td", { text: BN(c.benchmark) }),
     h("td", { class: "small", text: c.text }), h("td", { class: "small", text: c.scope }), h("td", { class: "mono small", text: c.ref || "–" }))));
-  const cd = details(`Conditions: known differences in how systems were run (${DATA.conditions.length})`, h("p", { class: "small muted", text: "IDs appear beside system names in the charts of the benchmark they concern (and in every benchmark for “all”). Ref: decision in the benchmark session note." }), ct);
+  const cd = details(`Conditions: known differences in how systems were run (${DATA.conditions.length})`, h("p", { class: "small muted", text: "IDs appear beside system names in the charts of the benchmark they concern (and in every benchmark where the benchmark is “all”). A condition on a system also applies to its variants, listed beneath the system's name, unless the condition leaves them out; conditions on every system are listed here only. Ref: decision in the benchmark session note." }), ct);
   cd.id = "methods-conditions";
   M.append(cd);
   M.append(details(`Known data issues (${DATA.known_issues.length})`, h("ul", {}, ...DATA.known_issues.map(k => h("li", {}, h("b", { text: `${BN(k.benchmark)}. ` }), k.text, k.ref ? h("span", { class: "muted mono small", text: ` (${k.ref})` }) : null)))));
@@ -927,12 +971,33 @@ for (const id of ["locomo", "longmemeval", "halumem"]) benchSection(id);
     h("td", { class: "small", text: r.group ? `${BENCH[r.benchmark].name} › ${r.group} › ${r.short || r.kind}` : r.shown_as || "–" }), h("td", { class: "mono small", text: r.report || "running" }))));
   const repT = table([["Report file"], ["SHA-256 (first 12)", 1], ["Git"], ["Shown in"]], DATA.reports.map(r => h("tr", {},
     h("td", { class: "mono small", text: r.path }), h("td", { class: "n small", text: r.sha256 }), h("td", { class: "small", text: r.git }),
-    h("td", { class: "small", text: r.runs.length ? r.runs.map(id => RUN[id]?.short || id).join(", ") : `not shown${r.note ? `: ${r.note}` : ""}` }))));
+    h("td", { class: "small", text: r.runs.length ? r.runs.map(id => RUN[id]?.short || id).join(", ") + (r.note ? `; ${r.note}` : "") : `not shown${r.note ? `: ${r.note}` : ""}` }))));
   M.append(details("Run history and report files", h("p", { class: "small muted", text: "Every run in the registry, where it is shown, and every report file in benchmark/reports with its hash and whether it is committed as read when this page was built." }), runsT, repT));
-  M.append(details("Colours and accessibility", h("p", { class: "small", text: "Memory systems take five hues in a fixed order (Hindsight, Mem0, OpenViking, EverOS, FALDA), checked for colour-blind separation between neighbouring rows and for at least 3:1 contrast against the chart background in both themes; plain-retrieval baselines are one grey, the reference is drawn in ink, and HaluMem outcomes use neutral greys and a hatch. Each mark has its system's name in text beside it, every value is printed, and every chart has a table." })));
+  M.append(details("Colours and accessibility", h("p", { class: "small", text: "Memory systems take five hues in a fixed order (Hindsight, Mem0, OpenViking, EverOS, FALDA), checked for colour-blind separation between neighbouring rows and for at least 3:1 contrast against the chart background in both themes; plain-retrieval baselines are one grey, the reference is drawn in ink, and HaluMem outcomes use neutral greys and a hatch. Each mark has its system's name in text beside it, and every value is in a table." })));
 })();
 
 /* ---------------------------------------------------------------- glossary, change log */
 $("#glossary-list").append(...DATA.glossary.flatMap(([t, d]) => [h("dt", { text: t }), h("dd", { text: d })]));
 $("#change-log").append(...[...DATA.change_log].sort((a, b) => b.date.localeCompare(a.date)).map(c => h("li", {}, h("span", { class: "mono small muted", text: c.date }), h("span", { text: c.text }))));
+
+/* ---------------------------------------------------------------- links into collapsed parts
+   A link to an element inside a closed <details> (Methods › Conditions, a condition's row, a view) opens every <details>
+   around it and scrolls to it: on load, on every hash change, and on a click on a link to the current hash (which fires
+   no hashchange). A view's ID selects that view in its section. */
+function reveal(id) {
+  if (!id) return false;
+  const sec = VIEW_SELECT[id]?.();
+  const el = document.getElementById(id) || sec;
+  if (!el) return false;
+  for (let d = el.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true;
+  el.scrollIntoView({ block: "start" });
+  return true;
+}
+const hashId = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; } };
+window.addEventListener("hashchange", () => reveal(hashId()));
+document.addEventListener("click", e => {
+  const a = e.target.closest?.('a[href^="#"]');
+  if (a && decodeURIComponent(a.getAttribute("href").slice(1)) === hashId()) { e.preventDefault(); reveal(hashId()); }
+});
+if (location.hash) reveal(hashId());
 </script>

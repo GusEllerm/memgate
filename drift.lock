@@ -103,12 +103,12 @@ sig = "c18f0089bffe34b1"
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/site/registry.json"
-sig = "94839ffdab5f4f41"
+sig = "662b27ce9b1dc436"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/site/template-v2.html"
-sig = "d5be36fa37cd5d3b"
+sig = "b091ed46032cd6d2"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
@@ -197,8 +197,13 @@ sig = "5d150c7d840264d4"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
+target = "benchmark/src/smbench/site/build.py#conditions_v2"
+sig = "259b2147974bcbad"
+
+[[bindings]]
+doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/src/smbench/site/build.py#hm_pairs"
-sig = "5b9d30c4038be094"
+sig = "fe7b584fa81cd808"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
@@ -213,12 +218,12 @@ sig = "d12c9eae322dd6de"
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/src/smbench/site/build.py#normalise_v2"
-sig = "febe7229189ccd04"
+sig = "ef5f34a086ba4c35"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/src/smbench/site/build.py#page_data_v2"
-sig = "bf9ec5d43cafbc6d"
+sig = "5817e44215a7cf16"
 
 [[bindings]]
 doc = "docs/vault/Modules/HaluMem Harness.md"

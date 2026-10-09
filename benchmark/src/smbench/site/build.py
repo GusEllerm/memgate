@@ -17,9 +17,10 @@ The page shows data and how it was produced, not conclusions. What this module g
 - paired comparisons are kept in either report form (a list of pairs, or one dict), oriented by registry order.
 
 The redesigned page (site/template-v2.html, whose placeholder is __DATA_V2__) is built by `page_data_v2`: the same
-data with the registry's "v2" key merged over it (system groups, plain benchmark introductions, conditions,
-characters per question, the OpenViking summary variant, HaluMem), HaluMem reports (`normalise_halumem`) and
-provenance (report hashes and git state). `page_data` drops the "v2" key, so the current page is unchanged.
+data with the registry's "v2" key merged over it (system groups, plain benchmark introductions, conditions with the
+variants they also apply to, characters per question, HaluMem, glossary and protocol edits), HaluMem reports
+(`normalise_halumem`) and provenance (report hashes and git state). `page_data` drops the "v2" key, so the current
+page is unchanged.
 """
 
 from __future__ import annotations
@@ -245,7 +246,8 @@ def _outcomes(counts: dict, n: int, labels: tuple) -> list[dict]:
 
 def hm_pairs(report: dict, resolve, rank) -> list[dict]:
     """HaluMem's paired tests (system pair x outcome), oriented by registry order. The difference is recomputed from
-    the per-user sums when both systems have every item (as the report's statistic is), so it is rounded once."""
+    the per-user sums when both systems have every item (as the report's statistic is), so it is rounded once; the
+    interval bounds are the report's (stored to 4 decimals), here only converted to percent and rounded to one decimal."""
     out = []
     for e in report.get("paired") or []:
         ka, kb = e["systems"]
@@ -323,8 +325,9 @@ def normalise_v2(run: dict, benchmark: dict, variants: list[dict], order: dict[s
         elif benchmark["id"] == "locomo" and prefix:              # aggregate.py reads results/locomo/<prefix>-<system>-conv-*
             name, _, own = key.partition("@")
             s["runs"] = [f"{own or prefix}-{name}"]
+    # the report's `overall_is` is left out: the registry states how the overall is computed (benchmark settings)
     res["meta"] = {k: report[k] for k in ("clustering", "significance", "holm_family", "budget", "k", "answer_model", "judge_model",
-                                          "overall_is", "prefix", "prefixes", "subsets", "questions") if k in report}
+                                          "prefix", "prefixes", "subsets", "questions") if k in report}
     return res
 
 
@@ -356,6 +359,39 @@ def diff_axes(runs: list[dict], results: dict) -> dict[str, list[float]]:
     return out
 
 
+def conditions_v2(conditions: list[dict], systems: list[dict], ran_on: dict[str, set[str]] | None = None) -> list[dict]:
+    """The overlay's conditions numbered C1, C2, … in order. A condition on a system also applies to that system's
+    variants, unless its `not_for` lists them or the variant has no run on the condition's benchmark (`ran_on`:
+    system id -> benchmarks it is shown or expected on); `applies_to` holds every system id the condition is shown
+    beside ("all" for a condition on every system, which is listed in Methods only)."""
+    variants: dict[str, list[str]] = {}
+    for s in systems:
+        if s.get("parent"):
+            variants.setdefault(s["parent"], []).append(s["id"])
+    out = []
+    for i, c in enumerate(conditions, 1):
+        sid, skip, bench = c["system"], set(c.get("not_for", [])), c["benchmark"]
+        unknown = skip - set(variants.get(sid, []))
+        if unknown:
+            raise ValueError(f"condition C{i}: not_for names {sorted(unknown)}, which are not variants of {sid!r}")
+        ran = (lambda v: True) if ran_on is None or bench == "all" else (lambda v: bench in ran_on.get(v, set()))
+        applies = "all" if sid == "all" else [sid, *(v for v in variants.get(sid, []) if v not in skip and ran(v))]
+        out.append({"id": f"C{i}", **c, "applies_to": applies})
+    return out
+
+
+def _by_key(entries: list, edits: list, key) -> list:
+    """Entries with each edit replacing the entry of the same key in place, or appended when the key is new."""
+    out, index = list(entries), {key(e): i for i, e in enumerate(entries)}
+    for e in edits:
+        if key(e) in index:
+            out[index[key(e)]] = e
+        else:
+            index[key(e)] = len(out)
+            out.append(e)
+    return out
+
+
 def page_data_v2() -> dict:
     registry = json.loads((SITE / "registry.json").read_text())
     v2 = registry.pop("v2")
@@ -384,13 +420,24 @@ def page_data_v2() -> dict:
     for path in sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "reports").glob("*.json")):
         note = notes.get(path) or next((t for k, t in notes.items() if "/" not in k and Path(path).name.startswith(k)), None)
         reports.append({**_file_state(path), "runs": shown.get(path, []), "note": note})
+    ran_on: dict[str, set[str]] = {}                     # system id -> benchmarks it has results on or is expected on
+    for r in runs:
+        for sid in [*(results[r["id"]]["systems"] if r["id"] in results else []), *r.get("expected", [])]:
+            ran_on.setdefault(sid, set()).add(r["benchmark"])
+    protocol = [dict(p) for p in registry["protocol"]]
+    for label, value in v2.get("protocol_edits", {}).items():
+        hits = [p for p in protocol if p["label"] == label]
+        if len(hits) != 1:
+            raise ValueError(f"protocol_edits: {label!r} matches {len(hits)} entries")
+        hits[0]["value"] = value
     extras = {k: v for k, v in v2.items() if k not in {"systems", "systems_add", "variants_add", "benchmarks", "runs", "runs_add",
-                                                      "change_log_edits", "report_notes", "published", "glossary_add", "_note"}}
-    return {**registry, **extras, "status": v2.get("status", registry["status"]),
+                                                      "change_log_edits", "report_notes", "published", "glossary_add",
+                                                      "protocol_edits", "conditions", "_note"}}
+    return {**registry, **extras, "status": v2.get("status", registry["status"]), "protocol": protocol,
             "systems": systems, "variants": variants, "benchmarks": benchmarks, "runs": runs, "change_log": change_log,
             "published": [{**p, **v2.get("published", {}).get(p["source"], {})} for p in registry["published"]],
-            "glossary": registry["glossary"] + v2.get("glossary_add", []),
-            "conditions": [{"id": f"C{i}", **c} for i, c in enumerate(v2.get("conditions", []), 1)],
+            "glossary": _by_key(registry["glossary"], v2.get("glossary_add", []), key=lambda g: g[0]),   # same term: replaced
+            "conditions": conditions_v2(v2.get("conditions", []), systems, ran_on),
             "results": results, "order": order, "axes": axes({"benchmarks": benchmarks, "runs": runs}, results),
             "diff_axes": diff_axes(runs, results), "reports": reports,
             "build": {"commit": _git("rev-parse", "--short", "HEAD"), "branch": _git("rev-parse", "--abbrev-ref", "HEAD"),

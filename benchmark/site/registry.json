@@ -796,7 +796,7 @@
  "v2": {
   "_note": "Additions for the redesigned page (site/template-v2.html), merged over the keys above by build.page_data_v2(). The current page (site/template.html) does not read this key: build.page_data() drops it. Per-id maps (systems, benchmarks, runs) add or replace fields of the entry with that id; *_add lists add entries. Every number here comes from a report, the datasets, or the answer rows (see each field's note).",
   "heading": "Memory systems on long-conversation benchmarks: what was measured and how",
-  "lede": "Memory systems, plain-retrieval baselines and a no-retrieval reference store the same long conversations and answer the same questions under one shared protocol. This page shows the measurements and how they were made. Data collection is still going on, so the page draws no conclusions.",
+  "lede": "Memory systems, plain-retrieval baselines and a no-retrieval reference store the same long conversations and answer the same questions under one shared protocol. The page shows measurements and how they were made, not conclusions. Data collection is still going on.",
   "status": [
    {
     "benchmark": "locomo",
@@ -806,7 +806,7 @@
    {
     "benchmark": "longmemeval",
     "state": "subset",
-    "text": "120 of 500 questions"
+    "text": "120 of 500 questions; 8 systems and 2 variants scored, FALDA's 3 re-asked answers included"
    },
    {
     "benchmark": "halumem",
@@ -868,7 +868,7 @@
    "openviking": {
     "group": "memory",
     "keeps": "Typed memory files (entities, events, preferences, profile) per conversation.",
-    "notes": "Run with its own LoCoMo importer's settings: one OpenViking session per conversation session, memories written per conversation. Its peer ID is the conversation's ID (conv-26 and so on; on LongMemEval the question's ID), which names no speaker. Every turn is sent as role=user, on LongMemEval too (D63). Search returns whole memory files: an event file holds its summary and then the chat log it was extracted from. Chat log (the text under each '# <date> ChatLog:' heading) is 38% of the characters it returned in the 6,000-character LoCoMo view and 61% on LongMemEval's 120 questions. 5–45% of its LoCoMo items carry no date (entity and profile records, D53). A second rendering with events as their summary only (the first tier of OpenViking's own context assembler) has been answered from the same stores on LongMemEval (120 questions) and LoCoMo (1,540 questions) (2026-10-09); the LoCoMo rendering is shown as the variant 'OpenViking, events as summaries', the LongMemEval one will be shown with a later regeneration of that report."
+    "notes": "Run with its own LoCoMo importer's settings: one OpenViking session per conversation session, memories written per conversation. Its peer ID is the conversation's ID (conv-26 and so on; on LongMemEval the question's ID, on HaluMem the user's), which names no speaker. Every turn is sent as role=user, on LongMemEval and HaluMem too (D63). Search returns whole memory files: an event file holds its summary and then the chat log it was extracted from. Chat log (the text under each '# <date> ChatLog:' heading) is 38% of the characters it returned in the 6,000-character LoCoMo view and 61% on LongMemEval's 120 questions (D108). LoCoMo: items with no date label (entity, profile and preference records), as a share of its items per conversation: 8–50% in the 6,000-character view, 21–56% at 2,500 characters, 10–52% at 5,000 (date labels not counted), 5–45% in first-20 lists and 3–41% with events as summaries (D53). A second rendering with events as their summary only (the first tier of OpenViking's own context assembler) was answered from the same stores on LoCoMo (1,540 questions) and LongMemEval (120 questions) on 2026-10-09 and is shown as the variant 'OpenViking, events as summaries' in both (D107, D109)."
    },
    "everos": {
     "group": "memory",
@@ -918,32 +918,13 @@
    },
    "memori": {
     "group": "notrun"
+   },
+   "openviking-summary": {
+    "group": "memory",
+    "short": "events as summaries",
+    "keeps": "The same stores; each event file shown as its summary only."
    }
   },
-  "systems_add": [
-   {
-    "id": "openviking-summary",
-    "name": "OpenViking, events as summaries",
-    "short": "events as summaries",
-    "parent": "openviking",
-    "slot": null,
-    "version": "openviking 0.4.23",
-    "group": "memory",
-    "family": "OpenViking's stores searched again, with each event file shown as its summary only, without the chat log beneath (the first tier of OpenViking's own context assembler).",
-    "keeps": "The same stores; each event file shown as its summary only.",
-    "role": "Variant",
-    "status": "benchmarked",
-    "url": "",
-    "notes": "LoCoMo: the same stores searched again (50 items) and answered at 6,000 characters on 2026-10-09 (D107). LongMemEval: answered on the same 120 questions; to be shown with a later regeneration of that report."
-   }
-  ],
-  "variants_add": [
-   {
-    "match": "openviking@ovsum",
-    "system": "openviking-summary",
-    "note": "Report keys starting with this prefix are OpenViking's summary rendering, shown as its own row."
-   }
-  ],
   "benchmarks": {
    "locomo": {
     "plain": "Questions about long chats between two people.",
@@ -1004,7 +985,7 @@
      ],
      [
       "judge prompt",
-      "this benchmark's own: a date inside the gold period counts"
+      "smbench's own: a date inside the gold period counts"
      ],
      [
       "clustering unit",
@@ -1027,7 +1008,8 @@
       ],
       "scope": "The same 1,540 questions under four ways of choosing the text each system hands the answer model. Each panel prints the share graded correct and the mean characters of retrieved memories per question (date labels included), measured from the answer rows; a row reads “not run” where a system has no run in that view."
      }
-    ]
+    ],
+    "note": "Category numbers are the dataset's. Categories 1 and 4 are named here by how many turns the evidence spans (multi-hop: category 1 averages 3.1 evidence turns; single-hop: the answer is in one turn), categories 2 and 3 by what they ask (temporal; open-domain, an inference beyond what was said). The Mem0 and Hindsight papers call category 1 \"single-hop\" and 4 \"open-domain\", and the Mem0 paper calls 3 \"multi-hop\"; published figures are matched by category number."
    },
    "longmemeval": {
     "plain": "Questions about one user's long history with a chat assistant. Some facts change over time, and some questions have no answer in the history.",
@@ -1089,7 +1071,7 @@
      ],
      [
       "overall",
-      "mean of the six types, not the official mix"
+      "mean of the six types, here equal to the plain share, not LongMemEval's official mix"
      ],
      [
       "store",
@@ -1121,7 +1103,7 @@
     "example": {
      "context": [
       [
-       "Memory point to keep",
+       "Memory point (updates an earlier one)",
        "Martin Mark is considering a career change due to the impact of his current role on his mental health."
       ],
       [
@@ -1146,7 +1128,7 @@
      {
       "id": "extraction",
       "title": "Stage 1 · What was stored",
-      "text": "After each session the store is listed and what is new is graded against that session's memory points: recall (points fully captured), weighted recall (weighted by importance, half credit for a partial capture), precision of the stored memories that match a point (graded on a fixed 25% sample of stored items, half credit for partly accurate), and interference points kept out of the store."
+      "text": "After each session the store is listed and what is new is graded against that session's memory points: recall (points fully captured), weighted recall (each point weighted by its importance, half credit for a partial capture), precision of the stored memories that match a point (graded on a stable hash sample of about 25% of everything extracted over the run, half credit for partly accurate), and interference points kept out of the store. What a listing holds differs by system (Methods › Conditions)."
      },
      {
       "id": "update",
@@ -1178,7 +1160,7 @@
      ],
      [
       "precision",
-      "graded on a fixed 25% sample of stored items"
+      "graded on a stable hash sample of about 25% of everything extracted over the run"
      ],
      [
       "verdicts outside the authors' labels",
@@ -1210,7 +1192,8 @@
     },
     "settings": {
      "retrieval": "ranked list cut to 6,000 characters, date labels included"
-    }
+    },
+    "answered": "2026-10-04 to 2026-10-07 (full context 2026-10-05, FALDA 2026-10-07)"
    },
    "locomo-eq2500-2026-10-04": {
     "group": "Other text budgets",
@@ -1227,7 +1210,8 @@
     },
     "settings": {
      "retrieval": "the stored 20-item lists cut to 2,500 characters"
-    }
+    },
+    "answered": "2026-10-04 to 2026-10-07 (FALDA 2026-10-07)"
    },
    "locomo-content5000-2026-10-05": {
     "group": "Other text budgets",
@@ -1245,7 +1229,8 @@
     },
     "settings": {
      "retrieval": "5,000 characters of memory text; date labels not counted"
-    }
+    },
+    "answered": "2026-10-05 to 2026-10-07 (FALDA 2026-10-07)"
    },
    "locomo-k20-2026-10-04": {
     "group": "Other text budgets",
@@ -1262,7 +1247,8 @@
     },
     "settings": {
      "retrieval": "each system's first 20 items, no character cut"
-    }
+    },
+    "answered": "2026-10-04 to 2026-10-07 (FALDA 2026-10-07)"
    },
    "locomo-rep2-2026-10-05": {
     "group": "Checks",
@@ -1297,7 +1283,9 @@
     },
     "settings": {
      "retrieval": "ranked list cut to 6,000 characters, date labels included"
-    }
+    },
+    "answered": "2026-10-04 to 2026-10-07 (FALDA and its science profile 2026-10-07)",
+    "reference": "falda"
    },
    "locomo-labels-2026-10-04": {
     "group": "Checks",
@@ -1346,17 +1334,19 @@
    "longmemeval-lme120-2026-10-08": {
     "group": "Main",
     "short": "120 questions",
-    "title": "LongMemEval: share graded correct, 120 questions, 6,000 characters of retrieved text per system"
+    "title": "LongMemEval: share graded correct, 120 questions, 6,000 characters of retrieved text per system",
+    "answered": "2026-10-04 to 2026-10-09 (the three draws as they were added, the last on 2026-10-08; FALDA's 3 re-asked questions and OpenViking's summary rendering 2026-10-09)"
    },
    "longmemeval-lme60-2026-10-07": {
     "group": "Earlier",
-    "short": "First 60 (2026-10-07)",
-    "title": "LongMemEval: the first 60 questions, as reported on 2026-10-07",
-    "notice": "An earlier snapshot: these 60 questions are part of the 120-question view.",
+    "short": "First 60 (two draws)",
+    "title": "LongMemEval: the first 60 questions (two draws), regenerated on 2026-10-09",
+    "notice": "An earlier snapshot, regenerated on 2026-10-09 with the same changes as the 120-question view (FALDA's re-asked 9ee3ecd6, OpenViking's summary rendering, Holm over 45 pairs); these 60 questions are part of the 120-question view.",
     "settings": {
      "questions": "60 of 500",
      "draws": "2 seeded (30, 30), 10 per type"
-    }
+    },
+    "answered": "2026-10-04 to 2026-10-09 (the two draws by 2026-10-07; FALDA's re-asked 9ee3ecd6 and OpenViking's summary rendering 2026-10-09)"
    },
    "longmemeval-lme5-2026-10-04": {
     "group": "Earlier",
@@ -1367,41 +1357,13 @@
      "questions": "30 of 500",
      "draws": "1 seeded (30), 5 per type"
     }
+   },
+   "locomo-ovsum6000-2026-10-09": {
+    "reference": "openviking",
+    "answered": "2026-10-04 to 2026-10-09 (full context 2026-10-05, FALDA 2026-10-07, events as summaries 2026-10-09)"
    }
   },
   "runs_add": [
-   {
-    "id": "locomo-ovsum6000-2026-10-09",
-    "benchmark": "locomo",
-    "date": "2026-10-09",
-    "kind": "OpenViking events as summaries, 6,000 characters",
-    "headline": false,
-    "report": "reports/locomo-ovsum6000-2026-10-09.json",
-    "format": "aggregate",
-    "group": "Checks",
-    "short": "OpenViking events as summaries",
-    "title": "LoCoMo: OpenViking's events shown as summaries, beside whole memory files, 6,000 characters",
-    "scope": "10 conversations, 1,540 questions. As the 6,000-character view, with OpenViking's stores also searched again (50 items) and each event file shown as its summary only, without the chat log beneath, then cut to 6,000 characters; shown directly beneath OpenViking. The other rows are the 6,000-character view's. One summary-rendering answer whose verdict the judge returned empty is counted as not correct (unjudged). Answered 2026-10-09 (D107).",
-    "wall_time": "-",
-    "requests": null,
-    "failed": null,
-    "tokens": "-",
-    "chars_per_question": {
-     "hindsight": 5925,
-     "mem0": 5923,
-     "openviking": 5952,
-     "openviking-summary": 5943,
-     "everos": 5987,
-     "falda": 5963,
-     "rag-plus": 5947,
-     "rag-rerank": 5879,
-     "rag": 5875,
-     "fullcontext": 88921
-    },
-    "settings": {
-     "retrieval": "ranked list cut to 6,000 characters, date labels included"
-    }
-   },
    {
     "id": "halumem-2026-10-09",
     "benchmark": "halumem",
@@ -1430,7 +1392,8 @@
     "wall_time": "-",
     "requests": null,
     "failed": null,
-    "tokens": "-"
+    "tokens": "-",
+    "answered": "2026-10-07 to 2026-10-09 (rag and Mem0 from 2026-10-07, OpenViking from 2026-10-08; interim, the other runs continue)"
    }
   ],
   "report_notes": {
@@ -1448,10 +1411,14 @@
    "reports/locomo-labels-2026-09-29.json": "the label-filter run against the 2026-09-28 Hindsight bank; replaced by the 2026-10-04 run",
    "reports/locomo-ragplus2-2026-10-04.json": "rag-plus rebuilt, beside the first-20-items rows",
    "selective": "selective-memory suite: results not on this page",
-   "speed": "speed benchmark: results not on this page"
+   "speed": "speed benchmark: results not on this page",
+   "reports/longmemeval-lme120-2026-10-08.json": "the earlier version of the 120-question report, kept as history: FALDA 62/120 before its 3 re-asked answers, no summary rendering for OpenViking, Holm over 36 pairs (replaced by longmemeval-lme120-2026-10-09.json, D109)",
+   "reports/longmemeval-lme60-2026-10-07.json": "the earlier version of the 60-question report, kept as history: no summary rendering for OpenViking, Holm over 36 pairs (replaced by longmemeval-lme60-2026-10-09.json, D109)",
+   "reports/longmemeval-lme120-2026-10-09.json": "replaces longmemeval-lme120-2026-10-08.json: FALDA's 3 re-asked answers (63/120), OpenViking's summary rendering as a variant, Holm over 45 pairs (D109)",
+   "reports/longmemeval-lme60-2026-10-09.json": "replaces longmemeval-lme60-2026-10-07.json: FALDA's re-asked 9ee3ecd6 (29/60 unchanged), OpenViking's summary rendering as a variant, Holm over 45 pairs (D109)"
   },
   "how_it_works": {
-   "intro": "The same five steps for every system and every benchmark.",
+   "intro": "The same five steps for every system on LoCoMo and LongMemEval; HaluMem adds per-session checks (see its section).",
    "steps": [
     [
      "Store",
@@ -1488,7 +1455,7 @@
    "labels_text": "Two of the memories handed to the answer model for the LoCoMo question “When did Caroline go to the LGBTQ support group?” in the 6,000-character view. said: the date of the session the memory came from. event: when the thing happened, shown only where the system works it out. The labels count toward the character budget, except in the 5,000-character view.",
    "same": "the conversations and their order; the model used inside every system that uses one; the embedding model; the answer model and its prompt; the amount of retrieved text in the main views (6,000 characters); the grader.",
    "differs": "what each system stores (facts, episodes, files, raw turns) and how it searches.",
-   "exceptions": "on LongMemEval Hindsight's search receives the question's date (the only system whose search takes one), so a run with the date withheld is shown as a variant; FALDA is searched through its own /recall, which returns its own 6,000-character mix and ignores the requested number of items; in the LoCoMo budget views EverOS's stored 20-item lists are cut instead of a fresh 50-item search; full context has no search and runs on LoCoMo only. Every known difference is listed with an ID in Methods › Conditions."
+   "exceptions": "Hindsight's search receives the question's date on LongMemEval and the session's end on HaluMem (no other system's search takes one), so a LongMemEval run with the date withheld is shown as a variant; FALDA is searched through its own /recall, which returns its own 6,000-character mix and ignores the requested number of items; in the LoCoMo budget views EverOS's stored 20-item lists are cut instead of a fresh 50-item search; full context has no search and runs on LoCoMo only."
   },
   "conditions": [
    {
@@ -1496,7 +1463,10 @@
     "benchmark": "longmemeval",
     "text": "Its search receives the question's date; it is the only system here whose search takes one. Shown also with the date withheld (variant row).",
     "scope": "120 of 120 questions",
-    "ref": ""
+    "ref": "",
+    "not_for": [
+     "hindsight-nodate"
+    ]
    },
    {
     "system": "hindsight",
@@ -1513,6 +1483,20 @@
     "ref": ""
    },
    {
+    "system": "hindsight",
+    "benchmark": "all",
+    "text": "Its embedder runs bge-small-en-v1.5 through sentence-transformers at full precision; Mem0, OpenViking, EverOS, FALDA and the plain-retrieval baselines use fastembed's quantized ONNX export of the same model (Qdrant/bge-small-en-v1.5-onnx-Q). Measured on 500 LoCoMo turns and 152 questions: cosine similarity between the two at least 0.999998, top-20 overlap 99.8%.",
+    "scope": "every run",
+    "ref": "D10"
+   },
+   {
+    "system": "hindsight",
+    "benchmark": "halumem",
+    "text": "Its update and question searches receive the session's end as the query time (the harness passes a query time to any search that takes one; only Hindsight's does). At the switch to resumable runs on 2026-10-09 (11:23–11:45), 3–14 consolidated observations per shard had no source document and could not be attributed to a session, so they may go uncredited in one session per shard (5 shards).",
+    "scope": "20 users; 1 session per shard",
+    "ref": "D106"
+   },
+   {
     "system": "mem0",
     "benchmark": "all",
     "text": "Open-source mem0ai with its NLP extra (spaCy). Extraction output limit raised from 2,000 to 8,000 tokens (the default cut extractions off on full sessions); memories dated to their session, not the day of the run.",
@@ -1522,37 +1506,44 @@
    {
     "system": "openviking",
     "benchmark": "all",
-    "text": "Run with its own LoCoMo importer's settings; its peer ID is the conversation's (or question's) ID and names no speaker; every turn is sent as role=user, on LongMemEval too.",
+    "text": "Run with its own LoCoMo importer's settings; its peer ID is the conversation's ID (on LongMemEval the question's, on HaluMem the user's) and names no speaker; every turn is sent as role=user, on LongMemEval and HaluMem too. Its own LoCoMo evaluation reranks, takes 10 items and caps them at 4,000 characters; here it is searched with no reranker under the shared retrieval settings.",
     "scope": "every run",
-    "ref": "D63"
+    "ref": "D47, D63"
    },
    {
     "system": "openviking",
     "benchmark": "locomo",
-    "text": "Search returns whole memory files: an event file holds its summary and then the chat log it was extracted from (38% of the characters it returned in the 6,000-character view; 61% on LongMemEval's 120 questions). 5–45% of its LoCoMo items carry no date. The summary-only rendering is the variant row.",
+    "text": "Search returns whole memory files: an event file holds its summary and then the chat log it was extracted from (38% of the characters it returned in the 6,000-character view; 61% on LongMemEval's 120 questions). Items with no date label (entity, profile and preference records), as a share of its items per conversation: 8–50% in the 6,000-character view, 21–56% at 2,500 characters, 10–52% at 5,000 (date labels not counted), 5–45% in first-20 lists and 3–41% with events as summaries. The summary-only rendering is the variant row.",
     "scope": "every LoCoMo view",
-    "ref": "D53"
+    "ref": "D53, D108"
    },
    {
     "system": "everos",
     "benchmark": "all",
     "text": "Searched with its “hybrid” method; its published LoCoMo score used “llm_multiround”, which puts a language model in the retrieval loop. Its 1,024-dimensional vectors are the shared embedding padded with zeros. Owner IDs are unique per run, because projects do not isolate its index.",
     "scope": "every run",
-    "ref": ""
+    "ref": "D40"
    },
    {
     "system": "everos",
     "benchmark": "locomo",
     "text": "In the character-budget views its stored 20-item lists (all over 6,000 characters) are cut, instead of a fresh 50-item search. One session was lost when a flush's model call failed: conv-44 session 6.",
     "scope": "budget views; 1 of 272 sessions",
-    "ref": "D106, D107"
+    "ref": "D60, D106, D107"
    },
    {
     "system": "everos",
     "benchmark": "longmemeval",
-    "text": "Every turn is sent as role=user. 46 questions ran on a storage root shared with its other runs, 74 on fresh ones. Sessions lost on a flush error: af8d2e46 session 29, bc8a6e93_abs session 36, 29f2956b session 45. 42 sessions were stored twice, in 35 of the third draw's 60 stores; both copies reached the answer context for 3 answers. 8752c811 and e982271f each lack the atomic facts of one session; its search reads the episodes, which were complete.",
+    "text": "Every turn is sent as role=user. 46 questions ran on a storage root shared with its other runs, 74 on fresh ones. Sessions lost on a flush error: af8d2e46 session 29, bc8a6e93_abs session 36, 29f2956b session 45. 42 sessions were stored twice, in 35 of the third draw's 60 stores; both copies reached the answer context for 3 answers. 8752c811 and e982271f each lack the atomic facts of one session; its search reads the episodes, which were complete. 75832dbd: 2 failed processing runs recorded during its ingest, while the gateway returned six 403 errors (2026-10-05, 10:46 UTC); the server log has no atomic facts for one memory cell of session 13 (user) and one of session 15 (user and assistant).",
     "scope": "120 questions",
     "ref": "D63, D74, D93, D106"
+   },
+   {
+    "system": "everos",
+    "benchmark": "halumem",
+    "text": "12 sessions were stored twice (2 per recycle of its server) before the runner was changed to pause cleanly between sessions; they are kept as recorded, with a sensitivity check planned at aggregation. Still running.",
+    "scope": "12 of its sessions",
+    "ref": "D106, D107"
    },
    {
     "system": "falda",
@@ -1564,9 +1555,29 @@
    {
     "system": "falda",
     "benchmark": "longmemeval",
-    "text": "3 of its 120 stores stalled (D69) and were rewound to where distillation had stopped, continued under the re-ask rule and answered again on 2026-10-09 (D103); the views use those answers (06f04340 now graded correct; af082822 and 9ee3ecd6 unchanged).",
+    "text": "3 of its 120 stores stalled under the earlier rule (D69). They were rewound to where FALDA's distillation had reached, continued under the re-ask rule and answered again on 2026-10-09; the views use those answers, and 1 of the 3 changed (06f04340, now graded correct; af082822 and 9ee3ecd6 unchanged).",
     "scope": "3 of 120 questions",
-    "ref": "D103"
+    "ref": "D103, D109",
+    "not_for": [
+     "falda-sci"
+    ]
+   },
+   {
+    "system": "falda",
+    "benchmark": "halumem",
+    "text": "8 stores that had stalled were rewound to their stall and continued under the re-ask rule (a stalled store is asked again at each new session, and left stalled after re-asks fail at 3 sessions in a row). 4 users interrupted at a restart had a partly distilled next session; at the switch to resumable runs those atoms were left out of their listings by source session, so that session is credited with them. Its /recall ignores the requested number of items, so its update-search lists are cut to 10 items, the number every system is asked for. Still running.",
+    "scope": "running",
+    "ref": "D103, D106",
+    "not_for": [
+     "falda-sci"
+    ]
+   },
+   {
+    "system": "falda-sci",
+    "benchmark": "halumem",
+    "text": "Switched to the re-ask rule on 2026-10-09, with no dead job in its first 130 sessions. Its /recall ignores the requested number of items, so its update-search lists are cut to 10 items. 3 sessions that recorded no extraction after a restart (2f1f897e session 43, 8ece194a session 39, 5c005ed8 session 40) were rebuilt from FALDA's atoms whose latest source session is that session (11, 10 and 9 atoms) and marked repaired. Still running.",
+    "scope": "running; 3 sessions repaired",
+    "ref": "D103, D106, D107"
    },
    {
     "system": "falda-sci",
@@ -1585,7 +1596,7 @@
    {
     "system": "fullcontext",
     "benchmark": "locomo",
-    "text": "No search; a median 90,873 characters per question (51,825 to 105,266). LongMemEval histories do not fit the model's 65k-token window, so it runs on LoCoMo only.",
+    "text": "No search; a median 90,873 characters per question (51,825 to 105,266; the charts show the mean, 88,921). LongMemEval histories do not fit the model's 65k-token window, so it runs on LoCoMo only.",
     "scope": "LoCoMo",
     "ref": ""
    },
@@ -1597,17 +1608,17 @@
     "ref": "D101"
    },
    {
-    "system": "falda",
-    "benchmark": "halumem",
-    "text": "Stalled stores were rewound to where distillation had stopped and continued under the re-ask rule (a stalled store is asked again at each new session, with a limit).",
-    "scope": "running",
-    "ref": "D103, D106"
-   },
-   {
     "system": "all",
     "benchmark": "locomo",
     "text": "The date labels count toward the character budget except in the 5,000-character view: they take 13–20% of the budget for lists of facts and turns, and 1–4% for windows and episodes.",
     "scope": "6,000 and 2,500 views",
+    "ref": "D63"
+   },
+   {
+    "system": "all",
+    "benchmark": "locomo",
+    "text": "In the 6,000-character view a 50-item list sometimes held less than 6,000 characters and was shown whole: rag on 151 of 1,540 questions (9.8%), rag-rerank 108 (7.0%), rag-plus 38 (2.5%), Hindsight 4 and Mem0 1; the shortest held 3,200 characters.",
+    "scope": "6,000-character view",
     "ref": "D63"
    },
    {
@@ -1620,9 +1631,16 @@
    {
     "system": "all",
     "benchmark": "halumem",
-    "text": "Precision of stored memories is graded on a fixed 25% sample of stored items. A verdict outside the authors' labels (“Correct Update”) or an unreadable one counts as not correct, as in the authors' code.",
+    "text": "Precision of stored memories is graded on a stable hash sample of about 25% of everything extracted over the run (25.2–25.4% per system). A verdict outside the authors' labels (“Correct Update”) or an unreadable one counts as not correct, as in the authors' code.",
     "scope": "every system",
     "ref": ""
+   },
+   {
+    "system": "all",
+    "benchmark": "halumem",
+    "text": "What counts as stored, listed after each session: rag its stored turns; Mem0 every memory its get_all returns; Hindsight every unit not invalidated (facts and consolidated observations); OpenViking each bullet of its memory files with the file's subject in front, an event as its summary, chat logs left out; EverOS its atomic facts, episodes left out; FALDA its active atoms, scenes and core left out. A memory rewritten by an update counts as extracted again in that session: OpenViking extracted 13,372 over the run and held 12,606 at the end; Mem0's 21,499 and rag's 60,146 extracted equal their final stores.",
+    "scope": "every system",
+    "ref": "D109"
    }
   ],
   "known_issues": [
@@ -1633,8 +1651,8 @@
    },
    {
     "benchmark": "longmemeval",
-    "text": "EverOS lost three sessions on flush errors (af8d2e46 session 29, bc8a6e93_abs session 36, 29f2956b session 45) and stored 42 sessions twice in 35 of the third draw's 60 stores, because a stopped runner re-sent a session EverOS had already processed; both copies reached the answer context for 3 answers.",
-    "ref": "D106, D107"
+    "text": "EverOS lost three sessions on flush errors (af8d2e46 session 29, bc8a6e93_abs session 36, 29f2956b session 45) and stored 42 sessions twice in 35 of the third draw's 60 stores, because a stopped runner re-sent a session EverOS had already processed; both copies reached the answer context for 3 answers. Question 75832dbd: EverOS recorded 2 failed processing runs during its ingest, while the gateway returned six 403 errors (2026-10-05, 10:46 UTC); the server log has no atomic facts for one memory cell of session 13 (user) and one of session 15 (user and assistant).",
+    "ref": "D63, D106, D107"
    },
    {
     "benchmark": "halumem",
@@ -1658,7 +1676,7 @@
    },
    {
     "benchmark": "locomo",
-    "text": "OpenViking: 5–45% of its LoCoMo items carry no date (entity and profile records).",
+    "text": "OpenViking: items with no date label (entity, profile and preference records), as a share of its items per conversation: 8–50% in the 6,000-character view, 21–56% at 2,500 characters, 10–52% at 5,000 (date labels not counted), 5–45% in first-20 lists and 3–41% with events as summaries.",
     "ref": "D53"
    },
    {
@@ -1670,6 +1688,11 @@
     "benchmark": "halumem",
     "text": "Some update and question verdicts are not one of the authors' labels (“Correct Update”) or unreadable; they count as not correct. The counts per system are in the HaluMem section.",
     "ref": "D107"
+   },
+   {
+    "benchmark": "halumem",
+    "text": "At the switch to resumable runs (2026-10-09), Hindsight's 3–14 consolidated observations per shard may go uncredited in one session, and default FALDA's partly distilled atoms for 4 users are credited to the next session (see the conditions).",
+    "ref": "D106"
    }
   ],
   "published": {
@@ -1711,7 +1734,7 @@
    ],
    [
     "Condition (C1, C2, …)",
-    "A known difference in how one system was run, or in how a benchmark was scored. Each has an ID, shown beside the system's name in the charts and listed in Methods › Conditions."
+    "A known difference in how one system was run, or in how a benchmark was scored. Each has an ID, shown beside the system's name (and its variants' names) in the charts and listed in Methods › Conditions."
    ],
    [
     "Memory point (HaluMem)",
@@ -1723,11 +1746,11 @@
    ],
    [
     "Recall; weighted recall (HaluMem)",
-    "The share of memory points the store fully captures. The weighted version weights each point by its importance and gives half credit for a partial capture."
+    "The share of memory points the store fully captures. The weighted version weights each point by its importance (the dataset's weight; the 9,178 points weigh 6,885.5 in all) and gives half credit for a partial capture."
    ],
    [
     "Precision of stored memories (HaluMem target accuracy)",
-    "Of the stored memories that correspond to a memory point, the share graded accurate (half credit for partly accurate), graded on a fixed 25% sample of stored items."
+    "Of the stored memories that correspond to a memory point, the share graded accurate (half credit for partly accurate), graded on a stable hash sample of about 25% of everything extracted over the run."
    ],
    [
     "Hallucination; omission; other (HaluMem)",
@@ -1740,18 +1763,33 @@
    [
     "Paired difference from a reference",
     "Each system's share graded correct minus a chosen system's, on the same questions, in points, with the interval the report gives for that pair."
+   ],
+   [
+    "Variant",
+    "A system run with one setting changed: Hindsight with the question date withheld, FALDA's science profile, OpenViking with events shown as summaries. Drawn as a ring in its parent's colour, directly beneath its parent. A condition on the parent applies to its variants too, unless the condition says otherwise."
    ]
   ],
   "change_log_edits": [
    {
     "match": "answered from the same stores on LongMemEval (120 questions) and LoCoMo (1,540 questions) (D107). Not yet on this page.",
-    "text": "OpenViking: a second rendering with events shown as their summary only, without the chat log beneath, answered from the same stores on LongMemEval (120 questions) and LoCoMo (1,540 questions) (D107). The LoCoMo rendering is in the LoCoMo checks; the LongMemEval one comes with a later regeneration of that report."
+    "text": "OpenViking: a second rendering with events shown as their summary only, without the chat log beneath, answered from the same stores on LongMemEval (120 questions) and LoCoMo (1,540 questions) (D107). Shown as the variant “OpenViking, events as summaries” in the LoCoMo checks and in the LongMemEval views (D109)."
    },
    {
     "match": "HaluMem: rag, Mem0 and OpenViking scored; Hindsight, EverOS, FALDA and FALDA's science profile running. Not yet on this page.",
     "text": "HaluMem: rag, Mem0 and OpenViking scored over all 20 users (interim report, with user-clustered intervals and paired tests); Hindsight, EverOS, FALDA and FALDA's science profile running."
+   },
+   {
+    "match": "the 120-question view is now the LongMemEval view at the top of the page.",
+    "text": "LongMemEval extended from 60 to 120 questions (a third draw of 60, seed 2); the 120-question view became LongMemEval's main view. HaluMem runs started for OpenViking, EverOS, FALDA and Hindsight."
+   },
+   {
+    "match": "Three data-visualisation reviews of this page (D105)",
+    "text": "Ninth independent review (five read-only fairness reviewers, D104); first fixes to the HaluMem runner (D106). Three data-visualisation reviews of the results page (D105): the current page was changed to show data and method only, with paired comparisons listed per view and display fixes; this redesign was built from the same reviews (D109)."
    }
   ],
-  "published_note": "Setup columns are read from each source's setup as recorded in the registry. “not stated”: the source does not state it; “not recorded”: the registry does not record it. A cell marked ≠ differs from this page's protocol; = matches it."
+  "published_note": "Setup columns are read from each source's setup as recorded in the registry. “not stated”: the source does not state it; “not recorded”: the registry does not record it. A cell marked ≠ differs from this page's protocol; = matches it.",
+  "protocol_edits": {
+   "Run-to-run variation": "Three LoCoMo stores were built a second time from scratch and asked the same 1,540 questions at 6,000 characters: Hindsight 70.0% then 71.0%, Mem0 72.4% then 69.9%, rag-plus 72.9% then 72.6%. Questions whose label changed between the two: Hindsight 260 (16.9%), Mem0 255 (16.6%), rag-plus 75 (4.9%; its retrieved lists were the same both times). The largest change in one conversation was 10.5 points (Mem0, conv-48: 151 then 131 of 191 graded correct)."
+  }
  }
 }
