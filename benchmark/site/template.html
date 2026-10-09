@@ -68,12 +68,14 @@ nav a{color:var(--muted);text-decoration:none} nav a:hover{color:var(--accent)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem}
 .chartwrap{position:relative;overflow-x:auto;max-width:100%}
 svg.dots{display:block;width:100%;min-width:520px;height:auto}
+svg.dots.compact{min-width:0}
+.headline .chartwrap{overflow:visible}   /* the compact chart never scrolls, so a tall tooltip may spill over */
 svg .grid{stroke:var(--grid);stroke-width:1}
 svg .axis{fill:var(--muted);font:11px var(--mono)}
 svg .rowlabel{fill:var(--ink);font:500 12.5px var(--body)}
 svg .rown{fill:var(--muted);font:11px var(--mono)}
 svg .val{fill:var(--muted);font:11px var(--mono)}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:12px/1.4 var(--body);padding:6px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font:12px/1.4 var(--body);padding:6px 9px;border-radius:6px;white-space:normal;overflow-wrap:anywhere;width:max-content;max-width:min(260px,80vw);transform:translate(-50%,-110%)}
 .tablewrap{overflow-x:auto;max-width:100%}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
 th{text-align:left;font:600 .72rem var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -177,7 +179,8 @@ const s = (tag, attrs = {}, ...kids) => el(tag, { ...attrs, __svg: true }, ...ki
 const fmt = v => v == null ? "–" : v.toFixed(1);
 const pct = v => v == null ? "–" : `${fmt(v)}%`;
 const pts = v => v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(1)}`;
-const pval = p => p == null ? "–" : p < 0.0001 ? "< 0.0001" : String(p);
+/* p values to 3 digits of precision (toPrecision); "< 0.0001" only for a p below it (reports store p unrounded, to 6 digits) */
+const pval = p => p == null ? "–" : p < 0.0001 ? "< 0.0001" : p.toPrecision(3);
 const num = n => n == null ? "–" : n.toLocaleString("en");
 const sys = Object.fromEntries(DATA.systems.map(x => [x.id, x]));
 const bench = Object.fromEntries(DATA.benchmarks.map(x => [x.id, x]));
@@ -194,6 +197,12 @@ const link = (href, text) => el("a", /^https?:\/\//.test(href) ? { href, text, t
 const PUB_KIND = { paper: "paper", vendor: "vendor claim" };
 const pendingOf = (run, sid) => run.pending?.[sid];
 const label = (run, sid) => name(sid) + (pendingOf(run, sid) ? " †" : "");
+const catLabel = (b, c) => b.category_ids === false ? c.name : `${c.name} (${c.id})`;   // LongMemEval's types have no dataset numbers
+const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
+const counts = ids => {                                       // variants are counted apart from systems
+  const v = ids.filter(hollow).length, m = ids.length - v;
+  return plural(m, "system", "systems") + (v ? ` + ${plural(v, "variant", "variants")}` : "");
+};
 
 /* header */
 $("#summary").textContent = DATA.summary;
@@ -204,39 +213,47 @@ $("#status").append(...(DATA.status || []).map(x => el("li", {}, el("strong", { 
 $("#footer-updated").textContent = `Data as of ${DATA.updated}.`;
 
 /* headline cards: what was measured and what is pending, no verdicts */
-for (const run of DATA.runs.filter(r => r.headline && DATA.results[r.id])) {
+const cards = DATA.runs.filter(r => r.headline && DATA.results[r.id]).map(run => {
   const res = DATA.results[run.id], ids = res.order;
   const n = res.systems[ids[0]]?.overall.n;
   const card = el("div", { class: "headline" },
     el("div", { class: "eyebrow", text: `${bench[run.benchmark].name} · ${run.date}` }),
     el("h3", { text: run.kind }),
-    el("div", { class: "small muted", text: `${num(n)} questions · ${ids.length} systems · overall share graded correct, 95% intervals` }),
+    el("div", { class: "small muted", text: `${num(n)} questions · ${counts(ids)} · overall share graded correct, 95% intervals` }),
     run.status ? el("p", { class: "status-note", text: run.status }) : null);
-  card.append(dotChart(run, res, { overallOnly: true }));
   $("#headlines").append(card);
+  return [card, run, res];
+});
+for (const [card, run, res] of cards) {          // drawn once every card is laid out, at the card's own width
+  const cs = getComputedStyle(card);
+  card.append(dotChart(run, res, { overallOnly: true, width: card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) }));
 }
 
 /* dot + interval chart; one x range per benchmark (DATA.axes), systems in registry order */
-function dotChart(run, res, { overallOnly = false } = {}) {
+function dotChart(run, res, { overallOnly = false, width = null } = {}) {
   const b = bench[run.benchmark];
   const ids = res.order;
   const rows = [{ key: "overall", name: "Overall" }, ...(overallOnly ? [] : b.categories.map(c => ({ key: String(c.id), name: c.name })))];
   const get = (sid, key) => key === "overall" ? res.systems[sid].overall : res.systems[sid].categories[key];
   const [lo, hi] = DATA.axes[run.benchmark] || [0, 100];
-  const gap = overallOnly ? 12 : 14;
-  const W = overallOnly ? 560 : 760, L = overallOnly ? 64 : 150, R = overallOnly ? 70 : 80, rowH = (overallOnly ? 26 : 30) + ids.length * gap, T = 22, H = T + rows.length * rowH + 6;
+  /* the overall-only chart (headline cards) has no row label and is drawn at its card's width (`width`, in pixels), so it
+     fits a phone without scrolling and keeps its text size; the full chart keeps a fixed canvas and scrolls when narrow */
+  const gap = overallOnly ? 16 : 14;
+  const W = overallOnly ? Math.max(260, Math.round(width || 420)) : 760, L = overallOnly ? 14 : 150, R = overallOnly ? 66 : 80;
+  const rowH = (overallOnly ? 18 : 30) + ids.length * gap, T = 22, H = T + rows.length * rowH + 6;
   const x = v => L + (v - lo) / (hi - lo) * (W - L - R);
-  const svg = s("svg", { class: "dots", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${b.name}, ${run.kind}: share graded correct ${overallOnly ? "overall" : "by category"} and system, with 95% intervals` });
+  const labelEvery = (W - L - R) / ((hi - lo) / 10) < 36 ? 20 : 10;     // tick labels every 20 points when 10 would crowd
+  const svg = s("svg", { class: overallOnly ? "dots compact" : "dots", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${b.name}, ${run.kind}: share graded correct ${overallOnly ? "overall" : "by category"} and system, with 95% intervals` });
   for (let t = lo; t <= hi + 1e-9; t += 10) {
     svg.append(s("line", { class: "grid", x1: x(t), x2: x(t), y1: T - 6, y2: H - 4 }));
-    svg.append(s("text", { class: "axis", x: x(t), y: 12, "text-anchor": "middle", text: `${Math.round(t)}%` }));
+    if (Math.round(t - lo) % labelEvery === 0) svg.append(s("text", { class: "axis", x: x(t), y: 12, "text-anchor": "middle", text: `${Math.round(t)}%` }));
   }
   const wrap = el("div", { class: "chartwrap" });
   const tip = el("div", { class: "tip", hidden: "" });
   rows.forEach((r, i) => {
     const y0 = T + i * rowH, mid = y0 + rowH / 2;
     const n = get(ids[0], r.key)?.n;
-    svg.append(s("text", { class: "rowlabel", x: 0, y: mid - (overallOnly ? 0 : 3), text: r.name }));
+    if (!overallOnly) svg.append(s("text", { class: "rowlabel", x: 0, y: mid - 3, text: r.name }));
     if (!overallOnly && n) svg.append(s("text", { class: "rown", x: 0, y: mid + 12, text: `n = ${num(n)}` }));
     ids.forEach((sid, j) => {
       const v = get(sid, r.key); if (!v || v.pct == null) return;
@@ -254,9 +271,11 @@ function dotChart(run, res, { overallOnly = false } = {}) {
       const desc = `${name(sid)} · ${r.name}: ${pct(v.pct)} (95% ${pct(v.ci?.[0])} to ${pct(v.ci?.[1])}), ${count}${pendingOf(run, sid) ? ` · pending: ${pendingOf(run, sid)}` : ""}`;
       const hit = s("circle", { cx: x(v.pct), cy: y, r: 12, fill: "transparent", tabindex: 0, "aria-label": desc });
       const show = () => {
-        tip.textContent = desc;
-        const box = svg.getBoundingClientRect(), k = box.width / W;
-        tip.style.left = `${x(v.pct) * k}px`; tip.style.top = `${y * k}px`; tip.hidden = false;
+        tip.textContent = desc; tip.hidden = false;
+        const box = svg.getBoundingClientRect(), k = box.width / W, half = tip.offsetWidth / 2;
+        const left = Math.min(Math.max(x(v.pct) * k, half), Math.max(half, box.width - half));   // keep a wrapped tip inside the chart
+        tip.style.left = `${left}px`; tip.style.top = `${y * k}px`;
+        tip.style.transform = y * k < tip.offsetHeight * 1.1 + 4 ? "translate(-50%, 14px)" : "";   // below the dot when there is no room above
       };
       hit.addEventListener("mouseenter", show); hit.addEventListener("focus", show);
       hit.addEventListener("mouseleave", () => tip.hidden = true); hit.addEventListener("blur", () => tip.hidden = true);
@@ -276,18 +295,21 @@ function pairedTable(run, res) {
   const methods = [...new Set(P.map(p => p.method).filter(Boolean))], manyMethods = methods.length > 1;
   const notes = [...new Set(P.map(p => p.note).filter(Boolean))];
   const conv = P.find(p => p.conversations)?.conversations;
-  const n = P[0].n;
+  const n = P[0].n, m = P.length;
+  const minP = conv ? 2 / 2 ** conv : null;              // the identity assignment always counts, so a sign-flip p is at least 2/2^G
   const lines = [
     `Each row compares two systems on the same ${num(n)} questions${conv ? ` (${conv} conversations)` : ""}. Only A / only B: questions graded correct for one of the two and not the other. A − B: A's share graded correct minus B's, in percentage points, from those two counts.`,
     anyCi ? `95% interval for A − B: ${manyMethods ? "method per row" : methods[0] || "as given in the report"}${holm ? ", unadjusted" : ""}.` : "The report gives no interval for the difference.",
-    `p: exact McNemar test on the questions only one system answered correctly, treating questions as independent, unadjusted${holm ? `; Holm p: adjusted over the ${P.length} pairs in the report` : ""}.`,
-    ...(cl ? [`Conversations A / B better: conversations in which each system's share graded correct was higher. Sign-flip p: exact test over the ${conv || "the"} conversations (every assignment of signs to the per-conversation differences), the unit whose questions are not independent; Holm: adjusted over the ${P.length} pairs. With ${conv || "N"} conversations the smallest possible sign-flip p is ${conv ? (2 / 2 ** conv).toPrecision(2) : "2/2^N"}.`] : []),
-    ...notes.map(t => t.charAt(0).toUpperCase() + t.slice(1) + ".")];
+    `p: exact McNemar test on the questions only one system answered correctly, treating questions as independent, unadjusted${holm ? `; Holm p: adjusted over the ${m} pairs in this view (every pair of the systems and variants shown)` : cl ? "; shown for reference" : ""}.`,
+    ...(cl ? [`Conversations with higher share, A / B: the number of conversations in which each system's share graded correct was higher. Sign-flip p: exact test over the ${conv || "the"} conversations (every assignment of signs to the per-conversation differences), the unit whose questions are not independent; Sign-flip Holm p: adjusted over the ${m} pairs in this view. ${minP ? `With ${conv} conversations a sign-flip p is at least 2/${2 ** conv} (${pval(minP)}), so the smallest Holm-adjusted p this view can show is ${m} × that = ${pval(Math.min(1, m * minP))}.` : ""}`] : []),
+    ...(holm || cl ? ["Each view's Holm family is its own set of pairs, so a pair shown in several views can carry different Holm values."] : []),
+    ...notes.map(t => t.charAt(0).toUpperCase() + t.slice(1) + "."),
+    ...res.order.filter(sid => pendingOf(run, sid)).map(sid => `† ${name(sid)}: ${pendingOf(run, sid)}`)];
   const head = el("tr", {}, ...["A", "B"].map(h => el("th", { text: h })),
     ...["Only A", "Only B", "A − B (points)", ...(anyCi ? ["95% interval"] : []), ...(manyMethods ? ["Interval method"] : []), "p", ...(holm ? ["Holm p"] : []),
-        ...(cl ? ["Conversations A / B better", "Sign-flip p", "Sign-flip Holm p"] : [])].map(h => el("th", { class: "n", text: h })));
+        ...(cl ? ["Conversations with higher share, A / B", "Sign-flip p", "Sign-flip Holm p"] : [])].map(h => el("th", { class: "n", text: h })));
   const body = P.map(p => el("tr", {},
-    el("td", { class: "sysname" }, swatch(p.a), name(p.a)), el("td", { class: "sysname" }, swatch(p.b), name(p.b)),
+    el("td", { class: "sysname" }, swatch(p.a), label(run, p.a)), el("td", { class: "sysname" }, swatch(p.b), label(run, p.b)),
     el("td", { class: "n", text: num(p.only_a) }), el("td", { class: "n", text: num(p.only_b) }), el("td", { class: "n", text: pts(p.diff) }),
     ...(anyCi ? [el("td", { class: "n", text: p.ci ? `${pts(p.ci[0])} to ${pts(p.ci[1])}` : "–" })] : []),
     ...(manyMethods ? [el("td", { class: "small", text: p.method || "–" })] : []),
@@ -297,6 +319,16 @@ function pairedTable(run, res) {
   return el("details", {}, el("summary", { class: "small muted", text: `Paired comparisons (${P.length} ${P.length === 1 ? "pair" : "pairs"})` }),
     ...lines.map(t => el("p", { class: "small muted", text: t })),
     el("div", { class: "tablewrap", style: "margin-top:8px" }, el("table", { class: "paired" }, el("thead", {}, head), el("tbody", {}, ...body))));
+}
+
+/* when every category of a view has the same number of questions (LongMemEval's draws), what one question is worth there */
+function typeNote(b, res) {
+  const first = res.systems[res.order[0]];
+  const ns = b.categories.map(c => first?.categories[String(c.id)]?.n).filter(n => n != null);
+  if (ns.length < 2 || new Set(ns).size !== 1) return null;
+  const per = ns[0], abst = first.abstention?.n;
+  return `In this view each type has ${num(per)} questions, so one question moves a type's score by ${+(100 / per).toFixed(1)} points.` +
+    (abst != null ? ` ${num(abst)} of the ${num(first.overall.n)} questions are abstention questions, counted within their types.` : "");
 }
 
 /* results panel */
@@ -324,18 +356,21 @@ function renderRun() {
         run.requests != null ? el("span", { text: `${num(run.requests)} requests, ${run.failed} failed` }) : null),
       run.status ? el("p", { class: "status-note", text: run.status }) : null),
     dotChart(run, res));
+  const f1 = ids.some(sid => res.systems[sid].overall.f1 != null);       // no column when the report holds no token F1
   const head = el("tr", {}, el("th", { text: "System" }), el("th", { class: "n", text: "Overall" }),
-    ...b.categories.map(c => el("th", { class: "n", text: `${c.name} (${c.id})` })), el("th", { class: "n", text: "Token F1" }));
+    ...b.categories.map(c => el("th", { class: "n", text: catLabel(b, c) })), ...(f1 ? [el("th", { class: "n", text: "Token F1" })] : []));
   const cell = v => el("td", { class: "n" }, v ? pct(v.pct) : "–",
     v ? el("span", { class: "ci", text: v.k != null ? `${num(v.k)}/${num(v.n)}` : `n ${num(v.n)}` }) : null,
     v?.ci ? el("span", { class: "ci", text: `${fmt(v.ci[0])}–${fmt(v.ci[1])}` }) : null);
   const body = ids.map(sid => {
     const v = res.systems[sid];
     return el("tr", {}, el("td", { class: "sysname" }, swatch(sid), label(run, sid)), cell(v.overall),
-      ...b.categories.map(c => cell(v.categories[String(c.id)])), el("td", { class: "n", text: v.overall.f1?.toFixed(3) ?? "–" }));
+      ...b.categories.map(c => cell(v.categories[String(c.id)])), ...(f1 ? [el("td", { class: "n", text: v.overall.f1?.toFixed(3) ?? "–" })] : []));
   });
   box.append(el("div", { class: "tablewrap" }, el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))));
   box.append(el("p", { class: "small muted", text: "Each cell: share graded correct; beneath it, questions graded correct / questions asked, then the 95% Wilson interval." }));
+  const tn = typeNote(b, res);
+  if (tn) box.append(el("p", { class: "small muted", text: tn }));
   for (const sid of ids.filter(sid => pendingOf(run, sid))) box.append(el("p", { class: "small muted", text: `† ${name(sid)}: ${pendingOf(run, sid)}` }));
   const paired = pairedTable(run, res);
   if (paired) box.append(paired);
@@ -373,12 +408,12 @@ for (const b of DATA.benchmarks) {
   if (!pubs.length) continue;
   const ours = runsWithResults.find(r => r.benchmark === b.id && r.headline);
   const head = el("tr", {}, ...["Source", "System", "Setup"].map(h => el("th", { text: h })), el("th", { class: "n", text: "Overall" }),
-    ...b.categories.map(c => el("th", { class: "n", text: `${c.name} (${c.id})` })));
+    ...b.categories.map(c => el("th", { class: "n", text: catLabel(b, c) })));
   const rows = [];
   if (ours) for (const sid of DATA.results[ours.id].order) {
     const v = DATA.results[ours.id].systems[sid];
     rows.push(el("tr", { class: "ours" },
-      el("td", { text: "This page" }), el("td", { class: "sysname" }, swatch(sid), name(sid)), el("td", { class: "small", text: `This page's protocol (see Protocol), ${ours.kind}` }),
+      el("td", { text: "This page" }), el("td", { class: "sysname" }, swatch(sid), label(ours, sid)), el("td", { class: "small", text: `This page's protocol (see Protocol), ${ours.kind}` }),
       el("td", { class: "n", text: pct(v.overall.pct) }), ...b.categories.map(c => el("td", { class: "n", text: pct(v.categories[String(c.id)]?.pct) }))));
   }
   for (const p of [...pubs].sort((a, c) => rank(a.system) - rank(c.system))) rows.push(el("tr", {},

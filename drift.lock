@@ -103,12 +103,12 @@ sig = "c18f0089bffe34b1"
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/site/registry.json"
-sig = "8664c3b873a53127"
+sig = "c8f4795679389b0e"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/site/template.html"
-sig = "bada1cbe5f4c04f5"
+sig = "33cd1b455f702aad"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
@@ -193,7 +193,7 @@ sig = "045f88450088b736"
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/src/smbench/site/build.py#normalise"
-sig = "1a5a1e8cc0974b5e"
+sig = "49dcc6b266a7b7d5"
 
 [[bindings]]
 doc = "docs/vault/Modules/HaluMem Harness.md"

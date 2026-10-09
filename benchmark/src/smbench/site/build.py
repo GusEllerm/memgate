@@ -128,7 +128,8 @@ def normalise(run: dict, benchmark: dict, variants: list[dict] | None = None, or
         cats = {by_name[k]: _score(v) for k, v in scores.items() if k in by_name}
         convs = {cv: cell(v.get("judge_accuracy", v.get("accuracy")), v.get("n") or conv_n.get(cv), v.get("correct")) if isinstance(v, dict)
                  else cell(v, conv_n.get(cv)) for cv, v in per_conv.items()}
-        out[sid] = {"overall": _score(scores["overall"]), "categories": cats, "per_conversation": convs}
+        out[sid] = {"overall": _score(scores["overall"]), "categories": cats, "per_conversation": convs,
+                    "abstention": _score(scores["abstention"]) if "abstention" in scores else None}    # LongMemEval: within the types
     n_default = next(iter(out.values()))["overall"]["n"] if out else None
     return {"systems": out, "order": sorted(out, key=lambda s: (rank(s), s)), "paired": pairs(raw_paired, lambda x: ids.get(x) or system_id(x, variants), rank, n_default)}
 

@@ -821,7 +821,7 @@
    "n": 120,
    "only_first_correct": 7,
    "only_second_correct": 10,
-   "mcnemar_p": 0.6291,
+   "mcnemar_p": 0.629059,
    "diff": -0.025,
    "diff_ci95": [
     -0.0917,
@@ -838,14 +838,14 @@
    "n": 120,
    "only_first_correct": 28,
    "only_second_correct": 7,
-   "mcnemar_p": 0.0005,
+   "mcnemar_p": 0.00050826,
    "diff": 0.175,
    "diff_ci95": [
     0.0833,
     0.2667
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.013
+   "mcnemar_p_holm": 0.0132148
   },
   {
    "systems": [
@@ -855,7 +855,7 @@
    "n": 120,
    "only_first_correct": 15,
    "only_second_correct": 11,
-   "mcnemar_p": 0.5572,
+   "mcnemar_p": 0.557197,
    "diff": 0.0333,
    "diff_ci95": [
     -0.05,
@@ -872,14 +872,14 @@
    "n": 120,
    "only_first_correct": 44,
    "only_second_correct": 7,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 1.21153e-07,
    "diff": 0.3083,
    "diff_ci95": [
     0.2,
     0.4083
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.0
+   "mcnemar_p_holm": 4.11919e-06
   },
   {
    "systems": [
@@ -889,7 +889,7 @@
    "n": 120,
    "only_first_correct": 14,
    "only_second_correct": 11,
-   "mcnemar_p": 0.69,
+   "mcnemar_p": 0.690038,
    "diff": 0.025,
    "diff_ci95": [
     -0.0583,
@@ -906,14 +906,14 @@
    "n": 120,
    "only_first_correct": 28,
    "only_second_correct": 14,
-   "mcnemar_p": 0.0436,
+   "mcnemar_p": 0.0435585,
    "diff": 0.1167,
    "diff_ci95": [
     0.0083,
     0.225
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.7848
+   "mcnemar_p_holm": 0.784053
   },
   {
    "systems": [
@@ -923,14 +923,14 @@
    "n": 120,
    "only_first_correct": 37,
    "only_second_correct": 9,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 4.05604e-05,
    "diff": 0.2333,
    "diff_ci95": [
     0.1333,
     0.3333
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.0
+   "mcnemar_p_holm": 0.00121681
   },
   {
    "systems": [
@@ -940,7 +940,7 @@
    "n": 120,
    "only_first_correct": 5,
    "only_second_correct": 10,
-   "mcnemar_p": 0.3018,
+   "mcnemar_p": 0.301758,
    "diff": -0.0417,
    "diff_ci95": [
     -0.1083,
@@ -957,14 +957,14 @@
    "n": 120,
    "only_first_correct": 28,
    "only_second_correct": 9,
-   "mcnemar_p": 0.0026,
+   "mcnemar_p": 0.00256321,
    "diff": 0.1583,
    "diff_ci95": [
     0.0667,
     0.2583
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.0598
+   "mcnemar_p_holm": 0.0589538
   },
   {
    "systems": [
@@ -974,7 +974,7 @@
    "n": 120,
    "only_first_correct": 13,
    "only_second_correct": 11,
-   "mcnemar_p": 0.8388,
+   "mcnemar_p": 0.83882,
    "diff": 0.0167,
    "diff_ci95": [
     -0.0667,
@@ -991,14 +991,14 @@
    "n": 120,
    "only_first_correct": 44,
    "only_second_correct": 9,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 1.22085e-06,
    "diff": 0.2917,
    "diff_ci95": [
     0.1833,
     0.4
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.0
+   "mcnemar_p_holm": 3.90672e-05
   },
   {
    "systems": [
@@ -1025,7 +1025,7 @@
    "n": 120,
    "only_first_correct": 28,
    "only_second_correct": 16,
-   "mcnemar_p": 0.0961,
+   "mcnemar_p": 0.0961418,
    "diff": 0.1,
    "diff_ci95": [
     -0.0083,
@@ -1042,14 +1042,14 @@
    "n": 120,
    "only_first_correct": 36,
    "only_second_correct": 10,
-   "mcnemar_p": 0.0002,
+   "mcnemar_p": 0.000156417,
    "diff": 0.2167,
    "diff_ci95": [
     0.1083,
     0.3167
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.0054
+   "mcnemar_p_holm": 0.00422326
   },
   {
    "systems": [
@@ -1059,14 +1059,14 @@
    "n": 120,
    "only_first_correct": 31,
    "only_second_correct": 7,
-   "mcnemar_p": 0.0001,
+   "mcnemar_p": 0.000116167,
    "diff": 0.2,
    "diff_ci95": [
     0.1083,
     0.2917
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.0028
+   "mcnemar_p_holm": 0.00325268
   },
   {
    "systems": [
@@ -1076,7 +1076,7 @@
    "n": 120,
    "only_first_correct": 12,
    "only_second_correct": 5,
-   "mcnemar_p": 0.1435,
+   "mcnemar_p": 0.143463,
    "diff": 0.0583,
    "diff_ci95": [
     -0.0083,
@@ -1093,14 +1093,14 @@
    "n": 120,
    "only_first_correct": 44,
    "only_second_correct": 4,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 1.51383e-09,
    "diff": 0.3333,
    "diff_ci95": [
     0.2417,
     0.4333
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.0
+   "mcnemar_p_holm": 5.4498e-08
   },
   {
    "systems": [
@@ -1110,7 +1110,7 @@
    "n": 120,
    "only_first_correct": 13,
    "only_second_correct": 7,
-   "mcnemar_p": 0.2632,
+   "mcnemar_p": 0.263176,
    "diff": 0.05,
    "diff_ci95": [
     -0.025,
@@ -1127,14 +1127,14 @@
    "n": 120,
    "only_first_correct": 28,
    "only_second_correct": 11,
-   "mcnemar_p": 0.0095,
+   "mcnemar_p": 0.0094753,
    "diff": 0.1417,
    "diff_ci95": [
     0.0417,
     0.2417
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.19
+   "mcnemar_p_holm": 0.189506
   },
   {
    "systems": [
@@ -1144,14 +1144,14 @@
    "n": 120,
    "only_first_correct": 39,
    "only_second_correct": 8,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 5.53962e-06,
    "diff": 0.2583,
    "diff_ci95": [
     0.1583,
     0.3583
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.0
+   "mcnemar_p_holm": 0.000171728
   },
   {
    "systems": [
@@ -1161,14 +1161,14 @@
    "n": 120,
    "only_first_correct": 7,
    "only_second_correct": 24,
-   "mcnemar_p": 0.0033,
+   "mcnemar_p": 0.00332689,
    "diff": -0.1417,
    "diff_ci95": [
     -0.2333,
     -0.0583
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.0726
+   "mcnemar_p_holm": 0.0731916
   },
   {
    "systems": [
@@ -1178,14 +1178,14 @@
    "n": 120,
    "only_first_correct": 29,
    "only_second_correct": 13,
-   "mcnemar_p": 0.0195,
+   "mcnemar_p": 0.0195205,
    "diff": 0.1333,
    "diff_ci95": [
     0.025,
     0.2333
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.3705
+   "mcnemar_p_holm": 0.370889
   },
   {
    "systems": [
@@ -1195,14 +1195,14 @@
    "n": 120,
    "only_first_correct": 9,
    "only_second_correct": 27,
-   "mcnemar_p": 0.0039,
+   "mcnemar_p": 0.00393317,
    "diff": -0.15,
    "diff_ci95": [
     -0.25,
     -0.0583
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.0819
+   "mcnemar_p_holm": 0.0825966
   },
   {
    "systems": [
@@ -1212,7 +1212,7 @@
    "n": 120,
    "only_first_correct": 20,
    "only_second_correct": 27,
-   "mcnemar_p": 0.3817,
+   "mcnemar_p": 0.381693,
    "diff": -0.0583,
    "diff_ci95": [
     -0.1667,
@@ -1229,7 +1229,7 @@
    "n": 120,
    "only_first_correct": 29,
    "only_second_correct": 22,
-   "mcnemar_p": 0.4011,
+   "mcnemar_p": 0.401062,
    "diff": 0.0583,
    "diff_ci95": [
     -0.0583,
@@ -1246,14 +1246,14 @@
    "n": 120,
    "only_first_correct": 36,
    "only_second_correct": 3,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 3.60887e-08,
    "diff": 0.275,
    "diff_ci95": [
     0.1833,
     0.3667
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.0
+   "mcnemar_p_holm": 1.26311e-06
   },
   {
    "systems": [
@@ -1280,7 +1280,7 @@
    "n": 120,
    "only_first_correct": 25,
    "only_second_correct": 15,
-   "mcnemar_p": 0.1539,
+   "mcnemar_p": 0.15386,
    "diff": 0.0833,
    "diff_ci95": [
     -0.0167,
@@ -1297,14 +1297,14 @@
    "n": 120,
    "only_first_correct": 35,
    "only_second_correct": 11,
-   "mcnemar_p": 0.0005,
+   "mcnemar_p": 0.000535585,
    "diff": 0.2,
    "diff_ci95": [
     0.0917,
     0.3
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.013
+   "mcnemar_p_holm": 0.0133896
   },
   {
    "systems": [
@@ -1314,14 +1314,14 @@
    "n": 120,
    "only_first_correct": 8,
    "only_second_correct": 42,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 1.16356e-06,
    "diff": -0.2833,
    "diff_ci95": [
     -0.3833,
     -0.1833
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.0
+   "mcnemar_p_holm": 3.83973e-05
   },
   {
    "systems": [
@@ -1331,14 +1331,14 @@
    "n": 120,
    "only_first_correct": 12,
    "only_second_correct": 35,
-   "mcnemar_p": 0.0011,
+   "mcnemar_p": 0.00108854,
    "diff": -0.1917,
    "diff_ci95": [
     -0.3,
     -0.0833
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.0264
+   "mcnemar_p_holm": 0.0261249
   },
   {
    "systems": [
@@ -1348,7 +1348,7 @@
    "n": 120,
    "only_first_correct": 22,
    "only_second_correct": 31,
-   "mcnemar_p": 0.2717,
+   "mcnemar_p": 0.271679,
    "diff": -0.075,
    "diff_ci95": [
     -0.1917,
@@ -1365,7 +1365,7 @@
    "n": 120,
    "only_first_correct": 22,
    "only_second_correct": 11,
-   "mcnemar_p": 0.0801,
+   "mcnemar_p": 0.0801433,
    "diff": 0.0917,
    "diff_ci95": [
     0.0,
@@ -1382,14 +1382,14 @@
    "n": 120,
    "only_first_correct": 31,
    "only_second_correct": 6,
-   "mcnemar_p": 0.0,
+   "mcnemar_p": 4.12576e-05,
    "diff": 0.2083,
    "diff_ci95": [
     0.1167,
     0.3
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.0
+   "mcnemar_p_holm": 0.00121681
   },
   {
    "systems": [
@@ -1399,14 +1399,33 @@
    "n": 120,
    "only_first_correct": 28,
    "only_second_correct": 14,
-   "mcnemar_p": 0.0436,
+   "mcnemar_p": 0.0435585,
    "diff": 0.1167,
    "diff_ci95": [
     0.0083,
     0.2167
    ],
    "diff_ci95_method": "paired bootstrap over questions",
-   "mcnemar_p_holm": 0.7848
+   "mcnemar_p_holm": 0.784053
   }
- ]
+ ],
+ "clustering": {
+  "unit": "question",
+  "note": "each question is its own store (one ingest per question), so questions are independent"
+ },
+ "holm_family": {
+  "tests": 36,
+  "systems": [
+   "hindsight",
+   "hindsight-nodate",
+   "mem0",
+   "openviking",
+   "everos",
+   "falda",
+   "rag-rerank",
+   "rag",
+   "rag-plus"
+  ],
+  "note": "every pair of complete systems, variants included; a system with missing questions is left out of the pairs and of the family"
+ }
 }

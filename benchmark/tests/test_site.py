@@ -115,6 +115,52 @@ def test_no_verdict_words_outside_the_glossary(html):
     assert [w for w in BANNED if re.search(rf"\b{re.escape(w)}\b", rest, re.I)] == []
 
 
+@pytest.mark.parametrize("run_id, name", [("longmemeval-lme120-2026-10-08", "longmemeval-lme120-2026-10-08.json"),
+                                          ("longmemeval-lme60-2026-10-07", "longmemeval-lme60-2026-10-07.json")])
+def test_longmemeval_holm_is_recomputed_from_unrounded_counts(data, run_id, name):
+    """mcnemar_p and mcnemar_p_holm come from each pair's discordant counts, unrounded, Holm over every pair in the report
+    (the family: every pair of complete systems, variants included), stored to 6 significant digits."""
+    from smbench.locomo.aggregate import holm_adjust, mcnemar, sig
+    rep = report(name)
+    raw = [mcnemar(p["only_first_correct"], p["only_second_correct"]) for p in rep["paired"]]
+    assert [p["mcnemar_p"] for p in rep["paired"]] == [sig(x) for x in raw]
+    assert [p["mcnemar_p_holm"] for p in rep["paired"]] == [sig(x) for x in holm_adjust(raw)]
+    complete = [s for s, v in rep["systems"].items() if not v["missing"]]
+    assert rep["holm_family"]["tests"] == len(rep["paired"]) == len(complete) * (len(complete) - 1) // 2
+    assert rep["holm_family"]["systems"] == complete and "hindsight-nodate" in complete
+    assert rep["clustering"]["unit"] == "question"
+    page = {(p["a"], p["b"]): p for p in data["results"][run_id]["paired"]}
+    for e, adj in zip(rep["paired"], holm_adjust(raw)):
+        p = page.get(tuple(e["systems"])) or page[tuple(reversed(e["systems"]))]
+        assert p["p_holm"] == sig(adj) and p["p"] == e["mcnemar_p"]
+    # one value by hand: Hindsight against OpenViking on 120 questions was 0.013 when Holm ran on p rounded to 4 decimals
+    if run_id.endswith("lme120-2026-10-08"):
+        e = next(e for e in rep["paired"] if e["systems"] == ["hindsight", "openviking"])
+        assert (e["only_first_correct"], e["only_second_correct"], e["mcnemar_p_holm"]) == (28, 7, 0.0132148)
+
+
+def test_pending_systems_carry_the_dagger_in_paired_tables_too(data):
+    template = build.TEMPLATE.read_text()
+    paired = template[template.index("function pairedTable"):template.index("function typeNote")]
+    assert "label(run, p.a)" in paired and "label(run, p.b)" in paired and "name(p.a)" not in paired
+    assert "Conversations with higher share, A / B" in paired
+    run = next(r for r in data["runs"] if r["id"] == "longmemeval-lme120-2026-10-08")
+    assert run["pending"]["falda"] == run["status"]
+    assert "1 done, 2 in progress" in run["status"] and "being re-run" not in json.dumps(data["status"])
+    assert any("falda" in (p["a"], p["b"]) for p in data["results"][run["id"]]["paired"])
+
+
+def test_p_values_show_three_digits_and_types_carry_no_invented_numbers(data):
+    template = build.TEMPLATE.read_text()
+    assert 'p < 0.0001 ? "< 0.0001" : p.toPrecision(3)' in template
+    lme = next(b for b in data["benchmarks"] if b["id"] == "longmemeval")
+    assert lme["category_ids"] is False and "catLabel(b, c)" in template
+    res = data["results"]["longmemeval-lme120-2026-10-08"]
+    assert all(v["overall"]["f1"] is None for v in res["systems"].values())          # so the Token F1 column is left out
+    assert {v["abstention"]["n"] for v in res["systems"].values()} == {7}
+    assert {v["abstention"]["n"] for v in data["results"]["longmemeval-lme60-2026-10-07"]["systems"].values()} == {2}
+
+
 def test_published_figures_and_halumem_numbers_stay_off_the_charts(data):
     template = build.TEMPLATE.read_text()
     chart = template[template.index("function dotChart"):template.index("function pairedTable")]

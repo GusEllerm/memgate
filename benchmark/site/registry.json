@@ -1,6 +1,6 @@
 {
  "title": "smbench",
- "summary": "Each memory system stores the same long conversations. For each question, the system's own search returns what it holds; a fixed language model answers from those memories, and a second model grades the answer against the gold answer. In the main views every system gets the same answer model, the same prompt, the same grader and the same amount of retrieved text. This page shows the measurements and how they were made. Data collection is still going on, so the page draws no conclusions.",
+ "summary": "Each memory system stores the same long conversations. For each question, the system's own search returns what it holds; a fixed language model answers from those memories, and a second model grades the answer against the gold answer. In the main views every system gets the same answer model, the same prompt, the same grader and the same amount of retrieved text; full context, shown for reference on LoCoMo, gets the whole conversation instead. This page shows the measurements and how they were made. Data collection is still going on, so the page draws no conclusions.",
  "updated": "2026-10-09",
  "status": [
   {
@@ -9,7 +9,7 @@
   },
   {
    "benchmark": "longmemeval",
-   "text": "120 questions (20 per type) scored for every system. FALDA's figures are pending: 3 of its 120 stores are being re-run under the re-ask rule (D103), so they may change."
+   "text": "120 questions (20 per type) scored for every system. 3 of FALDA's 120 questions are being answered again under the re-ask rule (D103); 1 done, 2 in progress; FALDA's figures here are the earlier ones until all 3 are in."
   },
   {
    "benchmark": "halumem",
@@ -18,6 +18,10 @@
   {
    "benchmark": "selective",
    "text": "Run on five backends; results are not yet on this page."
+  },
+  {
+   "benchmark": "speed",
+   "text": "Cedar decision timings run on 2026-10-01 (1,000 to 1,000,000 label sets); the other three parts not yet run; results are not yet on this page."
   }
  ],
  "protocol": [
@@ -35,11 +39,11 @@
   },
   {
    "label": "Retrieved text per question",
-   "value": "Main views: 6,000 characters for every system, filled from its ranked list in order, with the last item cut at a word. Other views: 2,500 characters; 5,000 characters not counting the date labels; and no cut (each system's first 20 items, whatever their length)."
+   "value": "Main views: 6,000 characters for every system, filled from its ranked list in order, with the last item cut at a word. Full context, shown for reference, gets the whole conversation instead (LoCoMo only; a median 90,873 characters per question, 51,825 to 105,266). Other views: 2,500 characters; 5,000 characters not counting the date labels; and no cut (each system's first 20 items, whatever their length)."
   },
   {
    "label": "Date labels",
-   "value": "Every memory is shown to the answer model as [said <date>; event <date>] text. 'said' is the date of the session the memory came from; 'event' is when the thing happened, shown only where the system works it out. LongMemEval sessions are given in date order."
+   "value": "Every memory is shown to the answer model as [said <date>; event <date>] text. 'said' is the date of the session the memory came from; 'event' is when the thing happened, shown only where the system works it out. LongMemEval sessions are given in date order. The labels count toward the character budget except in the 5,000-character view: they take 13–20% of the budget for lists of facts and turns, and 1–4% for windows and episodes (D63)."
   },
   {
    "label": "Answer prompt",
@@ -47,15 +51,15 @@
   },
   {
    "label": "Accuracy and intervals",
-   "value": "Accuracy is the share of questions graded correct, with a 95% Wilson interval. Percentages are computed from the number of questions graded correct and the number asked, and rounded once."
+   "value": "Accuracy is the share of questions graded correct, with a 95% Wilson interval. Percentages are computed from the number of questions graded correct and the number asked, and rounded once. The Wilson interval treats questions as independent. On LoCoMo the questions of one conversation share a store and an ingest, so its Wilson intervals overstate precision; the conversation-level tests are in the paired tables. On LongMemEval each question has its own store."
   },
   {
    "label": "Paired comparisons",
-   "value": "Every system in a view answers the same questions, so each pair is compared question by question, using the questions where exactly one of the two was graded correct (exact McNemar test). LoCoMo: the 95% interval for the difference resamples whole conversations (bootstrap over the 10 conversations), because questions from one conversation are not independent; the reports also hold a cluster-robust t interval on 9 degrees of freedom and a ±3-point equivalence test (TOST), not shown here. LongMemEval: each question has its own store, so questions are resampled individually (paired bootstrap, unadjusted), and p values are also given Holm-adjusted over all pairs in the view. Every interval assumes a single store per system and leaves out the variation from building it again (see Run-to-run variation)."
+   "value": "Every system in a view answers the same questions, so each pair is compared question by question. Question level, for reference: the exact McNemar test on the questions where exactly one of the two was graded correct; it treats questions as independent. LoCoMo, conversation level: the exact sign-flip test over the 10 conversations, Holm-adjusted over the pairs in the view. With 10 conversations a pair's sign-flip p is at least 2/1024 (0.00195), so the smallest Holm-adjusted p a view can show is that times its number of pairs: 0.070 for 36 pairs, 0.041 for 21. Each view's Holm family is the set of pairs in that view, so one pair can show different Holm values in different views. LoCoMo's 95% interval for the difference resamples whole conversations (bootstrap over the 10 conversations); the reports also hold a cluster-robust t interval on 9 degrees of freedom and a ±3-point equivalence test (TOST), not shown here. LongMemEval: each question has its own store, so questions are treated as independent: exact McNemar, Holm-adjusted over all pairs of complete systems in the view, variants included, and a paired bootstrap over questions for the interval (unadjusted). Every interval assumes a single store per system and leaves out the variation from building it again (see Run-to-run variation)."
   },
   {
    "label": "Run-to-run variation",
-   "value": "Three LoCoMo stores were built a second time from scratch and asked the same 1,540 questions at 6,000 characters: rag-plus 72.9% then 72.6%, Mem0 72.4% then 69.9%, Hindsight 70.0% then 71.0%. The largest change in one conversation was 10.5 points (Mem0, conv-48: 151 then 131 of 191 graded correct)."
+   "value": "Three LoCoMo stores were built a second time from scratch and asked the same 1,540 questions at 6,000 characters: Hindsight 70.0% then 71.0%, Mem0 72.4% then 69.9%, rag-plus 72.9% then 72.6%. Questions whose label changed between the two: Hindsight 260 (16.9%), Mem0 255 (16.6%), rag-plus 75 (4.9%; its ingest uses no language model, and its retrieved lists were the same both times). The largest change in one conversation was 10.5 points (Mem0, conv-48: 151 then 131 of 191 graded correct)."
   },
   {
    "label": "Load on ALCF",
@@ -79,7 +83,7 @@
    "role": "Memory system",
    "status": "benchmarked",
    "url": "https://github.com/vectorize-io/hindsight",
-   "notes": "memgate's first backend. On LongMemEval its search receives the question's date; it is the only system here whose search takes one. LoCoMo gives no question date, so none is passed."
+   "notes": "memgate's first backend. On LongMemEval its search receives the question's date; it is the only system here whose search takes one. LoCoMo gives no question date, so none is passed. LongMemEval: 4 of its questions were ingested during a fault, 7e00a6cb, 89527b6b and ceb54acb in the garbled-output window of 2026-10-06 (D70) and eaca4986 during the disk-full stop (D71). A re-ingest of all four into fresh stores gave the same verdict for 3; 89527b6b went from wrong to right. The page shows the original rows (D79, D81)."
   },
   {
    "id": "hindsight-nodate",
@@ -113,7 +117,7 @@
    "role": "Memory system",
    "status": "benchmarked",
    "url": "https://github.com/volcengine/OpenViking",
-   "notes": "Run with its own LoCoMo importer's settings: one OpenViking session per conversation session, memories written per conversation. Search returns whole memory files: an event file holds its summary and then the chat log it was extracted from, so part of its retrieved text is conversation transcript. A rendering with events as their summary only (the first tier of OpenViking's own context assembler) is being run on LoCoMo and LongMemEval (2026-10-09)."
+   "notes": "Run with its own LoCoMo importer's settings: one OpenViking session per conversation session, memories written per conversation. Its peer ID is the conversation's ID (conv-26 and so on; on LongMemEval the question's ID), which names no speaker. Every turn is sent as role=user, on LongMemEval too (D63). Search returns whole memory files: an event file holds its summary and then the chat log it was extracted from. Chat log (the text under each '# <date> ChatLog:' heading) is 38% of the characters it returned in the 6,000-character LoCoMo view and 61% on LongMemEval's 120 questions. 5–45% of its LoCoMo items carry no date (entity and profile records, D53). A second rendering with events as their summary only (the first tier of OpenViking's own context assembler) has been answered from the same stores on LongMemEval (120 questions) and LoCoMo (1,540 questions) (2026-10-09); not yet on this page."
   },
   {
    "id": "everos",
@@ -124,7 +128,7 @@
    "role": "Memory system",
    "status": "benchmarked",
    "url": "https://github.com/EverMind-AI/EverOS",
-   "notes": "Run with its own LoCoMo harness's protocol. Searched with its \"hybrid\" method; its published LoCoMo score used \"llm_multiround\", which puts a language model in the retrieval loop. Projects do not isolate its index, so owner IDs are unique per run."
+   "notes": "Run with its own LoCoMo harness's protocol. Searched with its \"hybrid\" method; its published LoCoMo score used \"llm_multiround\", which puts a language model in the retrieval loop. Projects do not isolate its index, so owner IDs are unique per run. On LongMemEval every turn is sent as role=user (D63). Sessions lost when a flush's model call failed: LoCoMo conv-44 session 6; LongMemEval af8d2e46 session 29, bc8a6e93_abs session 36 and 29f2956b session 45 (D106, D107). 42 LongMemEval sessions were stored twice, in 35 of the third draw's 60 stores, because a stopped runner re-sent a session EverOS had already processed; both copies reached the answer context for 3 answers (D106). Two LongMemEval questions (8752c811, e982271f) each lack the atomic facts of one session; its search reads the episodes, which were complete (D93)."
   },
   {
    "id": "falda",
@@ -147,14 +151,14 @@
    "role": "Variant",
    "status": "benchmarked",
    "url": "",
-   "notes": "Run on LoCoMo, each session distilled before the next; shown in its own view beside FALDA's default profile."
+   "notes": "Run on LoCoMo, each session distilled before the next; shown in its own view beside FALDA's default profile. Each recalled line carries FALDA's provenance prefix with the age counted from the day of the run (\"[fact · high · 1283d ago]\"), beside the harness's \"said\" date. The run's ingest description says \"default profile\" (it started before that string was fixed) while its profile setting is science (D81, D82)."
   },
   {
    "id": "rag-plus",
    "name": "rag-plus",
    "slot": 5,
    "version": "Qdrant local + fastembed BM25 + ms-marco-MiniLM-L-6-v2",
-   "family": "rag's stored turns, found by keyword (BM25) plus embedding search and reordered by a cross-encoder reranker; each of the top k/2 hits is shown with one neighbouring turn on each side, and overlapping windows are merged.",
+   "family": "rag's stored turns, found by keyword (BM25) plus embedding search and reordered by a cross-encoder reranker; each of the top k/2 hits is shown with one neighbouring turn on each side (a neighbouring turn that is not itself a hit is cut to 400 characters, D57), and overlapping windows are merged.",
    "role": "Baseline",
    "status": "baseline",
    "url": "",
@@ -191,7 +195,7 @@
    "role": "Reference",
    "status": "benchmarked",
    "url": "",
-   "notes": "A LoCoMo conversation fits the model's 65k-token window; LongMemEval histories do not, so it runs on LoCoMo only."
+   "notes": "A LoCoMo conversation fits the model's 65k-token window; LongMemEval histories do not, so it runs on LoCoMo only. It gets a median 90,873 characters per question (51,825 to 105,266)."
   },
   {
    "id": "memgate",
@@ -299,7 +303,7 @@
     "conv-49": 156,
     "conv-50": 158
    },
-   "note": "Category numbers are the dataset's; this page names them by how many turns the evidence spans (category 1 averages 3.1 evidence turns). The Mem0 and Hindsight papers call category 1 \"single-hop\" and 4 \"open-domain\"; published figures are matched by category number."
+   "note": "Category numbers are the dataset's; this page names them by how many turns the evidence spans (category 1 averages 3.1 evidence turns). The Mem0 and Hindsight papers call category 1 \"single-hop\" and 4 \"open-domain\", and the Mem0 paper calls 3 \"multi-hop\"; published figures are matched by category number."
   },
   {
    "id": "longmemeval",
@@ -335,7 +339,8 @@
      "name": "Knowledge update"
     }
    ],
-   "note": "In the 120-question view each type has 20 questions, so one question moves a type's score by 5 points. The overall is the average of the six type scores, which with equal-sized types equals the plain share of questions; it is not LongMemEval's official mix. 7 of the 120 questions are abstention questions (the history does not hold the answer, and saying so is graded correct); they are counted within their types."
+   "note": "The overall is the average of the six type scores, which with equal-sized types equals the plain share of questions; it is not LongMemEval's official mix. Abstention questions (the history does not hold the answer, and saying so is graded correct) are counted within their types. In the dataset, 76 of the 500 histories (15 of the 120 questions here) have sessions dated after the question; every session is given to the systems (D53).",
+   "category_ids": false
   },
   {
    "id": "halumem",
@@ -363,8 +368,8 @@
    "id": "speed",
    "name": "Speed",
    "kind": "Systems",
-   "status": "planned",
-   "measures": "Cedar evaluation, filtered vector search, AgentCore fan-out, complex-policy stress.",
+   "status": "in progress (1 of 4 parts run)",
+   "measures": "Cedar evaluation (run 2026-10-01 at 1,000 to 1,000,000 label sets, reports/speed-cedar-2026-10-01.json); filtered vector search, AgentCore fan-out and complex-policy stress not yet run. Results are not yet on this page.",
    "dataset": "Synthetic",
    "url": "",
    "categories": [],
@@ -380,7 +385,7 @@
    "headline": true,
    "report": "reports/locomo-eqbudget6000-faldaps-2026-10-07.json",
    "format": "aggregate",
-   "scope": "10 conversations, 1,540 questions. Each system's ranked list cut to 6,000 characters, date labels included: a fresh 50-item search, except EverOS (its stored 20-item lists, all over 6,000 characters) and FALDA (its own /recall at its 6,000-character default; with the date labels added, its last item is cut on every question). Full context: the whole conversation in the prompt. Answered 2026-10-04; full context 2026-10-05; FALDA 2026-10-07, each session distilled before the next.",
+   "scope": "10 conversations, 1,540 questions. Each system's ranked list cut to 6,000 characters, date labels included: a fresh 50-item search, except EverOS (its stored 20-item lists, all over 6,000 characters) and FALDA (its own /recall at its 6,000-character default; with the date labels added, its last item is cut on every question). Full context: the whole conversation in the prompt (a median 90,873 characters per question). Answered 2026-10-04; full context 2026-10-05; FALDA 2026-10-07, each session distilled before the next.",
    "wall_time": "about 6 h",
    "requests": null,
    "failed": null,
@@ -395,9 +400,9 @@
    "report": "reports/longmemeval-lme120-2026-10-08.json",
    "format": "aggregate",
    "scope": "120 questions, 20 per type, from three seeded draws (seed 0: 30; seed 1: 30; seed 2: 60), each drawn from the questions not used before; about 50 sessions per question, each question its own store. 50 items retrieved, cut to 6,000 characters. Includes Hindsight with the question date withheld. EverOS: 46 questions on a storage root shared with its other runs, 74 on fresh ones (D74). FALDA: each session distilled before the next.",
-   "status": "FALDA's figures are pending: 3 of its 120 stores stalled under the earlier rule and were answered from what they had distilled; they are being re-run under the re-ask rule (D103), so FALDA's figures here may change.",
+   "status": "3 of FALDA's 120 questions are being answered again under the re-ask rule (D103); 1 done, 2 in progress; FALDA's figures here are the earlier ones until all 3 are in.",
    "pending": {
-    "falda": "3 of 120 questions being re-run under the re-ask rule (D103); figures may change."
+    "falda": "3 of FALDA's 120 questions are being answered again under the re-ask rule (D103); 1 done, 2 in progress; FALDA's figures here are the earlier ones until all 3 are in."
    },
    "wall_time": "about three and a half days of shared gateway time over the three draws",
    "requests": null,
@@ -414,7 +419,7 @@
    "format": "aggregate",
    "scope": "The seed-0 and seed-1 draws (60 questions, 10 per type), as reported on 2026-10-07; these questions are part of the 120-question view. 50 items retrieved, cut to 6,000 characters. EverOS: 46 questions on a storage root shared with its other runs, 14 on a fresh one (D74). FALDA: each session distilled before the next.",
    "pending": {
-    "falda": "One of these 60 stores stalled under the earlier rule; it is among the 3 being re-run (D103)."
+    "falda": "One of these 60 questions (9ee3ecd6) is among the 3 of FALDA's questions being answered again under the re-ask rule (D103); FALDA's figures here are the earlier ones."
    },
    "wall_time": "about two days of shared gateway time",
    "requests": null,
@@ -443,7 +448,7 @@
    "headline": false,
    "report": "reports/locomo-k20-faldaps-2026-10-07.json",
    "format": "aggregate",
-   "scope": "10 conversations, 1,540 questions. No character cut: each system's first 20 items, whatever their length, so the amount of text differs by system. FALDA ignores the item count and returns its own 6,000-character recall, shown whole with the date labels added (each session distilled before the next, 2026-10-07). rag-rerank and full context not run in this view.",
+   "scope": "10 conversations, 1,540 questions. No character cut: each system's first 20 items, whatever their length, so the amount of text differs by system. FALDA ignores the item count and returns its own 6,000-character recall, shown whole with the date labels added (each session distilled before the next, 2026-10-07). rag-rerank and full context not run in this view. Mean characters per question: Hindsight 3,333, Mem0 3,000, OpenViking 8,569, EverOS 18,953, FALDA 7,004, rag-plus 4,227, rag 3,273.",
    "wall_time": "-",
    "requests": null,
    "failed": null,
@@ -457,7 +462,7 @@
    "headline": false,
    "report": "reports/locomo-fullcontext-only-2026-10-05.json",
    "format": "aggregate",
-   "scope": "10 conversations, 1,540 questions; the whole conversation in the prompt, no search. Also a row in the 6,000-character view.",
+   "scope": "10 conversations, 1,540 questions; the whole conversation in the prompt, no search: a median 90,873 characters per question (51,825 to 105,266). Also a row in the 6,000-character view.",
    "wall_time": "about 1 h 15 min",
    "requests": null,
    "failed": null,
@@ -485,7 +490,7 @@
    "headline": false,
    "report": "reports/locomo-rep2-2026-10-05.json",
    "format": "aggregate",
-   "scope": "Hindsight, Mem0 and rag-plus stores built a second time from scratch and asked the same 1,540 questions at 6,000 characters. This view shows the second ingest; the first is in the 6,000-character view.",
+   "scope": "Hindsight, Mem0 and rag-plus stores built a second time from scratch and asked the same 1,540 questions at 6,000 characters. This view shows the second ingest; the first is in the 6,000-character view. Questions whose label changed from the first ingest to the second: Hindsight 260 of 1,540 (16.9%), Mem0 255 (16.6%), rag-plus 75 (4.9%; its retrieved lists were the same in both).",
    "wall_time": "about 1 h 40 min",
    "requests": null,
    "failed": null,
@@ -617,11 +622,23 @@
  "change_log": [
   {
    "date": "2026-10-09",
-   "text": "OpenViking: a second rendering with events shown as their summary only, without the chat log beneath, is being answered on LoCoMo and LongMemEval from the same stores (D107)."
+   "text": "LoCoMo reports regenerated with the conversation sign-flip test and Holm; earlier values unchanged."
   },
   {
    "date": "2026-10-09",
-   "text": "FALDA re-ask rule (D103; a limit added in D106): a stalled FALDA store is asked again at each new session. FALDA's stalled HaluMem stores and LongMemEval's 3 stalled stores were rewound to where distillation had stopped and continued under the rule; the 3 LongMemEval questions are being answered again, so FALDA's LongMemEval figures may change."
+   "text": "LongMemEval reports: McNemar p values recomputed from the stored counts without rounding, and their Holm adjustment redone on those (it had been computed from p rounded to 4 decimals); no other value changed."
+  },
+  {
+   "date": "2026-10-09",
+   "text": "FALDA science-profile LoCoMo run: 19 of its 23 failed passes fell in a garbled-output window on 2026-10-07 09:02–09:12; the 1,017 atoms stored in that window were scanned and none was garbled (D82, D107)."
+  },
+  {
+   "date": "2026-10-09",
+   "text": "OpenViking: a second rendering with events shown as their summary only, without the chat log beneath, answered from the same stores on LongMemEval (120 questions) and LoCoMo (1,540 questions) (D107). Not yet on this page."
+  },
+  {
+   "date": "2026-10-09",
+   "text": "FALDA re-ask rule (D103; a limit added in D106): a stalled FALDA store is asked again at each new session. FALDA's stalled HaluMem stores and LongMemEval's 3 stalled stores were rewound to where distillation had stopped and continued under the rule. 3 of FALDA's 120 LongMemEval questions are being answered again: af082822 is done; 06f04340 and 9ee3ecd6 are in progress (9ee3ecd6's first re-run crashed and was restarted at 12:30). FALDA's LongMemEval figures here are the earlier ones until all 3 are in."
   },
   {
    "date": "2026-10-09",
@@ -637,11 +654,11 @@
   },
   {
    "date": "2026-10-07",
-   "text": "FALDA re-run on LoCoMo and LongMemEval with each session distilled before the next, after the seventh independent review (D76) found that distilling at the end of ingest let its distillation windows cross sessions; the earlier FALDA reports are kept but not shown. FALDA's science profile run on LoCoMo (D82). LongMemEval extended from 30 to 60 questions (D79). Eighth independent review (D81). HaluMem harness built; rag and Mem0 runs started (D86, D88)."
+   "text": "FALDA's per-session re-runs on LoCoMo and LongMemEval reported (each session distilled before the next); the earlier FALDA reports are kept but not shown. FALDA's science profile run on LoCoMo (D82). LongMemEval extended from 30 to 60 questions (D79). Eighth independent review (D81). HaluMem harness built; rag and Mem0 runs started (D86, D88)."
   },
   {
    "date": "2026-10-06",
-   "text": "FALDA added, self-hosted from the hosted service's code (D67). Rule for a FALDA store whose distillation keeps failing: left stalled and answered from what it distilled (D69; replaced on 2026-10-09). About eight minutes of garbled model output; every answer and judgement made in that window was redone (D70)."
+   "text": "FALDA added, self-hosted from the hosted service's code (D67). Rule for a FALDA store whose distillation keeps failing: left stalled and answered from what it distilled (D69; replaced on 2026-10-09). Two windows of garbled model output, 13:38–13:45 (D70) and 19:08–19:13 (D73): every answer and judgement made in them was redone (274 and 122 rows of FALDA's 2,500-character re-answer, and 3 LongMemEval questions); model calls made inside the memory systems in them were not redone (564 in the first window, about 224 in the second; D70, D76). Evening: the seventh independent review (D76) found that distilling at the end of ingest let FALDA's distillation windows cross sessions; FALDA re-runs on LoCoMo and LongMemEval with each session distilled before the next were started."
   },
   {
    "date": "2026-10-05",
@@ -649,7 +666,7 @@
   },
   {
    "date": "2026-10-04",
-   "text": "LoCoMo: views at 2,500 and 6,000 characters and with each system's first 20 items; OpenViking, EverOS, rag, rag-plus and rag-rerank added; memgate's label-filter run. One date rendering for every system (D11); Mem0 re-ingested with its NLP extra (D9); judge and date handling changed, superseding the 2026-09-28 run. Selective-memory suite run on Hindsight, Mem0, rag, OpenViking and EverOS (results not on this page). Third to fifth independent reviews (D47, D53, D57)."
+   "text": "LoCoMo: views at 2,500 and 6,000 characters and with each system's first 20 items; OpenViking, EverOS, rag, rag-plus and rag-rerank added; memgate's label-filter run. One date rendering for every system (D11); Mem0 re-ingested with its NLP extra (D9); judge and date handling changed, superseding the 2026-09-28 run. Selective-memory suite run on Hindsight, Mem0, rag, OpenViking and EverOS (results not on this page). First two independent reviews (fairness of the LoCoMo and selective harnesses, D8) and the third to fifth (D47, D53, D57)."
   },
   {
    "date": "2026-09-28",
@@ -683,15 +700,19 @@
   ],
   [
    "95% interval (Wilson)",
-   "The range of accuracies consistent with the observed answers, treating questions as a random sample. It covers one system's score on its own."
+   "The range of accuracies consistent with the observed answers, treating questions as independent. It covers one system's score on its own. On LoCoMo the questions of one conversation share a store and an ingest, so the Wilson interval overstates precision there; the conversation-level tests are in the paired tables."
   ],
   [
    "Paired comparison; McNemar test",
-   "Compares two systems on the same questions, using only the questions where exactly one of them was graded correct. p is the exact McNemar test's p value."
+   "Compares two systems on the same questions, using only the questions where exactly one of them was graded correct. p is the exact McNemar test's p value; the test treats questions as independent."
+  ],
+  [
+   "Sign-flip test",
+   "LoCoMo's conversation-level paired test. For each of the 10 conversations, take the difference between the two systems' numbers of questions graded correct; p is the share of the 1,024 ways of flipping the signs of those ten differences whose total is at least as far from zero as the observed total. With 10 conversations p is never below 2/1024 (0.00195)."
   ],
   [
    "Holm adjustment",
-   "A correction that raises p values when many pairs are tested at once."
+   "A correction that raises p values when many pairs are tested at once. The family is the set of pairs in one view, so the same pair can carry different Holm values in different views."
   ],
   [
    "Bootstrap over conversations",
