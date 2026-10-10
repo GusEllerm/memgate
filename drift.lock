@@ -61,6 +61,61 @@ target = "memgate/src/memgate/policy.py#Policy"
 sig = "19923e112fc28845"
 
 [[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/reports/halumem-interim-2026-10-09.json"
+sig = "a1d7abe9689c5cdc"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/reports/locomo-ovsum6000-2026-10-09.json"
+sig = "8e41f5ee13e93efb"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/reports/locomo-rep2-2026-10-05.json"
+sig = "56a979a0c30a61f9"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/reports/longmemeval-lme120-2026-10-09.json"
+sig = "16c8f9b2b553cb82"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/halumem/aggregate.py#label_counts"
+sig = "29322a48c34c549f"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/locomo/aggregate.py#cluster_t_interval"
+sig = "a4c71a84bde1b32b"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/locomo/aggregate.py#holm_adjust"
+sig = "a4b597db5f7d882f"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/locomo/aggregate.py#mcnemar"
+sig = "5f3f651a13f9ef47"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/locomo/aggregate.py#paired"
+sig = "d61438a605a8c6ee"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/locomo/aggregate.py#sign_flip_p"
+sig = "8ff918934409125a"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/longmemeval/aggregate.py#paired"
+sig = "869288b07d2ef65d"
+
+[[bindings]]
 doc = "docs/vault/Decision Log.md"
 target = "memgate/src/memgate/context.py#Context"
 sig = "5364f419c55c5bd2"
