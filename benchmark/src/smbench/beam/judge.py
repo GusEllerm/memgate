@@ -17,7 +17,8 @@ The authors' report (report_results.py) scores event ordering by `tau_norm`; F1,
 score are recorded beside it.
 
 Deviations, each where the authors' code is ambiguous or broken:
-  - the judge is shown the question (`--judge-question shown`, default; see `smbench.beam.prompts`); `hidden`
+  - the judge is not shown the question, as in the authors' pinned scorer (`--judge-question hidden`, default since
+    D113); `shown` restores the line their prompt had before the fix (see `smbench.beam.prompts`); `hidden`
     reproduces the pinned prompt, which drops it while still asking whether the response addresses it;
   - the verdict is the first JSON object in the reply (`verdict_json`: the whole reply, code fences stripped, else the
     first "{" that decodes; braces inside its strings are fine); a reply with no readable score (the authors fall back
@@ -280,7 +281,8 @@ def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("run_id")
     p.add_argument("--workers", type=int, default=4)
-    p.add_argument("--judge-question", choices=["shown", "hidden"], default="shown")
+    p.add_argument("--judge-question", choices=["shown", "hidden"], default="hidden",
+                   help="hidden: the authors' pinned scorer exactly (default, Gus 2026-10-10, D113); shown: the question shown")
     p.add_argument("--gateway", default=GATEWAY)
     p.add_argument("--judge", default=JUDGE_MODEL)
     args = p.parse_args(argv)

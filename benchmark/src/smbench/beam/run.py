@@ -165,8 +165,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--shards", type=int, default=1)
     p.add_argument("--k", type=int, default=50)
     p.add_argument("--budget", type=int, default=6000, help="characters of rendered memories per question, the same for every system")
-    p.add_argument("--answer-prompt", choices=["shared", "authors"], default="shared",
-                   help="shared: the benchmark's dated answer prompt (default); authors: BEAM's answer_generation_for_rag")
+    p.add_argument("--answer-prompt", choices=["beam", "shared", "authors"], default="beam",
+                   help="beam: the shared dated answer prompt plus a rule to say so when memories conflict (default, D113); "
+                        "shared: the shared prompt unchanged; authors: BEAM's answer_generation_for_rag")
     p.add_argument("--no-as-of", action="store_true", help="don't pass the question date to search (only Hindsight takes one)")
     p.add_argument("--skip-ingest", action="store_true")
     p.add_argument("--store-from")

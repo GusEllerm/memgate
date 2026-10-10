@@ -124,3 +124,12 @@ Ingest process time, summed over shards. The low figure uses the per-turn rate, 
 - **Authors' code:** MIT.
 
 Neither is committed: `benchmark/data/` is gitignored, and the prompts are read from the checkout at run time. Reports carry scores only. Cite Tavakoli, Salemi, Ye, Abdalla, Zamani and Mitchell, "Beyond a Million Tokens: Benchmarking and Enhancing Long-Term Memory in LLMs", ICLR 2026, arXiv 2510.27246.
+
+## Decisions (Gus, 2026-10-10; D113)
+
+- **Answer prompt:** `beam` (default): the shared answer prompt plus one rule, "If the memories conflict on what is asked, say so: give each version with when it was said, rather than silently choosing one", so the contradiction-resolution rubric can be met while every other instruction stays as on LoCoMo and LongMemEval (`BEAM_ANSWER`, `CONFLICT_RULE`). `shared` and `authors` remain options.
+- **Malformed turns:** normalised for every system (`malformed`, `tidy`): a turn over 20,000 characters that is mostly whitespace or one repeated short line. Exactly two qualify: conversation 4 session 2 turn 27 (348,853 → 1,442 characters) and conversation 5 session 2 turn 55 (53,108 → 1,458); both keep every word (227 and 264 word tokens, same sequence).
+- **Judge:** the authors' pinned scorer exactly, question not shown (`--judge-question hidden`, now the default).
+- **Event ordering headline:** the authors' order score (Kendall tau-b after their alignment); the rubric judge's score recorded beside it.
+- **Gold error corrected for every system** (`GOLD_FIXES`): 1/temporal_reasoning/0's reference answer said "exactly 4 weeks"; the milestones (January 15 to March 15, 2024: 60 days) agree with the rubric's "8 weeks", so the reference answer was corrected and the rubric kept.
+- **Pilot started 2026-10-10 10:00:** conversations 4 and 15, all eight systems (`beam-pilot-2026-10-10`), each in its own stores (EverOS on 8425 with a recycler pausing at session boundaries, OpenViking on 1935, FALDA on two servers 8460–8461).

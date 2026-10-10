@@ -28,6 +28,7 @@ import argparse
 import ast
 import hashlib
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -114,13 +115,45 @@ def session_anchor(turns: list[dict]) -> str:
     return found[0]
 
 
+def malformed(text: str) -> bool:
+    """A turn over 20,000 characters that is mostly whitespace or mostly one repeated short line (two in the 100K tier:
+    conversation 4 session 2, 348,853 characters; conversation 5 session 2, 53,108). Normal turns, code included, are
+    never touched."""
+    if len(text) <= 20_000:
+        return False
+    if sum(c.isspace() for c in text) / len(text) > 0.8:
+        return True
+    lines = [l.strip() for l in text.split("\n") if l.strip()]
+    if not lines:
+        return True
+    common = max(set(lines), key=lines.count)
+    return len(common) <= 3 and lines.count(common) / len(lines) > 0.8
+
+
+def tidy(text: str) -> str:
+    """For a malformed turn only (Gus, 2026-10-10, D113), the same for every system: runs of spaces and tabs become one
+    space, runs of blank lines one blank line, and a short line repeated more than three times in a row is kept once."""
+    if not malformed(text):
+        return text
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\n\s*\n(\s*\n)+", "\n\n", text)
+    out, prev, run = [], None, 0
+    for line in text.split("\n"):
+        key = line.strip()
+        run = run + 1 if key == prev else 1
+        prev = key
+        if not (run > 3 and len(key) <= 3):
+            out.append(line)
+    return "\n".join(out).strip()
+
+
 def sessions(conv: dict) -> list[Session]:
     cid = store_id(conv)
     out = []
     for i, turns in enumerate(conv["chat"], 1):
         when = anchor_date(session_anchor(turns))
         out.append(Session(cid, i, when, day(when), SPEAKERS,
-                           [Turn(SPEAKERS[0] if t["role"] == "user" else SPEAKERS[1], t["content"], f"s{i}:{j}")
+                           [Turn(SPEAKERS[0] if t["role"] == "user" else SPEAKERS[1], tidy(t["content"]), f"s{i}:{j}")
                             for j, t in enumerate(turns)]))
     return out
 
@@ -141,6 +174,13 @@ def probing(conv: dict) -> dict:
         return json.loads(raw)
 
 
+# Known gold errors, corrected for every system (Gus, 2026-10-10, D113). 1/temporal_reasoning/0: the reference answer
+# says "exactly 4 weeks", but the milestones (turn 2: transaction management ends January 15, 2024; turn 0: the deadline
+# is March 15, 2024) give 60 days, about 8.6 weeks; the rubric's "8 weeks" is kept and the reference answer corrected.
+GOLD_FIXES = {"1/temporal_reasoning/0": {"gold": "About 8 weeks (60 days): from finishing the transaction management "
+                                                  "features on January 15, 2024, to the final deployment deadline on March 15, 2024."}}
+
+
 def questions(conv: dict) -> list[dict]:
     """Every probing question of the conversation, abilities in the authors' order, each with its rubric (the items
     the judge scores one by one; for event ordering, the reference order) and reference answer."""
@@ -155,6 +195,9 @@ def questions(conv: dict) -> list[dict]:
                         "ability": ability, "index": i, "question": q["question"], "gold": q.get(GOLD_FIELD[ability]),
                         "rubric": list(q.get("rubric") or []), "difficulty": q.get("difficulty"),
                         "source_chat_ids": q.get("source_chat_ids")})
+    for q in out:
+        if q["key"] in GOLD_FIXES:
+            q.update(GOLD_FIXES[q["key"]], corrected=True)
     return out
 
 

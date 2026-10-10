@@ -198,7 +198,7 @@ sig = "aed318d44e4b4fb0"
 [[bindings]]
 doc = "docs/vault/Modules/BEAM Harness.md"
 target = "benchmark/src/smbench/beam/data.py"
-sig = "f303c8d5bc96edfc"
+sig = "4073ecc129196657"
 
 [[bindings]]
 doc = "docs/vault/Modules/BEAM Harness.md"
@@ -212,13 +212,18 @@ sig = "c4cccf16042d41ed"
 
 [[bindings]]
 doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/beam/data.py#malformed"
+sig = "72cd96908bc6a7c9"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
 target = "benchmark/src/smbench/beam/data.py#question_date"
 sig = "e2d56bac8824686e"
 
 [[bindings]]
 doc = "docs/vault/Modules/BEAM Harness.md"
 target = "benchmark/src/smbench/beam/data.py#questions"
-sig = "25853396ff815cf3"
+sig = "dd10f98ad8d5b892"
 
 [[bindings]]
 doc = "docs/vault/Modules/BEAM Harness.md"
@@ -234,6 +239,21 @@ sig = "38dfa430f8fa5b7d"
 doc = "docs/vault/Modules/BEAM Harness.md"
 target = "benchmark/src/smbench/beam/data.py#store_id"
 sig = "da507d4a62d3c9a7"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/beam/data.py#tidy"
+sig = "c06ac42511e598e4"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/beam/prompts.py"
+sig = "13dfc4eb4e8e8b17"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/beam/prompts.py#authors"
+sig = "77907e7e017cd188"
 
 [[bindings]]
 doc = "docs/vault/Modules/BEAM Harness.md"

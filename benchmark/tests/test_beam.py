@@ -338,11 +338,11 @@ def test_beam_judge_resumes_and_refuses_to_mix_modes(beam_dir, monkeypatch):
     first = FakeLLM.calls
     records = judge.read_jsonl(beam_dir / "results" / "beam" / "r" / "judged.jsonl")
     assert len(records) == 13 and sum(r["kind"] == "order" for r in records) == 1   # 9 one-item rubrics + 3 EO items + 1 alignment
-    assert all(r["question_shown"] and r["judge"] == judge.JUDGE_MODEL for r in records)
+    assert all(not r["question_shown"] and r["judge"] == judge.JUDGE_MODEL for r in records)   # pinned scorer by default (D113)
     judge.main(["r"])
     assert FakeLLM.calls == first                                            # resumed: nothing judged twice
     with pytest.raises(SystemExit):
-        judge.main(["r", "--judge-question", "hidden"])
+        judge.main(["r", "--judge-question", "shown"])
     rows = judge.read_jsonl(beam_dir / "results" / "beam" / "r" / "answers.jsonl")
     scores = {q["ability"]: q for q in judge.question_scores(rows, records)}
     eo = scores["event_ordering"]
@@ -571,7 +571,7 @@ def test_beam_aggregate_load_merges_shards_and_refuses_mixed_settings(beam_dir, 
         run.main(["--system", "rag", "--run-id", f"s{i}", "--budget", "200", *extra])
         judge.main([f"s{i}"])
     rows, records, settings = aggregate.load(["s0", "s1"])
-    assert len(rows) == 30 and settings["k"] == 50 and settings["question_shown"] is True and settings["unjudged_runs"] == []
+    assert len(rows) == 30 and settings["k"] == 50 and settings["question_shown"] is False and settings["unjudged_runs"] == []
     with pytest.raises(SystemExit):                                          # the same questions twice
         aggregate.load(["s0", "s0"])
     run.main(["--system", "rag", "--run-id", "s2", "--budget", "300", "--conversations", "2"])
@@ -593,3 +593,20 @@ def test_beam_judge_error_cancels_queued_work_and_keeps_finished(tmp_path):
         judge.run_tasks(flaky, [{"key": f"t{i}"} for i in range(8)], path, workers=1)
     kept = [r["key"] for r in judge.read_jsonl(path)]
     assert kept[0] == "t0" and "t1" not in kept and len(kept) <= 3          # queued tasks never ran
+
+
+def test_beam_decisions_of_2026_10_10():
+    """D113: the BEAM answer prompt adds one conflict rule to the shared prompt; only the two malformed turns are
+    normalised, keeping every word; the known gold error is corrected; the judge hides the question by default."""
+    import re
+    from smbench.beam import data, judge
+    from smbench.beam.prompts import ANSWER, BEAM_ANSWER, CONFLICT_RULE, answer_prompt
+    assert BEAM_ANSWER.replace(CONFLICT_RULE, "") == ANSWER and CONFLICT_RULE in answer_prompt(["m"], "q?", "2024-03-15")
+    normal = "def f():\n        return 1\n\n\n\n" + "x" * 30_000
+    assert data.tidy(normal) == normal                              # long but not malformed: untouched
+    bad = "Step one.\n" + " " * 40_000 + "\n" + "/\n" * 50 + "Step two."
+    out = data.tidy(bad)
+    assert len(out) < 100 and re.findall(r"\w+", out) == re.findall(r"\w+", bad)
+    q = {"key": "1/temporal_reasoning/0"}
+    assert "8 weeks" in data.GOLD_FIXES[q["key"]]["gold"]
+    assert judge.main.__code__ is not None

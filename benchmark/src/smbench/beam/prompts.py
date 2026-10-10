@@ -146,10 +146,21 @@ def equivalence_messages(reference: str, system: str, repo: Path | None = None) 
             {"role": "user", "content": render(t["user_msg"], first_paragraph=reference, second_paragraph=system)}]
 
 
-def answer_prompt(memories: list[str], question: str, question_date: str, variant: str = "shared",
+CONFLICT_RULE = ("- If the memories conflict on what is asked, say so: give each version with when it was said, "
+                 "rather than silently choosing one.\n")
+# Gus, 2026-10-10 (D113): the shared prompt plus one line, so BEAM's contradiction-resolution rubric (flag the conflict)
+# can be met while every other instruction stays as on LoCoMo and LongMemEval.
+BEAM_ANSWER = ANSWER.replace("- Resolve relative dates", CONFLICT_RULE + "- Resolve relative dates", 1)
+assert BEAM_ANSWER != ANSWER
+
+
+def answer_prompt(memories: list[str], question: str, question_date: str, variant: str = "beam",
                   repo: Path | None = None) -> str:
-    """`shared`: the benchmark's answer prompt, dated (default). `authors`: answer_generation_for_rag, undated."""
+    """`beam` (default): the benchmark's shared answer prompt, dated, plus one rule to say so when memories conflict
+    (D113). `shared`: the shared prompt unchanged. `authors`: answer_generation_for_rag, undated."""
     context = "\n".join(memories) or "(none)"
+    if variant == "beam":
+        return BEAM_ANSWER.format(question_date=question_date, memories=context, question=question)
     if variant == "shared":
         return ANSWER.format(question_date=question_date, memories=context, question=question)
     if variant == "authors":
