@@ -151,6 +151,161 @@ target = "benchmark/src/smbench/embedserver.py#create_app"
 sig = "50b1092f76bca827"
 
 [[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/scripts/get_beam.sh"
+sig = "8c756d1151ce080a"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/scripts/run_beam.sh"
+sig = "f9c0ef6b10a7c70d"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/adapters/__init__.py#Session"
+sig = "3e412726881b519e"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/adapters/__init__.py#fit_budget"
+sig = "ad1c0c1687cdb397"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/adapters/everos.py#EverOSClient"
+sig = "7e90a97680b88d6d"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/adapters/falda.py#FaldaClient"
+sig = "8fbd9d7d9a44aa0d"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/adapters/rag.py#HybridStore"
+sig = "cd151700ecc7e07c"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/adapters/rag.py#VectorStore"
+sig = "62fa4a92e1ca35ee"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/beam/aggregate.py#load"
+sig = "aed318d44e4b4fb0"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/beam/data.py"
+sig = "f303c8d5bc96edfc"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/beam/data.py#anchor_date"
+sig = "3db63a89a1997cdf"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/beam/data.py#load"
+sig = "c4cccf16042d41ed"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/beam/data.py#question_date"
+sig = "e2d56bac8824686e"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/beam/data.py#questions"
+sig = "25853396ff815cf3"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/beam/data.py#rows_sha256"
+sig = "11087570511ccdd5"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/beam/data.py#session_anchor"
+sig = "38dfa430f8fa5b7d"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/beam/data.py#store_id"
+sig = "da507d4a62d3c9a7"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/halumem/aggregate.py#boot_ci95"
+sig = "d0deb8f7d9c472b0"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/halumem/aggregate.py#draws"
+sig = "602701a08e878a82"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/halumem/data.py#load"
+sig = "221658080b9f093c"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/locomo/aggregate.py#sign_flip_p"
+sig = "8ff918934409125a"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/locomo/data.py#load"
+sig = "037477d5026e9fa9"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/locomo/data.py#questions"
+sig = "0642951ba6d9d039"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/locomo/prompts.py"
+sig = "7d0f447e8815e4bc"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/longmemeval/aggregate.py#load"
+sig = "3cda30e46294df9a"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/longmemeval/data.py#load"
+sig = "037477d5026e9fa9"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/longmemeval/prompts.py"
+sig = "e723960e91f3626c"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/longmemeval/run.py#yes_no"
+sig = "09b8e10b463ef8d3"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/selective/leakcheck.py"
+sig = "d34d2ab037eda5ad"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/selective/systems.py#RawHindsight"
+sig = "aaf096ebb8dbc404"
+
+[[bindings]]
+doc = "docs/vault/Modules/BEAM Harness.md"
+target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0Store"
+sig = "9ca3b446ef45b587"
+
+[[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/reports/longmemeval-lme5-2026-10-04.json"
 sig = "c18f0089bffe34b1"

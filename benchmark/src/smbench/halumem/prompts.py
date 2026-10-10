@@ -32,17 +32,17 @@ def prompts(repo: Path = REPO) -> dict[str, str]:
 
 
 def json_reply(text: str) -> dict | None:
-    """The first JSON object in a judge reply (the prompts ask for a fenced JSON object)."""
+    """The first JSON object in a judge reply (the prompts ask for a fenced JSON object). Parsed with the JSON decoder
+    from each "{" in turn, so braces quoted inside a reason do not end the object early (D111)."""
     text = re.sub(r"^```(?:json)?\s*|\s*```\s*$", "", (text or "").strip(), flags=re.M)
+    decoder = json.JSONDecoder()
     start = text.find("{")
     while start != -1:
-        depth = 0
-        for i in range(start, len(text)):
-            depth += {"{": 1, "}": -1}.get(text[i], 0)
-            if depth == 0:
-                try:
-                    return json.loads(text[start:i + 1])
-                except ValueError:
-                    break
+        try:
+            obj, _ = decoder.raw_decode(text, start)
+            if isinstance(obj, dict):
+                return obj
+        except ValueError:
+            pass
         start = text.find("{", start + 1)
     return None

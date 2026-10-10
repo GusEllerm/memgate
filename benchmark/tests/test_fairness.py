@@ -411,6 +411,7 @@ def test_halumem_judge_reply_parsing():
     from smbench.halumem.prompts import json_reply
     assert json_reply('Sure.\n```json\n{"score": "2", "reasoning": "x {y}"}\n```') == {"score": "2", "reasoning": "x {y}"}
     assert json_reply("no json here") is None
+    assert json_reply('```json\n{"score": "2", "reasoning": "the user said {x} and }"}\n```') == {"score": "2", "reasoning": "the user said {x} and }"}
 
 
 def test_openviking_memories_keep_their_subject_and_leave_out_chat_logs(tmp_path, monkeypatch):
