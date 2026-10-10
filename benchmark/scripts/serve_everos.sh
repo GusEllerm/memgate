@@ -24,7 +24,7 @@ EOF
 export EVEROS_LLM__MODEL=${SMBENCH_MODEL:-openai/gpt-oss-120b}
 export EVEROS_LLM__BASE_URL=${SMBENCH_GATEWAY:-http://127.0.0.1:8411/v1}
 export EVEROS_LLM__API_KEY=gateway
-export EVEROS_LLM__EXTRA='{"max_tokens": 8000, "temperature": 0}'
+export EVEROS_LLM__EXTRA="{\"max_tokens\": ${SMBENCH_EXTRACT_MAX_TOKENS:-8000}, \"temperature\": 0}"   # raised for BEAM (D115)
 # EverOS's 60 s default counts time spent queued at the gateway (6 requests at a time, shared by every run);
 # a request that waits there longer fails the add with HTTP 500.
 export EVEROS_LLM__TIMEOUT_SECONDS=1200

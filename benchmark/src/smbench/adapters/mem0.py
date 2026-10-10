@@ -45,7 +45,7 @@ class Mem0Adapter:
             "llm": {"provider": "openai", "config": {
                 "model": model, "openai_base_url": gateway, "api_key": "gateway", "temperature": 0.0,
                 # Mem0's default of 2000 truncates gpt-oss-120b (reasoning tokens count) on full sessions.
-                "max_tokens": 8000}},
+                "max_tokens": int(os.environ.get("SMBENCH_EXTRACT_MAX_TOKENS", "8000"))}},
             "embedder": {"provider": "fastembed", "config": {"model": EMBEDDER}},
             "vector_store": {"provider": "qdrant", "config": {
                 "collection_name": "locomo", "path": str(store / "qdrant"), "embedding_model_dims": EMBEDDING_DIMS}},
@@ -101,7 +101,7 @@ class Mem0Adapter:
                 "fastembed": importlib.metadata.version("fastembed"), "embedder": EMBEDDER,
                 "ingest": "one add() per session (speaker A as user, B as assistant; names kept in text); "
                           "extraction's current/observation date set to the session date (as the Platform's timestamp does)",
-                "llm_max_tokens": 8000, "nlp": f"spacy {importlib.metadata.version('spacy')} + en_core_web_sm "
+                "llm_max_tokens": int(os.environ.get("SMBENCH_EXTRACT_MAX_TOKENS", "8000")), "nlp": f"spacy {importlib.metadata.version('spacy')} + en_core_web_sm "
                                                 f"{importlib.metadata.version('en-core-web-sm')} (entity linking, BM25 lemmas)",
                 "search": "search top_k=k filtered by user_id=conversation; 'User'/'Assistant' in a memory rendered as "
                           "the speaker sent in that role"}
