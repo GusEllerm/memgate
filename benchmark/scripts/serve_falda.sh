@@ -15,6 +15,9 @@ shard=${1:-0}
 src=${FALDA_SRC:-$HOME/Projects/falda-hosted}
 profile=${SMBENCH_FALDA_PROFILE:-default}
 if [ "$profile" = science ]; then base=8440 dir="results/falda/science/shard$shard"; else base=8430 dir="results/falda/shard$shard"; fi
+# SMBENCH_FALDA_PORT_BASE / SMBENCH_FALDA_ROOT_DIR: another set of servers beside these, e.g. for a second ingest
+base=${SMBENCH_FALDA_PORT_BASE:-$base}
+[ -n "${SMBENCH_FALDA_ROOT_DIR:-}" ] && dir="$SMBENCH_FALDA_ROOT_DIR/shard$shard"
 root=$(mkdir -p "$dir" && cd "$dir" && pwd)
 tokens="$root/tokens.json"
 [ -f "$tokens" ] || printf '{"tokens": {"%s": {"tenants": ["*"], "pools": []}}}\n' "${FALDA_BENCH_TOKEN:-smbench-local}" > "$tokens"

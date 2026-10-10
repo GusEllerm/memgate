@@ -31,3 +31,5 @@ The LoCoMo adapters, unchanged except that speaker lookups fall back to User and
 ## Cost
 
 A question's history is about 490k characters (about 115k tokens), roughly half of all of LoCoMo, so each question costs an extraction system about half a LoCoMo ingest. The full 500 questions is out of reach under the 6-request cap; runs start with a 6-question pilot (one per type) to measure cost, then a sized subset.
+
+**Clean stops (D110).** `results/jobs/pause-longmemeval` (or `pause-longmemeval-<system>`) makes the runner exit with code 75 before its next session; started again, it resumes there. The EverOS recycler uses it (`--pause-file`), so a recycle never stops a session half-sent (D106).

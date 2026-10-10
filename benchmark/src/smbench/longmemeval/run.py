@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import inspect
 import json
+import sys
 import re
 import time
 from collections import defaultdict
@@ -42,6 +43,13 @@ def yes_no(text: str) -> bool | None:
     return None if not words else words[0] == "yes"
 
 
+
+def paused(system: str) -> bool:
+    """A clean stop between sessions (D106): results/jobs/pause-longmemeval, or pause-longmemeval-<system>, makes the
+    runner exit with code 75 before its next session; started again, it resumes there."""
+    jobs = Path("results/jobs")
+    return (jobs / "pause-longmemeval").exists() or (jobs / f"pause-longmemeval-{system}").exists()
+
 class Runner:
     def __init__(self, args: argparse.Namespace):
         self.args = args
@@ -63,6 +71,9 @@ class Runner:
             if s.index in done:
                 continue
             t0 = time.monotonic()
+            if paused(self.args.system):
+                print(f"paused before {qid} session {s.index}", flush=True)
+                sys.exit(75)
             self.adapter.ingest_session(s)
             done.add(s.index)
             self.state["ingested"][qid] = sorted(done)

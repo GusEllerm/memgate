@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -57,6 +58,13 @@ def _json_label(text: str) -> str | None:
     return None
 
 
+
+def paused(system: str) -> bool:
+    """A clean stop between sessions (D106): results/jobs/pause-locomo, or pause-locomo-<system>, makes the runner exit
+    with code 75 before its next session; started again, it resumes there. The EverOS recycler uses it."""
+    jobs = Path("results/jobs")
+    return (jobs / "pause-locomo").exists() or (jobs / f"pause-locomo-{system}").exists()
+
 class Runner:
     def __init__(self, args: argparse.Namespace):
         self.args = args
@@ -88,6 +96,9 @@ class Runner:
         for s in data.sessions(sample)[: self.args.max_sessions or None]:
             if s.index in done:
                 continue
+            if paused(self.args.system):
+                print(f"paused before {cid} session {s.index}", flush=True)
+                sys.exit(75)
             t0 = time.monotonic()
             self.adapter.ingest_session(s)
             dt = round(time.monotonic() - t0, 2)
