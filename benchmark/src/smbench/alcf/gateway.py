@@ -43,6 +43,7 @@ ROUTES: dict[str, str] = {
     "openai/gpt-oss-20b": f"{ALCF}/sophia/vllm/v1",
     "nvidia/nemotron-3-super-120b": f"{ALCF}/sophia/vllm/v1",
     "nemotron-3-ultra": f"{ALCF}/minerva/api/v1",
+    "gpt-oss-120b": f"{ALCF}/metis/api/v1",      # Metis's deployment of the answer model (listed on Minerva too, but not live there; D120)
 }
 
 PROXIED_PATHS = ("chat/completions", "completions", "responses", "embeddings")
