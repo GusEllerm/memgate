@@ -1,0 +1,10 @@
+{
+ "note": "Questions of LongMemEval's fourth draw (lme20d-2026-10-11) that each system was ingesting when ALCF's gpt-oss-120b endpoint failed (13:06-13:35, 2026-10-11, D118); redone in fresh stores as lme20dredo-2026-10-11, and skipped by the main runs.",
+ "question_ids": [
+  "51a45a95",
+  "545bd2b5",
+  "6b168ec8",
+  "86f00804",
+  "4fd1909e"
+ ]
+}

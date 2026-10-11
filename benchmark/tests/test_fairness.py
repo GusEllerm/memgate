@@ -171,6 +171,50 @@ def test_store_from_answers_only_questions_its_source_finished(tmp_path, monkeyp
     assert stop.value.code == 75 and asked == ["a", "b", "c"]
 
 
+def test_skip_questions_leaves_redone_questions_alone(tmp_path, monkeypatch):
+    """D118: questions damaged by the endpoint outage are redone in fresh stores; the main run and its store-from
+    passes skip them (neither ingested nor answered, nor counted as unfinished)."""
+    import json
+    import sys
+    from pathlib import Path
+    from smbench.longmemeval import run
+
+    asked = []
+
+    class FakeRunner:
+        def __init__(self, args):
+            self.out = Path("results/longmemeval") / args.run_id
+            self.out.mkdir(parents=True, exist_ok=True)
+
+        def ingest(self, item):
+            pass
+
+        def finalize(self, qid):
+            pass
+
+        def ask(self, item):
+            asked.append(item["question_id"])
+            return {"question_id": item["question_id"], "correct": True, "retrieved_chars": 10}
+
+        def summary(self):
+            return {"scores": {}}
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "skip.json").write_text(json.dumps({"rag": ["b"], "mem0": ["a"]}))
+    source = tmp_path / "results/longmemeval/src-s0"
+    source.mkdir(parents=True)
+    (source / "answers.jsonl").write_text("".join(json.dumps({"question_id": q}) + "\n" for q in "ac"))
+    monkeypatch.setattr(run, "Runner", FakeRunner)
+    monkeypatch.setattr(run.data, "load_subset", lambda path: [{"question_id": q, "question_type": "t"} for q in "abc"])
+    monkeypatch.setattr(sys, "argv", ["run", "--system", "rag", "--run-id", "main-s0", "--subset", "x", "--skip-questions", "skip.json"])
+    run.main()
+    assert asked == ["a", "c"]
+    monkeypatch.setattr(sys, "argv", ["run", "--system", "rag", "--run-id", "dep-s0", "--subset", "x", "--skip-questions", "skip.json",
+                                      "--store-from", "src-s0"])
+    run.main()                                                             # "b" is neither required nor answered
+    assert asked == ["a", "c", "a", "c"]
+
+
 class FakeOpenViking:
     """Just enough of OpenViking's HTTP API for `OpenVikingClient.store`'s resume logic."""
 

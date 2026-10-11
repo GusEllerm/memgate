@@ -161,6 +161,8 @@ def main() -> None:
     p.add_argument("--no-as-of", action="store_true", help="don't pass the question date to search (Hindsight is the only "
                                                             "system that takes one; measures what it adds)")
     p.add_argument("--store-from")
+    p.add_argument("--skip-questions", type=Path, help="JSON {system: [question ids]}: this system's questions to leave "
+                                                       "alone (redone in fresh stores under another run id, D118)")
     p.add_argument("--gateway", default=GATEWAY)
     p.add_argument("--model", default=ANSWER_MODEL)
     p.add_argument("--judge", default=JUDGE_MODEL)
@@ -176,9 +178,13 @@ def main() -> None:
     source = Path("results/longmemeval") / (args.store_from or "") / "answers.jsonl"
     ready = {json.loads(l)["question_id"] for l in source.read_text().splitlines()} if args.store_from and source.exists() else set()
     skipped = 0
+    redone = set(json.loads(args.skip_questions.read_text()).get(args.system, [])) if args.skip_questions else set()
     for item in items:
         qid = item["question_id"]
         if qid in seen:
+            continue
+        if qid in redone:
+            print(f"{qid}: redone elsewhere; skipped", flush=True)
             continue
         if args.store_from and qid not in ready:
             print(f"{qid}: not finished in {args.store_from}; skipped", flush=True)
