@@ -123,6 +123,54 @@ def test_yes_no_reads_the_first_verdict(reply, verdict):
     assert yes_no(reply) is verdict
 
 
+def test_store_from_answers_only_questions_its_source_finished(tmp_path, monkeypatch):
+    """D118: a no-date or summary pass started while its source run was paused answered from stores that did not exist
+    yet ("0 chars retrieved"). It now answers only what the source has finished, and ends incomplete (75) otherwise."""
+    import json
+    import sys
+    from pathlib import Path
+    from smbench.longmemeval import run
+
+    asked = []
+
+    class FakeRunner:
+        def __init__(self, args):
+            self.out = Path("results/longmemeval") / args.run_id
+            self.out.mkdir(parents=True, exist_ok=True)
+
+        def finalize(self, qid):
+            pass
+
+        def ask(self, item):
+            asked.append(item["question_id"])
+            return {"question_id": item["question_id"], "correct": True, "retrieved_chars": 10}
+
+        def summary(self):
+            return {"scores": {}}
+
+    def main(run_id):
+        monkeypatch.setattr(sys, "argv", ["run", "--system", "rag", "--run-id", run_id, "--subset", "x", "--store-from", "src-s0"])
+        run.main()
+
+    monkeypatch.chdir(tmp_path)
+    source = tmp_path / "results/longmemeval/src-s0"
+    source.mkdir(parents=True)
+    (source / "answers.jsonl").write_text(json.dumps({"question_id": "a"}) + "\n")
+    monkeypatch.setattr(run, "Runner", FakeRunner)
+    monkeypatch.setattr(run.data, "load_subset", lambda path: [{"question_id": q, "question_type": "t"} for q in "abc"])
+    with pytest.raises(SystemExit) as stop:                                # source paused after "a": "b", "c" wait
+        main("dep-s0")
+    assert stop.value.code == 75 and asked == ["a"]
+    (source / "answers.jsonl").write_text("".join(json.dumps({"question_id": q}) + "\n" for q in "abc"))
+    main("dep-s0")                                                         # source finished: the rest, and a clean end
+    assert asked == ["a", "b", "c"]
+    (tmp_path / "results/jobs").mkdir(parents=True)
+    (tmp_path / "results/jobs/pause-longmemeval").touch()
+    with pytest.raises(SystemExit) as stop:                                # a pause stops it before answering
+        main("dep2-s0")
+    assert stop.value.code == 75 and asked == ["a", "b", "c"]
+
+
 class FakeOpenViking:
     """Just enough of OpenViking's HTTP API for `OpenVikingClient.store`'s resume logic."""
 

@@ -171,10 +171,22 @@ def main() -> None:
     items = data.load_subset(args.subset)[args.shard::args.shards]
     path = runner.out / "answers.jsonl"
     seen = {json.loads(l)["question_id"] for l in path.read_text().splitlines()} if path.exists() else set()
+    # answering from another run's stores: only the questions that run has finished (it may have been paused before
+    # ingesting the rest, D118); started again after it, this run picks up the others
+    source = Path("results/longmemeval") / (args.store_from or "") / "answers.jsonl"
+    ready = {json.loads(l)["question_id"] for l in source.read_text().splitlines()} if args.store_from and source.exists() else set()
+    skipped = 0
     for item in items:
         qid = item["question_id"]
         if qid in seen:
             continue
+        if args.store_from and qid not in ready:
+            print(f"{qid}: not finished in {args.store_from}; skipped", flush=True)
+            skipped += 1
+            continue
+        if args.skip_ingest and paused(args.system):
+            print(f"paused before {qid}", flush=True)
+            sys.exit(75)
         print(f"{qid} ({item['question_type']}): ingest", flush=True)
         if not args.skip_ingest:
             runner.ingest(item)
@@ -187,6 +199,9 @@ def main() -> None:
         s = runner.summary()
         (runner.out / "summary.json").write_text(json.dumps(s, indent=1))
         print(json.dumps(s["scores"], indent=1))
+    if skipped:
+        print(f"{skipped} questions not finished in {args.store_from}: incomplete", flush=True)
+        sys.exit(75)
 
 
 if __name__ == "__main__":
