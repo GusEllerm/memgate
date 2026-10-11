@@ -1,6 +1,6 @@
 ---
 type: concept
-status: draft
+status: fixed
 authority: proposal
 summary: "Draft analysis plan for smbench's later write-up, to be fixed before the final data are opened. It sets out the questions the write-up may answer (primary, secondary, exploratory), one reference chosen in advance (rag-rerank) with small Holm families per benchmark, the clustering unit and the tests for each benchmark, a ±3-point equivalence margin, how ingest variation limits claims, the sensitivity analyses, reporting rules, how deviations are recorded, and the decisions left to Gus. It draws no conclusions."
 created: 2026-10-09
@@ -8,13 +8,13 @@ updated: 2026-10-09
 tags: [benchmark, smbench, analysis-plan, statistics]
 ---
 
-# smbench analysis plan (draft)
+# smbench analysis plan
 
 > [!abstract] What this is
 > The benchmark page shows data and method only (Gus, 2026-10-09; [[2026-10-04 Benchmark breadth]] D105). Drawing inferences is a later, separate step for the team. This plan fixes in advance how those inferences will be drawn, so that comparisons, tests and thresholds are not chosen after the final numbers are seen. Claude drafted it for Gus to edit (D110). It states each choice with its reason and lists the decisions that are Gus's in section 9. **It draws no conclusion about any system.** Every number quoted here describes variance, sample size or power. None compares one system with another.
 
-> [!warning] Draft, not yet fixed
-> This draft is committed so it can be edited in the vault. It becomes the registered plan only when Gus has edited it and changes `status` to `fixed`; that commit is the registration (section 1).
+> [!success] Fixed 2026-10-11
+> Gus decided the 18 open questions on 2026-10-11 (section 9, column "Decided"); this commit, with `status: fixed`, is the registration. Data seen before it: LoCoMo's first ingests and every LoCoMo view; LongMemEval's 120 questions; the BEAM pilot (conversations 4 and 15); HaluMem for rag, Mem0, OpenViking and Hindsight. Unseen at fixing, and not scored before it: HaluMem for EverOS, FALDA (both profiles), rag-rerank, rag-plus and OpenViking's summary rendering; the second LoCoMo ingests of EverOS, OpenViking and FALDA; FALDA's science profile on LongMemEval; the rest of BEAM; LongMemEval's fourth draw (O18).
 
 Sources: [[LoCoMo Harness]], [[LongMemEval Harness]], [[HaluMem Harness]], [[Benchmark Site]], [[Memory Benchmark Landscape 2026-10]]. The validation-gate style follows [[Scientific Campaign Memory Benchmark]] (G0b, pre-registration). Code: `benchmark/src/smbench/locomo/aggregate.py`, `benchmark/src/smbench/longmemeval/aggregate.py`, `benchmark/src/smbench/halumem/aggregate.py`.
 
@@ -121,6 +121,9 @@ A missing comparison, for example a system that does not finish a benchmark, cou
 
 ### 4.3 LongMemEval
 
+**Decided (O18):** LongMemEval goes to 240 questions (40 per type): a fourth draw of 120 (seed 3, 20 per type, drawn from the questions not in the first three), run for every system before the analysis. F-E uses all 240. The first 120 were seen (pre-specified, data seen); the fourth draw is confirmatory, and F-E is also reported on the fourth draw alone as the confirmatory test. The power figures below are for n = 120; at n = 240 the detectable difference shrinks by about √2.
+
+
 - Each question is its own store and ingest, so the 120 questions are independent. Across the 45 pairs in the 120-question report, 5% to 48% of questions are discordant (median 32%).
 - Power of the exact McNemar test at n = 120 (computed exactly; discordance 35% down to 15%):
 
@@ -137,7 +140,10 @@ A missing comparison, for example a system that does not finish a benchmark, cou
 - 20 users, so the sign-flip floor (1.9e-6) puts no limit on family size.
 - In the interim report the user-level SE of a paired difference is 0.7 to 1.1 points for questions Correct and 1.3 to 1.6 for updates Correct. The difference detectable with 80% power at α = 0.01 is 2.6 to 4.1 points for questions and 4.9 to 5.9 for updates. The 90% half-width is 1.2 to 1.9 points for questions, so equivalence at ±3 is attainable, and 2.3 to 2.7 for updates, which is marginal.
 
-### 4.5 BEAM (if added)
+#### 4.5 BEAM
+
+**Decided (O13):** BEAM is a primary benchmark (family F-B) over all 20 conversations of the 100K tier. Conversations 4 and 15 were seen in the pilot (D114), so F-B is labelled confirmatory with that exception stated: two of its 20 clusters were seen. As a sensitivity analysis, F-B is also computed on the 18 unseen conversations.
+
 
 - Unit: the conversation. At 100K, 20 conversations with about 20 probing questions each (two per ability, per the dataset card; to be confirmed by the harness). Each conversation is one store per system.
 - Score: per question, BEAM's scorer at the pinned commit `b2da22e`. That is an LLM judge's rubric score in [0, 1] for nine abilities, and normalised Kendall tau-b for event ordering, as the authors' `report_results.py` uses. Per conversation, the mean of its question scores. Overall, the mean over abilities, which equals the plain mean with two per ability.
@@ -209,6 +215,14 @@ Protocol differences between ingests are disclosed beside the estimate:
 
 **BEAM.** One ingest per conversation, as for HaluMem.
 
+### 5.5 A second judge (decided, O16)
+
+No claim is written until the primary comparisons have been checked under a second judge model:
+- **Subset:** a random 20% of each benchmark's items (seed 0), stratified by category, type or ability, for every system in the primary families; on HaluMem, the question items; on BEAM, every rubric item of the sampled questions.
+- **Judge:** a model from a different family than nemotron-3-ultra and gpt-oss-120b, available on the endpoint, chosen before the subset is judged and recorded here; the same prompts.
+- **Reported:** agreement between the two judges per benchmark (raw and Cohen's kappa), and every primary comparison recomputed on the subset under each judge.
+- **Rule:** a primary result whose category (5.2) differs between the two judges on the subset is reported as judge-sensitive wherever it is quoted.
+
 ## 6. Sensitivity analyses, fixed in advance
 
 Each analysis is reported for every primary comparison it touches, beside the primary result: estimate, interval and category under that condition. A primary result is:
@@ -275,26 +289,26 @@ Every deviation goes in the table below and in the decision log. **An analysis a
 
 ## 9. Open decisions for Gus
 
-| # | Decision | Recommendation | Why |
-| --- | --- | --- | --- |
-| O1 | Reference system | **rag-rerank**; rag, rag-plus and full context reported beside it | Same configuration on every benchmark, deterministic ingest, available everywhere (section 2). rag-plus has a benchmark-sensitive mechanism (windows); full context exists only on LoCoMo |
-| O2 | Labelling data already seen | **Keep the three tiers** (section 1) | The decision log already reads LoCoMo and LongMemEval results, so a reader cannot check those analyses were chosen blind |
-| O3 | LoCoMo inference | **Five-test family plus estimates**; estimates only as the alternative | m ≤ 25 is needed for any rejection; m = 5 keeps the most power (about 7 points detectable) |
-| O4 | LoCoMo primary estimate | **Mean of the two ingests** per conversation, with the same sign required in each | Uses all the data and halves ingest noise. The alternative (first ingest primary, second as replication) wastes the replicate |
-| O5 | Intervals with ≤ 30 clusters | **Cluster-robust t** (G − 1 df), bootstrap as a check | The percentile bootstrap is about 18% narrower at 10 clusters. Needs a small code change (appendix B) |
-| O6 | Equivalence margin and its multiplicity | **±3 points; Holm over TOST p within each family** | Margin set in advance (D17), at least the run-to-run change seen. Equivalence is a claim too, so its error is controlled |
-| O7 | Test and interval disagree | **"Borderline", no directional category** | Avoids picking whichever statistic suits |
-| O8 | OpenViking's primary rendering | **Whole files** (summaries as S2) | Its search output unchanged and the first recorded; choosing the better rendering after seeing both would be selection |
-| O9 | Hindsight's primary configuration | **With the question date** (without it as S3) | The harness passes a query time to any search that takes one; only Hindsight's does |
-| O10 | FALDA's primary configuration | **Per session, default profile, the stall rule as applied** (re-ask where used) | Matches D76 and D103. The end-of-ingest runs are a harness confound, not a sensitivity analysis |
-| O11 | HaluMem primary outcome | **Questions Correct (all) under the authors' label rule**; extraction in F-H-ext with estimates | End to end like the other benchmarks; extraction units differ by system (D98) |
-| O12 | rag-rerank in LoCoMo's 2,500 and first-20 views | **Run it** (re-answer only, no ingest: about 3,080 answers and 3,080 judgements) | Otherwise the reference is missing from two of the four budget views |
-| O13 | BEAM | **Enter as the fourth primary benchmark**, with rag-rerank run on it, and the scorer commit checked for the 2026-08-30 fixes before any run | The only benchmark wholly unseen, so the cleanest confirmatory test |
-| O14 | Missing comparisons | **Count as p = 1, m unchanged** | A dropped test must not make the rest easier to pass |
-| O15 | Statements across benchmarks | **None beyond side-by-side**, plus differences of differences as exploratory | Different populations, metrics and judges |
-| O16 | Robustness to the answer and judge models | **Optional and exploratory**: a second judge on a subset (`benchmark/src/smbench/locomo/regrade.py`); a second answer model if the endpoint allows | Model calls cost endpoint time. R9 limits the claims otherwise |
-| O17 | memgate and the selective suite | **Q12 as a secondary equivalence question; the selective suite stays descriptive** (leaks with rule-of-three bounds per fact, D23) | The selective results are already seen and are counts of zero leaks, not comparisons |
-| O18 | More LongMemEval questions | **Not for the plan's sake** | Equivalence at ±3 needs more than LongMemEval-S's 500 questions; 150 changes power little |
+| # | Decision | Recommendation | Why | Decided (Gus, 2026-10-11) |
+| --- | --- | --- | --- | --- |
+| O1 | Reference system | **rag-rerank**; rag, rag-plus and full context reported beside it | Same configuration on every benchmark, deterministic ingest, available everywhere (section 2). rag-plus has a benchmark-sensitive mechanism (windows); full context exists only on LoCoMo | rag-rerank |
+| O2 | Labelling data already seen | **Keep the three tiers** (section 1) | The decision log already reads LoCoMo and LongMemEval results, so a reader cannot check those analyses were chosen blind | Three tiers |
+| O3 | LoCoMo inference | **Five-test family plus estimates**; estimates only as the alternative | m ≤ 25 is needed for any rejection; m = 5 keeps the most power (about 7 points detectable) | Five-test family plus estimates |
+| O4 | LoCoMo primary estimate | **Mean of the two ingests** per conversation, with the same sign required in each | Uses all the data and halves ingest noise. The alternative (first ingest primary, second as replication) wastes the replicate | Mean of the two ingests |
+| O5 | Intervals with ≤ 30 clusters | **Cluster-robust t** (G − 1 df), bootstrap as a check | The percentile bootstrap is about 18% narrower at 10 clusters. Needs a small code change (appendix B) | Cluster-robust t |
+| O6 | Equivalence margin and its multiplicity | **±3 points; Holm over TOST p within each family** | Margin set in advance (D17), at least the run-to-run change seen. Equivalence is a claim too, so its error is controlled | ±3 points, Holm within each family |
+| O7 | Test and interval disagree | **"Borderline", no directional category** | Avoids picking whichever statistic suits | "Borderline" |
+| O8 | OpenViking's primary rendering | **Whole files** (summaries as S2) | Its search output unchanged and the first recorded; choosing the better rendering after seeing both would be selection | Whole files |
+| O9 | Hindsight's primary configuration | **With the question date** (without it as S3) | The harness passes a query time to any search that takes one; only Hindsight's does | With the question date |
+| O10 | FALDA's primary configuration | **Per session, default profile, the stall rule as applied** (re-ask where used) | Matches D76 and D103. The end-of-ingest runs are a harness confound, not a sensitivity analysis | Default, per session, rule as run |
+| O11 | HaluMem primary outcome | **Questions Correct (all) under the authors' label rule**; extraction in F-H-ext with estimates | End to end like the other benchmarks; extraction units differ by system (D98) | Questions Correct (all) |
+| O12 | rag-rerank in LoCoMo's 2,500 and first-20 views | **Run it** (re-answer only, no ingest: about 3,080 answers and 3,080 judgements) | Otherwise the reference is missing from two of the four budget views | Run it |
+| O13 | BEAM | **Enter as the fourth primary benchmark**, with rag-rerank run on it, and the scorer commit checked for the 2026-08-30 fixes before any run | The only benchmark wholly unseen, so the cleanest confirmatory test | **Primary on all 20 conversations** (pilot conversations 4 and 15 included; see 4.5) |
+| O14 | Missing comparisons | **Count as p = 1, m unchanged** | A dropped test must not make the rest easier to pass | p = 1, m unchanged |
+| O15 | Statements across benchmarks | **None beyond side-by-side**, plus differences of differences as exploratory | Different populations, metrics and judges | Side by side only |
+| O16 | Robustness to the answer and judge models | **Optional and exploratory**: a second judge on a subset (`benchmark/src/smbench/locomo/regrade.py`); a second answer model if the endpoint allows | Model calls cost endpoint time. R9 limits the claims otherwise | **Required before any claim** (see 5.5) |
+| O17 | memgate and the selective suite | **Q12 as a secondary equivalence question; the selective suite stays descriptive** (leaks with rule-of-three bounds per fact, D23) | The selective results are already seen and are counts of zero leaks, not comparisons | Secondary equivalence; suite descriptive |
+| O18 | More LongMemEval questions | **Not for the plan's sake** | Equivalence at ±3 needs more than LongMemEval-S's 500 questions; 150 changes power little | **Go to 240 questions** (a fourth draw of 120, run before the analysis; see 4.3) |
 
 ## Appendix A. Planning numbers and where they come from
 
