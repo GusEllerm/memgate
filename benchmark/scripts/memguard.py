@@ -8,8 +8,8 @@ Every --interval seconds it reads macOS's pressure level (`kern.memorystatus_vm_
 when macOS pauses applications), swap (`vm.swapusage`) and the system-wide free percentage (`memory_pressure`). The
 Mac is strained when the level is warning or worse, or the compressor is more than --compressor-pct full, or swap has
 less than --swap-free-gb free while memory is under --free-pct free. Under strain it pauses the benchmark runners
-cleanly, one benchmark at the first strained check and one more every 5 strained checks after, in the order BEAM,
-LongMemEval, LoCoMo, HaluMem: it creates the pause file the runners check before each session
+cleanly, one benchmark after 2 strained checks in a row (1 if the level is critical or the compressor too full) and one
+more for every 5 further strained checks in a row, in the order BEAM, LongMemEval, LoCoMo, HaluMem: it creates the pause file the runners check before each session
 (results/jobs/pause-<benchmark>) and records the live jobs whose command runs that benchmark (in results/jobs/memguard-paused.json,
 which queue scripts wait on). Runners exit with code 75 at their next session boundary and lose nothing. After 10 consecutive calm checks (level normal, compressor under 50%,
 memory over 35% free) it removes its pause files and starts again the jobs it recorded, with their recorded commands
@@ -98,11 +98,14 @@ def main() -> None:
     while True:
         lvl, cp, sw, fp = pressure_level(), compressor_pct(), swap_free_gb(), free_pct()
         reading = f"pressure level {lvl}, compressor {cp:.0f}% full, swap free {sw:.1f} GB, memory free {fp:.0f}%"
-        if lvl >= 2 or cp > args.compressor_pct or (sw < args.swap_free_gb and fp < args.free_pct):
+        severe = lvl >= 4 or cp > args.compressor_pct
+        if severe or lvl >= 2 or (sw < args.swap_free_gb and fp < args.free_pct):
             calm = 0
             strained += 1
             nxt = next((b for b in ORDER if b not in paused), None)
-            if nxt and strained % 5 == 1:
+            # one strained reading is common while swap is nearly full (it flickers back within a minute): the first
+            # pause needs two in a row unless the strain is severe, and each further one five more in a row
+            if nxt and strained >= (1 if severe else 2) + 5 * len(paused):
                 (jobs.JOBS / f"pause-{nxt}").touch()
                 paused[nxt] = runner_jobs(nxt)
                 STATE.write_text(json.dumps(paused))
