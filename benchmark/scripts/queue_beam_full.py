@@ -27,7 +27,8 @@ ENV = "source scripts/bench_env.sh && "
 LIMIT = "SMBENCH_EXTRACT_MAX_TOKENS=32000"
 HALUMEM = {"hm-everos": "hm-2026-10-08-everos", "hm-falda": "hm-2026-10-08-falda", "hm-rag-rerank": "hm-2026-10-10-rag-rerank",
            "hm-rag-plus": "hm-2026-10-10-rag-plus", "hm-ovsum": "hm-2026-10-10-ovsum"}
-OTHERS = ["overnight-queue", "rep2-everos", "rep2-openviking", "rep2-falda", "lme-faldasci"]
+# the overnight queue itself runs under exec and leaves no exit file: wait for the jobs it started instead
+OTHERS = ["rep2-everos", "rep2-openviking", "rep2-falda", "lme-faldasci"]
 
 
 def say(text: str) -> None:
