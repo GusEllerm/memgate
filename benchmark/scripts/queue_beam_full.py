@@ -4,7 +4,8 @@
     python3 -u scripts/queue_beam_full.py        # run as a detached job
 
 Waits until HaluMem's judging (EverOS, FALDA, rag-rerank, rag-plus) and every overnight stage (OpenViking summaries
-on HaluMem, the LoCoMo second ingests, FALDA science on LongMemEval) have finished, then starts BEAM's 100K tier for all
+on HaluMem, the LoCoMo second ingests, FALDA science on LongMemEval) have finished, and LongMemEval's fourth draw too
+(so the two never run together: the Mac ran out of memory on 2026-10-11, D117), stops that draw's servers, then starts BEAM's 100K tier for all
 eight systems (run prefix beam100k-2026-10), each in fresh stores, with the decisions of D113 (BEAM answer prompt,
 pinned judge, malformed turns tidied, gold error corrected) and Mem0's, OpenViking's and EverOS's extraction output
 limit raised to 32,000 tokens (SMBENCH_EXTRACT_MAX_TOKENS; Hindsight uses its own 64,000, FALDA its own).
@@ -29,6 +30,10 @@ HALUMEM = {"hm-everos": "hm-2026-10-08-everos", "hm-falda": "hm-2026-10-08-falda
            "hm-rag-plus": "hm-2026-10-10-rag-plus", "hm-ovsum": "hm-2026-10-10-ovsum"}
 # the overnight queue itself runs under exec and leaves no exit file: wait for the jobs it started instead
 OTHERS = ["rep2-everos", "rep2-openviking", "rep2-falda", "lme-faldasci"]
+# LongMemEval's fourth draw (D116) runs its own servers: BEAM waits for it so the two never hold memory together (D117),
+# and its servers are stopped before BEAM's start
+LME_DRAW = ["lmd-hindsight", "lmd-nodate", "lmd-mem0", "lmd-ov", "lmd-ovsum", "lmd-ev", "lmd-falda", "lmd-rag"]
+IDLE = ["everos-lme20d-recycle", "everos-lme20d", "openviking-server"] + [f"falda-{i}" for i in range(10)]
 
 
 def say(text: str) -> None:
@@ -50,7 +55,10 @@ def judged(name: str, run: str) -> bool:
 
 
 def ready() -> bool:
-    return all(judged(n, r) for n, r in HALUMEM.items()) and all(ended(n) for n in OTHERS)
+    """A memory-guard pause (scripts/memguard.py) also ends jobs and leaves exit files: wait while one is held."""
+    if (jobs.JOBS / "memguard-paused.json").exists() or any(jobs.JOBS.glob("pause-longmemeval*")):
+        return False
+    return all(judged(n, r) for n, r in HALUMEM.items()) and all(ended(n) for n in OTHERS + LME_DRAW)
 
 
 def healthy(url: str, tries: int = 120) -> bool:
@@ -65,6 +73,9 @@ def healthy(url: str, tries: int = 120) -> bool:
 
 def launch() -> None:
     reg = jobs.load()
+    for name in IDLE:
+        if name in reg and jobs.alive(reg[name]):
+            jobs.stop(name, wait=300)
     for name in ["openviking-beam", "everos-beam", "everos-beam-recycle"] + [f"falda-beam-{i}" for i in range(5)]:
         if name in reg and jobs.alive(reg[name]):
             jobs.stop(name, wait=300)
