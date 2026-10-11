@@ -45,6 +45,12 @@ def ended(name: str) -> bool:
     return name in reg and (jobs.JOBS / f"{name}.exit").exists() and not jobs.alive(reg[name])
 
 
+def succeeded(name: str) -> bool:
+    """Ended with exit code 0: a job that failed (the model endpoint down, D118) or was paused also ends."""
+    f = jobs.JOBS / f"{name}.exit"
+    return ended(name) and f.read_text().strip() == "0"
+
+
 def judged(name: str, run: str) -> bool:
     """Ended, and every shard's log ends with the judge's summary line (a paused runner writes none)."""
     if not ended(name):
@@ -58,7 +64,7 @@ def ready() -> bool:
     """A memory-guard pause (scripts/memguard.py) also ends jobs and leaves exit files: wait while one is held."""
     if (jobs.JOBS / "memguard-paused.json").exists() or any(jobs.JOBS.glob("pause-longmemeval*")):
         return False
-    return all(judged(n, r) for n, r in HALUMEM.items()) and all(ended(n) for n in OTHERS + LME_DRAW)
+    return all(judged(n, r) for n, r in HALUMEM.items()) and all(succeeded(n) for n in OTHERS + LME_DRAW)
 
 
 def healthy(url: str, tries: int = 120) -> bool:
