@@ -118,22 +118,22 @@ sig = "869288b07d2ef65d"
 [[bindings]]
 doc = "docs/vault/Concepts/smbench Analysis Plan.md"
 target = "benchmark/src/smbench/plan_analysis.py#categorise"
-sig = "f3c7ccc0cb92c854"
+sig = "b697f371f214ab52"
 
 [[bindings]]
 doc = "docs/vault/Concepts/smbench Analysis Plan.md"
 target = "benchmark/src/smbench/plan_analysis.py#cluster_t_interval"
-sig = "1147d91a9ac445dc"
+sig = "0620eaaac9e64931"
 
 [[bindings]]
 doc = "docs/vault/Concepts/smbench Analysis Plan.md"
 target = "benchmark/src/smbench/plan_analysis.py#cluster_t_tost_p"
-sig = "4a5592ba9255bcfb"
+sig = "3df342d7a6b20a17"
 
 [[bindings]]
 doc = "docs/vault/Concepts/smbench Analysis Plan.md"
 target = "benchmark/src/smbench/plan_analysis.py#family"
-sig = "3a2c931f1d6b72b5"
+sig = "779218f061080d76"
 
 [[bindings]]
 doc = "docs/vault/Concepts/smbench Analysis Plan.md"
@@ -143,22 +143,22 @@ sig = "48fa5bd72c6456d9"
 [[bindings]]
 doc = "docs/vault/Concepts/smbench Analysis Plan.md"
 target = "benchmark/src/smbench/plan_analysis.py#locomo_clusters"
-sig = "6424f21abd37b03b"
+sig = "078c8de24566c4f9"
 
 [[bindings]]
 doc = "docs/vault/Concepts/smbench Analysis Plan.md"
 target = "benchmark/src/smbench/plan_analysis.py#locomo_ingest_ok"
-sig = "8e4a997bc6066e7a"
+sig = "4cd684f456298b13"
 
 [[bindings]]
 doc = "docs/vault/Concepts/smbench Analysis Plan.md"
 target = "benchmark/src/smbench/plan_analysis.py#locomo_threshold"
-sig = "65e24e08b070b784"
+sig = "91a4de9320e648e6"
 
 [[bindings]]
 doc = "docs/vault/Concepts/smbench Analysis Plan.md"
 target = "benchmark/src/smbench/plan_analysis.py#second_judge"
-sig = "778bfccf0f40899b"
+sig = "3cedc9883d6b3e1e"
 
 [[bindings]]
 doc = "docs/vault/Decision Log.md"
