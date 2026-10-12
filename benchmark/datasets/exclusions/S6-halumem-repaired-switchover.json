@@ -1,0 +1,24 @@
+{
+ "written": "2026-10-12, before any sensitivity analysis was run",
+ "id": "S6",
+ "benchmark": "halumem",
+ "plan": "section 6, S6 (D106, D107)",
+ "rule": "extraction items excluded for: FALDA science's 3 sessions rebuilt from its atoms; Hindsight's 5 switch-over sessions (one per shard, unattributed consolidated observations); default FALDA's 4 sessions partly distilled at the switch-over",
+ "falda-sci": [
+  [
+   "2f1f897e-d67f-dbc5-6a7b-b7634a9e294f",
+   43
+  ],
+  [
+   "8ece194a-885c-8e0c-359e-93a97220252c",
+   39
+  ],
+  [
+   "5c005ed8-0d18-99f8-a20e-6a776a7ea30a",
+   40
+  ]
+ ],
+ "hindsight": null,
+ "falda": null,
+ "to_reconstruct": "hindsight and falda: the sessions are described in D106 but not listed; rebuild from each shard's listings and logs at the switch-over (2026-10-09 11:23-11:45) before S6 runs"
+}

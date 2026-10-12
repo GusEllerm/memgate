@@ -1,0 +1,10 @@
+{
+ "written": "2026-10-12, before any sensitivity analysis was run",
+ "id": "S5",
+ "benchmark": "halumem",
+ "system": "everos",
+ "plan": "section 6, S5",
+ "rule": "EverOS's HaluMem sessions stored twice: the session in flight on each shard at each of the 6 recycles before the clean-pause change (12, D106), and at the forced stop of 2026-10-09 23:43 (D123); their extraction, update and question items excluded",
+ "items": null,
+ "to_reconstruct": "not listed in the decision log: rebuild from the runner logs (the first session after each restart that coincides with a recycle) and EverOS's store, before S5 runs"
+}

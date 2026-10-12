@@ -1,0 +1,49 @@
+{
+ "written": "2026-10-12, before any sensitivity analysis was run",
+ "id": "S4",
+ "benchmark": "halumem",
+ "system": "falda",
+ "plan": "section 6, S4 (D100)",
+ "rule": "users whose FALDA store ever stalled: the 8 rewound to their stall (D103) and every user whose session rows record a stall in FALDA's finalize report (stalled, or a stall count above 0, under the re-ask rule); all their items excluded",
+ "rewound": [
+  "2f1f897e-d67f-dbc5-6a7b-b7634a9e294f",
+  "2f4b4206-20bc-19a5-a5ed-4d110f91f4db",
+  "5c005ed8-0d18-99f8-a20e-6a776a7ea30a",
+  "6106afc1-6ad6-c821-3f0f-b491e3e0b833",
+  "8ece194a-885c-8e0c-359e-93a97220252c",
+  "dd27d8ab-7d2d-acbe-de11-9bc249ea3829",
+  "ed9b924b-6bc0-67f9-67a1-a36401dd1782",
+  "ffccb278-6ad3-7c1b-e682-44543d5a12cb"
+ ],
+ "stall_recorded": [
+  "1b846c59-456e-9550-dffd-4d23f1eca81f",
+  "2f4b4206-20bc-19a5-a5ed-4d110f91f4db",
+  "348492a7-cfe4-ee1d-73c3-c276d6ba8277",
+  "6106afc1-6ad6-c821-3f0f-b491e3e0b833",
+  "6b005479-e3b6-02fc-e52d-3a41eb0cf288",
+  "8ece194a-885c-8e0c-359e-93a97220252c",
+  "91b283d7-7236-3b83-abeb-f0a159564f45",
+  "9ca7c5ff-487c-ba5d-04f6-05f27d35ba2a",
+  "bde53a03-5db5-ec95-ed7a-37b16b358336",
+  "d96baf54-00e3-afee-239c-1f3ef9054095",
+  "dd27d8ab-7d2d-acbe-de11-9bc249ea3829",
+  "ed9b924b-6bc0-67f9-67a1-a36401dd1782"
+ ],
+ "items": [
+  "1b846c59-456e-9550-dffd-4d23f1eca81f",
+  "2f1f897e-d67f-dbc5-6a7b-b7634a9e294f",
+  "2f4b4206-20bc-19a5-a5ed-4d110f91f4db",
+  "348492a7-cfe4-ee1d-73c3-c276d6ba8277",
+  "5c005ed8-0d18-99f8-a20e-6a776a7ea30a",
+  "6106afc1-6ad6-c821-3f0f-b491e3e0b833",
+  "6b005479-e3b6-02fc-e52d-3a41eb0cf288",
+  "8ece194a-885c-8e0c-359e-93a97220252c",
+  "91b283d7-7236-3b83-abeb-f0a159564f45",
+  "9ca7c5ff-487c-ba5d-04f6-05f27d35ba2a",
+  "bde53a03-5db5-ec95-ed7a-37b16b358336",
+  "d96baf54-00e3-afee-239c-1f3ef9054095",
+  "dd27d8ab-7d2d-acbe-de11-9bc249ea3829",
+  "ed9b924b-6bc0-67f9-67a1-a36401dd1782",
+  "ffccb278-6ad3-7c1b-e682-44543d5a12cb"
+ ]
+}

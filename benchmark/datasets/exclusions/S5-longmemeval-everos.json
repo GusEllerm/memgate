@@ -1,0 +1,19 @@
+{
+ "written": "2026-10-12, before any sensitivity analysis was run",
+ "id": "S5",
+ "benchmark": "longmemeval",
+ "plan": "section 6, S5",
+ "rule": "EverOS's sessions lost on a flush error (D107): the 3 questions excluded for every system. Separately, the 35 of lme10c's 60 EverOS stores with duplicated sessions (42 sessions, D106) excluded",
+ "lost_session": {
+  "af8d2e46": 29,
+  "bc8a6e93_abs": 36,
+  "29f2956b": 45
+ },
+ "items": [
+  "af8d2e46",
+  "bc8a6e93_abs",
+  "29f2956b"
+ ],
+ "duplicated_stores": null,
+ "to_reconstruct": "duplicated_stores: the 42 sessions were counted in the ninth review (D106) but not listed; rebuild from EverOS's store (memcells of one session written twice) before S5 runs"
+}

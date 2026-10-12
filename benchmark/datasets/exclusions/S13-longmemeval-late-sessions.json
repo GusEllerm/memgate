@@ -1,0 +1,39 @@
+{
+ "id": "S13",
+ "benchmark": "longmemeval",
+ "plan": "section 6, S13",
+ "rule": "questions whose history has a session dated after the question's own date (question_date), from LongMemEval-S's haystack_dates",
+ "written": "2026-10-12, before any S13 analysis",
+ "items": {
+  "pool-120": [
+   "2a1811e2",
+   "2c63a862",
+   "982b5123_abs",
+   "9bbe84a2",
+   "a3045048",
+   "b29f3365",
+   "c8090214_abs",
+   "c9f37c46",
+   "cc6d1ec1",
+   "e61a7584",
+   "ed4ddc30",
+   "gpt4_1a1dc16d",
+   "gpt4_213fd887",
+   "gpt4_5438fa52",
+   "gpt4_76048e76"
+  ],
+  "draw-4": [
+   "06db6396",
+   "0ddfec37",
+   "5831f84d",
+   "7a87bd0c",
+   "982b5123",
+   "db467c8c",
+   "dcfa8644",
+   "gpt4_2312f94c",
+   "gpt4_93159ced",
+   "gpt4_93f6379c",
+   "gpt4_9a159967"
+  ]
+ }
+}

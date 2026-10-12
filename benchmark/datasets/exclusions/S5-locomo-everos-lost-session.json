@@ -1,0 +1,49 @@
+{
+ "written": "2026-10-12, before any sensitivity analysis was run",
+ "id": "S5",
+ "benchmark": "locomo",
+ "plan": "section 6, S5",
+ "rule": "EverOS lost conv-44 session 6 on a flush error (D106, D107): conv-44's questions whose evidence cites session 6 (evidence ids D6:*), categories 1-4, excluded for every system; index = position in the conversation's qa list",
+ "items": [
+  [
+   "conv-44",
+   3
+  ],
+  [
+   "conv-44",
+   9
+  ],
+  [
+   "conv-44",
+   10
+  ],
+  [
+   "conv-44",
+   21
+  ],
+  [
+   "conv-44",
+   42
+  ],
+  [
+   "conv-44",
+   68
+  ],
+  [
+   "conv-44",
+   69
+  ],
+  [
+   "conv-44",
+   70
+  ],
+  [
+   "conv-44",
+   71
+  ],
+  [
+   "conv-44",
+   72
+  ]
+ ]
+}

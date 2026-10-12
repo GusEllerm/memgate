@@ -1,0 +1,15 @@
+{
+ "written": "2026-10-12, before any sensitivity analysis was run",
+ "id": "S9",
+ "benchmark": "longmemeval",
+ "system": "hindsight",
+ "plan": "section 6, S9 (D79, D81)",
+ "rule": "Hindsight's 4 rows affected by faults, re-ingested in fresh banks (lme5xchk-2026-10-07, subset check-hindsight-faults-2026-10-07.json); the sensitivity swaps those rows in",
+ "items": [
+  "7e00a6cb",
+  "89527b6b",
+  "ceb54acb",
+  "eaca4986"
+ ],
+ "replacement_run": "lme5xchk-2026-10-07-hindsight"
+}

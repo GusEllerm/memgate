@@ -1,0 +1,12 @@
+{
+ "written": "2026-10-12, before any sensitivity analysis was run",
+ "id": "S4",
+ "benchmark": "longmemeval",
+ "plan": "section 6, S4",
+ "rule": "FALDA's 3 LongMemEval stores that stalled and were rewound and asked again (D103, D109). Variant (a): their answers before the re-ask, in results/longmemeval/<run>/answers.before-reask.jsonl; variant (b): the 3 questions excluded",
+ "items": [
+  "06f04340",
+  "af082822",
+  "9ee3ecd6"
+ ]
+}
