@@ -507,6 +507,20 @@
    "tokens": "-"
   },
   {
+   "id": "locomo-rep2-2026-10-10",
+   "benchmark": "locomo",
+   "date": "2026-10-11",
+   "kind": "Second ingest, 6,000 characters",
+   "headline": false,
+   "report": "reports/locomo-rep2-2026-10-10.json",
+   "format": "aggregate",
+   "scope": "EverOS, OpenViking and FALDA stores built a second time from scratch, each in a fresh store, and asked the same 1,540 questions, k 50 cut to 6,000 characters. This view shows the second ingest; the first is in the 6,000-character view. Questions whose label changed from the first ingest to the second: EverOS 222 of 1,540 (14.4%), OpenViking 384 (24.9%), FALDA 300 (19.5%). Protocol differences between the ingests: EverOS's first 6,000 view was cut from stored lists of 20, its second is a fresh 50-item search; FALDA's second ran under the re-ask rule (no store stalled in either).",
+   "wall_time": "about 2 h 15 min to 2 h 40 min (run side by side)",
+   "requests": null,
+   "failed": null,
+   "tokens": "-"
+  },
+  {
    "id": "locomo-eq2500-2026-10-04",
    "benchmark": "locomo",
    "date": "2026-10-04",
@@ -662,6 +676,10 @@
   }
  ],
  "change_log": [
+  {
+   "date": "2026-10-12",
+   "text": "LoCoMo: EverOS, OpenViking and FALDA stores built a second time (2026-10-11), shown beside their first ingest; questions whose label changed: 14.4%, 24.9% and 19.5% (D126)."
+  },
   {
    "date": "2026-10-11",
    "text": "HaluMem final: Hindsight, EverOS, FALDA, FALDA's science profile, rag-rerank and OpenViking's summary rendering added over all 20 users (rag, Mem0 and OpenViking unchanged, except that the Holm adjustment of their paired tests now runs over 324 tests instead of 27); rag-plus's HaluMem run void and left off until it is re-run (D123)."
@@ -1365,6 +1383,22 @@
    "locomo-ovsum6000-2026-10-09": {
     "reference": "openviking",
     "answered": "2026-10-04 to 2026-10-09 (full context 2026-10-05, FALDA 2026-10-07, events as summaries 2026-10-09)"
+   },
+   "locomo-rep2-2026-10-10": {
+    "group": "Checks",
+    "short": "Second ingest",
+    "title": "LoCoMo: three more stores built a second time, 6,000 characters",
+    "compare_to": "locomo-eq6000-2026-10-04",
+    "chars_per_question": {
+     "everos": 5985,
+     "openviking": 5951,
+     "falda": 5960
+    },
+    "settings": {
+     "systems": "EverOS, OpenViking, FALDA",
+     "retrieval": "ranked list (k 50) cut to 6,000 characters, date labels included"
+    },
+    "scope": "EverOS, OpenViking and FALDA stores built a second time from scratch, each in a fresh store, and asked the same 1,540 questions, k 50 cut to 6,000 characters. This view shows the second ingest; the first is in the 6,000-character view. Questions whose label changed from the first ingest to the second: EverOS 222 of 1,540 (14.4%), OpenViking 384 (24.9%), FALDA 300 (19.5%). Protocol differences between the ingests: EverOS's first 6,000 view was cut from stored lists of 20, its second is a fresh 50-item search; FALDA's second ran under the re-ask rule (no store stalled in either)."
    }
   },
   "runs_add": [
@@ -1745,7 +1779,7 @@
    "answer_model": "gpt-oss-120b",
    "judge": "nemotron-3-ultra",
    "pipeline": "each system's own search, cut to 6,000 characters; one shared answer prompt",
-   "runs": "one ingest per system (a second for three systems)"
+   "runs": "one ingest per system (a second for six on LoCoMo)"
   },
   "glossary_add": [
    [
