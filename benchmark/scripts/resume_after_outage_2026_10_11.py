@@ -4,7 +4,7 @@
     python3 -u scripts/resume_after_outage_2026_10_11.py        # run as a detached job
 
 Every 5 minutes it sends one short request through the gateway. Once the model answers twice in a row (5 minutes
-apart), it restarts, in this order: the Hindsight server (stopped so its consolidation stopped failing); the jobs of
+apart), it restarts, in this order: the embedding, OpenViking, EverOS and FALDA servers (stopped while waiting, to spare memory) and the Hindsight server; the jobs of
 LongMemEval's fourth draw whose sources nothing waits on (each now skips the questions redone in fresh stores, then
 redoes them); EverOS's recycler; the passes that wait for a source's exit file (Hindsight's no-date pass, OpenViking's
 summary rendering), after their sources, so they wait for the restarted ones; rag-rerank's LoCoMo views. Servers that
@@ -26,6 +26,7 @@ import jobs  # noqa: E402
 
 SOURCES = ["lmd-hindsight", "lmd-mem0", "lmd-ov", "lmd-ev", "lmd-falda", "lmd-rag"]
 WAITERS = ["lmd-nodate", "lmd-ovsum"]
+SERVERS = ["embed-8412", "embed-8413", "openviking-server", "everos-lme20d"] + [f"falda-{i}" for i in range(10)]
 HEALTH = ["http://127.0.0.1:1933/health", "http://127.0.0.1:8422/health"] + [f"http://127.0.0.1:{8430 + i}/healthz" for i in range(10)]
 
 
@@ -72,6 +73,8 @@ def main() -> None:
     say("gpt-oss-120b answers; restarting")
     while (jobs.JOBS / "memguard-paused.json").exists() or any(jobs.JOBS.glob("pause-longmemeval*")):
         time.sleep(60)                                # a memory-guard pause would stop the runners as they start (D117)
+    for name in SERVERS:                          # stopped while waiting to spare memory (D126)
+        start(name)
     start("hindsight-server")
     down = [u for u in ["http://127.0.0.1:8888/health"] + HEALTH if not healthy(u)]
     if down:
