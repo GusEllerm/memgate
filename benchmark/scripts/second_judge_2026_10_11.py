@@ -149,20 +149,29 @@ def main() -> None:
     for bench in args.benchmarks:
         path, lock = OUT / f"{bench}.jsonl", threading.Lock()
         key = lambda r: (r["system"], r["run"], r["item"])     # LoCoMo runs share a prefix across systems
-        done = {key(json.loads(l)) for l in path.read_text().splitlines()} if path.exists() else set()
-        todo = [t for t in build[bench]() if key(t) not in done]
-        print(f"{bench}: {len(done)} done, {len(todo)} to judge", flush=True)
+        tasks = build[bench]()
+        for attempt in range(1, 4):                         # an item whose call fails (the endpoint's 504) is left for the next pass
+            done = {key(json.loads(l)) for l in path.read_text().splitlines()} if path.exists() else set()
+            todo = [t for t in tasks if key(t) not in done]
+            print(f"{bench}: {len(done)} done, {len(todo)} to judge (pass {attempt})", flush=True)
+            if not todo:
+                break
 
-        def one(t: dict) -> None:
-            value, raw = label(bench, t["prompt"])
-            row = {k: v for k, v in t.items() if k != "prompt"} | {"second": value, "second_raw": raw}
-            with lock, path.open("a") as f:
-                f.write(json.dumps(row) + "\n")
+            def one(t: dict) -> bool:
+                try:
+                    value, raw = label(bench, t["prompt"])
+                except Exception as e:                      # noqa: BLE001
+                    print(f"  {bench}: {t['system']} {t['item']}: {type(e).__name__}; left for the next pass", flush=True)
+                    return False
+                row = {k: v for k, v in t.items() if k != "prompt"} | {"second": value, "second_raw": raw}
+                with lock, path.open("a") as f:
+                    f.write(json.dumps(row) + "\n")
+                return True
 
-        with ThreadPoolExecutor(args.workers) as pool:
-            for i, _ in enumerate(pool.map(one, todo), 1):
-                if i % 200 == 0:
-                    print(f"  {bench}: {i}/{len(todo)}", flush=True)
+            with ThreadPoolExecutor(args.workers) as pool:
+                for i, _ in enumerate(pool.map(one, todo), 1):
+                    if i % 200 == 0:
+                        print(f"  {bench}: {i}/{len(todo)}", flush=True)
     summarise()
 
 
