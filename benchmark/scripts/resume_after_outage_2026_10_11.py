@@ -70,6 +70,8 @@ def main() -> None:
         if ok < 2:
             time.sleep(300)
     say("gpt-oss-120b answers; restarting")
+    while (jobs.JOBS / "memguard-paused.json").exists() or any(jobs.JOBS.glob("pause-longmemeval*")):
+        time.sleep(60)                                # a memory-guard pause would stop the runners as they start (D117)
     start("hindsight-server")
     down = [u for u in ["http://127.0.0.1:8888/health"] + HEALTH if not healthy(u)]
     if down:

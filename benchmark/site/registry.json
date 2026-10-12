@@ -1549,8 +1549,8 @@
    {
     "system": "everos",
     "benchmark": "halumem",
-    "text": "12 sessions were stored twice (2 per recycle of its server) before the runner was changed to pause cleanly between sessions; one later forced stop (2026-10-09 23:43, when the runner had not reached a session boundary within an hour) is still to be checked for the same. They are kept as recorded, with a sensitivity check at analysis.",
-    "scope": "12 of its sessions (one later stop to check)",
+    "text": "12 sessions were stored twice (2 per recycle of its server) before the runner was changed to pause cleanly between sessions; a later forced stop (2026-10-09 23:43) came after both shards had finished ingesting and stored nothing twice. They are kept as recorded, with a sensitivity check at analysis.",
+    "scope": "12 of its sessions",
     "ref": "D106, D107, D123"
    },
    {
@@ -1671,7 +1671,7 @@
    },
    {
     "benchmark": "halumem",
-    "text": "EverOS stored 12 HaluMem sessions twice in the same way (2 per recycle) before the runner was changed to pause cleanly; a later forced stop (2026-10-09 23:43) is still to be checked. Disclosed, with a sensitivity check at analysis.",
+    "text": "EverOS stored 12 HaluMem sessions twice in the same way (2 per recycle) before the runner was changed to pause cleanly; a later forced stop (2026-10-09 23:43) came after ingest had finished and stored nothing twice. Disclosed, with a sensitivity check at analysis.",
     "ref": "D106, D107, D123"
    },
    {

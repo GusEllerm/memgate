@@ -4,7 +4,56 @@
  "benchmark": "halumem",
  "system": "everos",
  "plan": "section 6, S5",
- "rule": "EverOS's HaluMem sessions stored twice: the session in flight on each shard at each of the 6 recycles before the clean-pause change (12, D106), and at the forced stop of 2026-10-09 23:43 (D123); their extraction, update and question items excluded",
- "items": null,
- "to_reconstruct": "not listed in the decision log: rebuild from the runner logs (the first session after each restart that coincides with a recycle) and EverOS's store, before S5 runs"
+ "rule": "EverOS's HaluMem sessions stored twice: the session in flight on each shard at each of the 6 server recycles that stopped the runner by force before the clean-pause change (D106: 12, 2 per recycle); their extraction, update and question items excluded. The forced stop of 2026-10-09 23:43 stored nothing twice: both shards had finished ingesting (no session left after the restart) and were judging, which does not check the pause file (D126)",
+ "items": [
+  [
+   "ed9b924b-6bc0-67f9-67a1-a36401dd1782",
+   30
+  ],
+  [
+   "ffccb278-6ad3-7c1b-e682-44543d5a12cb",
+   33
+  ],
+  [
+   "ffccb278-6ad3-7c1b-e682-44543d5a12cb",
+   75
+  ],
+  [
+   "d850d98b-ba45-3fd5-e3fa-2104b6724e10",
+   45
+  ],
+  [
+   "91b283d7-7236-3b83-abeb-f0a159564f45",
+   29
+  ],
+  [
+   "4fd09df4-d0df-ff7e-bb39-5f4faedfac2c",
+   5
+  ],
+  [
+   "5c005ed8-0d18-99f8-a20e-6a776a7ea30a",
+   73
+  ],
+  [
+   "dd27d8ab-7d2d-acbe-de11-9bc249ea3829",
+   4
+  ],
+  [
+   "dd27d8ab-7d2d-acbe-de11-9bc249ea3829",
+   46
+  ],
+  [
+   "2e36c193-a605-8cc7-70ff-80b2336d4980",
+   23
+  ],
+  [
+   "2e36c193-a605-8cc7-70ff-80b2336d4980",
+   66
+  ],
+  [
+   "d96baf54-00e3-afee-239c-1f3ef9054095",
+   31
+  ]
+ ],
+ "reconstructed": "2026-10-12 from the runner logs: each shard's log has 21 runner starts (the first, 19 recycles and the switch-over); the first session of the starts after recycles 1-6 is the one re-sent after the kill"
 }
