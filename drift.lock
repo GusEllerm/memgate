@@ -128,7 +128,7 @@ sig = "5d95c969dc260ad9"
 [[bindings]]
 doc = "docs/vault/Modules/ALCF Gateway.md"
 target = "benchmark/src/smbench/alcf/gateway.py"
-sig = "3845eb78cf1da0e5"
+sig = "101e942d0368c44d"
 
 [[bindings]]
 doc = "docs/vault/Modules/ALCF Gateway.md"

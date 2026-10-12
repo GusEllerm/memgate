@@ -220,6 +220,7 @@ Protocol differences between ingests are disclosed beside the estimate:
 No claim is written until the primary comparisons have been checked under a second judge model:
 - **Subset:** a random 20% of each benchmark's items (seed 0), stratified by category, type or ability, for every system in the primary families; on HaluMem, the question items; on BEAM, every rubric item of the sampled questions.
 - **Judge:** a model from a different family than nemotron-3-ultra and gpt-oss-120b, available on the endpoint, chosen before the subset is judged and recorded here; the same prompts.
+  - **Chosen (Gus, 2026-10-11, D122, before any item was judged):** `Mistral-Large-3-675B-Instruct-2512` on ALCF's Metis. Subset and runs: `benchmark/scripts/second_judge_2026_10_11.py`.
 - **Reported:** agreement between the two judges per benchmark (raw and Cohen's kappa), and every primary comparison recomputed on the subset under each judge.
 - **Rule:** a primary result whose category (5.2) differs between the two judges on the subset is reported as judge-sensitive wherever it is quoted.
 

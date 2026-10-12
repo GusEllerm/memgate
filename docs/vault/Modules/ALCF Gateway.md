@@ -23,6 +23,7 @@ Code: `benchmark/src/smbench/alcf/gateway.py`, with auth vendored in `benchmark/
   - `openai/gpt-oss-120b`, gpt-oss-20b and Nemotron 3 Super go to Sophia vLLM (every benchmark run's answer and extraction model);
   - Nemotron 3 Ultra goes to Minerva;
   - `gpt-oss-120b` (no `openai/` prefix: the name ALCF's other clusters use) goes to Metis, the same model on SambaNova, added during Sophia's outage on 2026-10-11 for a check of whether the two deployments answer alike before any run uses it (D120 in [[2026-10-04 Benchmark breadth]]).
+  - `Mistral-Large-3-675B-Instruct-2512` goes to Metis: the analysis plan's second judge (section 5.5 of [[smbench Analysis Plan]]; D122).
   - An unknown model gets a 400 listing the known ones.
 - **Handles the token.** `TokenCache` fetches a Globus access token through `get_access_token` and refreshes it after 60 s or on an upstream 401.
 - **Retries** statuses in `RETRY_STATUSES` (502, 503, 504) and connection errors, up to 4 attempts with exponential backoff. It sleeps *outside* the semaphore, so a retrying request doesn't hold a slot.

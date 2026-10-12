@@ -44,6 +44,7 @@ ROUTES: dict[str, str] = {
     "nvidia/nemotron-3-super-120b": f"{ALCF}/sophia/vllm/v1",
     "nemotron-3-ultra": f"{ALCF}/minerva/api/v1",
     "gpt-oss-120b": f"{ALCF}/metis/api/v1",      # Metis's deployment of the answer model (listed on Minerva too, but not live there; D120)
+    "Mistral-Large-3-675B-Instruct-2512": f"{ALCF}/metis/api/v1",   # the analysis plan's second judge (5.5; D122)
 }
 
 PROXIED_PATHS = ("chat/completions", "completions", "responses", "embeddings")
