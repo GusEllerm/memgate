@@ -333,7 +333,7 @@ sig = "c18f0089bffe34b1"
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/site/registry.json"
-sig = "662b27ce9b1dc436"
+sig = "05f3482fabf6d277"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
@@ -344,6 +344,11 @@ sig = "b091ed46032cd6d2"
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/site/template.html"
 sig = "33cd1b455f702aad"
+
+[[bindings]]
+doc = "docs/vault/Modules/Benchmark Site.md"
+target = "benchmark/src/smbench/beam/aggregate.py#build"
+sig = "ce9acee3cc85327b"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"

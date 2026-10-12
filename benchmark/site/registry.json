@@ -663,6 +663,10 @@
  ],
  "change_log": [
   {
+   "date": "2026-10-11",
+   "text": "HaluMem final: Hindsight, EverOS, FALDA, FALDA's science profile, rag-rerank and OpenViking's summary rendering added over all 20 users (rag, Mem0 and OpenViking unchanged); rag-plus's HaluMem run void and left off until it is re-run (D123)."
+  },
+  {
    "date": "2026-10-09",
    "text": "LongMemEval: FALDA's 3 stalled questions answered again under the re-ask rule (1 of 3 now graded differently); the 120- and 60-question reports regenerated with those answers, the unrounded Holm adjustment and OpenViking's summary rendering as a variant (D103, D107, D109)."
   },
@@ -810,8 +814,8 @@
    },
    {
     "benchmark": "halumem",
-    "state": "in progress",
-    "text": null
+    "state": "complete",
+    "text": "3,467 questions, 20 users; 7 systems and 2 variants (rag-plus to be re-run)"
    },
    {
     "benchmark": "selective",
@@ -1365,35 +1369,37 @@
   },
   "runs_add": [
    {
-    "id": "halumem-2026-10-09",
+    "id": "halumem-2026-10-11",
     "benchmark": "halumem",
-    "date": "2026-10-09",
-    "kind": "All 20 users, interim report",
+    "date": "2026-10-11",
+    "kind": "All 20 users, final report",
     "headline": true,
-    "report": "reports/halumem-interim-2026-10-09.json",
+    "report": "reports/halumem-final-2026-10-11.json",
     "format": "halumem",
     "group": "Main",
-    "short": "Interim, 20 users",
+    "short": "20 users",
     "title": "HaluMem: three stages, 20 users",
     "expected": [
      "hindsight",
      "mem0",
      "openviking",
+     "openviking-summary",
      "everos",
      "falda",
      "falda-sci",
-     "rag"
+     "rag",
+     "rag-rerank"
     ],
     "row_notes": {
      "rag": "verbatim storage: its memories are its stored turns"
     },
-    "status": "Interim report: rag, Mem0 and OpenViking scored over all 20 users; Hindsight, EverOS, FALDA and FALDA's science profile still running. The final report adds them in the same format.",
-    "scope": "20 users, 1,387 sessions, each user one store. Every stored item, update and question judged; precision graded on a fixed 25% sample of stored items. OpenViking's HaluMem answers used whole memory files; its summary rendering would need a full HaluMem re-run (D107).",
+    "status": "Final report: every configuration over all 20 users and 3,467 questions. rag-plus's run is void (its search found nothing for 1,293 questions, a harness fault since fixed) and will be re-run.",
+    "scope": "20 users, 1,387 sessions, each user one store. Every stored item, update and question judged; precision graded on a fixed 25% sample of stored items. OpenViking appears twice: with whole memory files, and with events rendered as their summaries (a separate run in a fresh store).",
     "wall_time": "-",
     "requests": null,
     "failed": null,
     "tokens": "-",
-    "answered": "2026-10-07 to 2026-10-09 (rag and Mem0 from 2026-10-07, OpenViking from 2026-10-08; interim, the other runs continue)"
+    "answered": "2026-10-07 to 2026-10-11 (rag and Mem0 from 2026-10-07; OpenViking, Hindsight, EverOS and FALDA from 2026-10-08; FALDA's science profile from 2026-10-09; rag-rerank and OpenViking's summary rendering from 2026-10-10)"
    }
   ],
   "report_notes": {
@@ -1415,7 +1421,8 @@
    "reports/longmemeval-lme120-2026-10-08.json": "the earlier version of the 120-question report, kept as history: FALDA 62/120 before its 3 re-asked answers, no summary rendering for OpenViking, Holm over 36 pairs (replaced by longmemeval-lme120-2026-10-09.json, D109)",
    "reports/longmemeval-lme60-2026-10-07.json": "the earlier version of the 60-question report, kept as history: no summary rendering for OpenViking, Holm over 36 pairs (replaced by longmemeval-lme60-2026-10-09.json, D109)",
    "reports/longmemeval-lme120-2026-10-09.json": "replaces longmemeval-lme120-2026-10-08.json: FALDA's 3 re-asked answers (63/120), OpenViking's summary rendering as a variant, Holm over 45 pairs (D109)",
-   "reports/longmemeval-lme60-2026-10-09.json": "replaces longmemeval-lme60-2026-10-07.json: FALDA's re-asked 9ee3ecd6 (29/60 unchanged), OpenViking's summary rendering as a variant, Holm over 45 pairs (D109)"
+   "reports/longmemeval-lme60-2026-10-09.json": "replaces longmemeval-lme60-2026-10-07.json: FALDA's re-asked 9ee3ecd6 (29/60 unchanged), OpenViking's summary rendering as a variant, Holm over 45 pairs (D109)",
+   "reports/halumem-interim-2026-10-09.json": "rag, Mem0 and OpenViking; superseded by the final report (2026-10-11), which adds the other systems with those three unchanged"
   },
   "how_it_works": {
    "intro": "The same five steps for every system on LoCoMo and LongMemEval; HaluMem adds per-session checks (see its section).",
@@ -1541,9 +1548,9 @@
    {
     "system": "everos",
     "benchmark": "halumem",
-    "text": "12 sessions were stored twice (2 per recycle of its server) before the runner was changed to pause cleanly between sessions; they are kept as recorded, with a sensitivity check planned at aggregation. Still running.",
-    "scope": "12 of its sessions",
-    "ref": "D106, D107"
+    "text": "12 sessions were stored twice (2 per recycle of its server) before the runner was changed to pause cleanly between sessions; one later forced stop (2026-10-10 23:43, when the runner had not reached a session boundary within an hour) is still to be checked for the same. They are kept as recorded, with a sensitivity check at analysis.",
+    "scope": "12 of its sessions (one later stop to check)",
+    "ref": "D106, D107, D123"
    },
    {
     "system": "falda",
@@ -1565,8 +1572,8 @@
    {
     "system": "falda",
     "benchmark": "halumem",
-    "text": "8 stores that had stalled were rewound to their stall and continued under the re-ask rule (a stalled store is asked again at each new session, and left stalled after re-asks fail at 3 sessions in a row). 4 users interrupted at a restart had a partly distilled next session; at the switch to resumable runs those atoms were left out of their listings by source session, so that session is credited with them. Its /recall ignores the requested number of items, so its update-search lists are cut to 10 items, the number every system is asked for. Still running.",
-    "scope": "running",
+    "text": "8 stores that had stalled were rewound to their stall and continued under the re-ask rule (a stalled store is asked again at each new session, and left stalled after re-asks fail at 3 sessions in a row). 4 users interrupted at a restart had a partly distilled next session; at the switch to resumable runs those atoms were left out of their listings by source session, so that session is credited with them. Its /recall ignores the requested number of items, so its update-search lists are cut to 10 items, the number every system is asked for.",
+    "scope": "20 users",
     "ref": "D103, D106",
     "not_for": [
      "falda-sci"
@@ -1575,8 +1582,8 @@
    {
     "system": "falda-sci",
     "benchmark": "halumem",
-    "text": "Switched to the re-ask rule on 2026-10-09, with no dead job in its first 130 sessions. Its /recall ignores the requested number of items, so its update-search lists are cut to 10 items. 3 sessions that recorded no extraction after a restart (2f1f897e session 43, 8ece194a session 39, 5c005ed8 session 40) were rebuilt from FALDA's atoms whose latest source session is that session (11, 10 and 9 atoms) and marked repaired. Still running.",
-    "scope": "running; 3 sessions repaired",
+    "text": "Switched to the re-ask rule on 2026-10-09, with no dead job in its first 130 sessions. Its /recall ignores the requested number of items, so its update-search lists are cut to 10 items. 3 sessions that recorded no extraction after a restart (2f1f897e session 43, 8ece194a session 39, 5c005ed8 session 40) were rebuilt from FALDA's atoms whose latest source session is that session (11, 10 and 9 atoms) and marked repaired.",
+    "scope": "3 sessions repaired",
     "ref": "D103, D106, D107"
    },
    {
@@ -1656,13 +1663,18 @@
    },
    {
     "benchmark": "halumem",
-    "text": "EverOS stored 12 HaluMem sessions twice in the same way (2 per recycle); disclosed, with a sensitivity check planned at aggregation. EverOS is still running.",
+    "text": "EverOS stored 12 HaluMem sessions twice in the same way (2 per recycle) before the runner was changed to pause cleanly; a later forced stop (2026-10-10 23:43) is still to be checked. Disclosed, with a sensitivity check at analysis.",
+    "ref": "D106, D107, D123"
+   },
+   {
+    "benchmark": "halumem",
+    "text": "FALDA's science profile recorded no extraction for 3 sessions after a restart (2f1f897e session 43, 8ece194a session 39, 5c005ed8 session 40); they were rebuilt from FALDA's atoms whose latest source session is that session and marked repaired.",
     "ref": "D106, D107"
    },
    {
     "benchmark": "halumem",
-    "text": "FALDA's science profile recorded no extraction for 3 sessions after a restart (2f1f897e session 43, 8ece194a session 39, 5c005ed8 session 40); they were rebuilt from FALDA's atoms whose latest source session is that session and marked repaired. Still running.",
-    "ref": "D106, D107"
+    "text": "rag-plus's HaluMem run is void: its search returned nothing for 1,293 of 3,467 questions, because its index of turns was built at the first search and missed later sessions (HaluMem asks questions between sessions). Fixed; it will be re-run, and it is left off this page until then.",
+    "ref": "D123"
    },
    {
     "benchmark": "longmemeval",

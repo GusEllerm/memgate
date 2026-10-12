@@ -27,7 +27,7 @@ CLAIMS = ["leads", "ceiling", "floor", "keeps pace", "do not separate", "signifi
           "no different from", "equivalent to", "on par", "ahead of", "behind", "trails", "lags", "noise", "suggests", "shows that",
           "proves", "confirms", "the best", "the worst"]
 VARIANTS = {"falda-sci": "falda", "hindsight-nodate": "hindsight", "openviking-summary": "openviking"}
-HALUMEM = "halumem-2026-10-09"
+HALUMEM = "halumem-2026-10-11"
 CHROME = next((p for p in ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", shutil.which("google-chrome"),
                            shutil.which("chromium"), shutil.which("chromium-browser")] if p and Path(p).exists()), None)
 
@@ -160,7 +160,7 @@ def test_every_percentage_is_rounded_once_from_its_counts(data):
     r = data["results"]
     assert (r["locomo-eq6000-2026-10-04"]["systems"]["falda"]["overall"]["k"], r["locomo-eq6000-2026-10-04"]["systems"]["falda"]["overall"]["pct"]) == (832, 54.0)
     assert r["locomo-ovsum6000-2026-10-09"]["systems"]["openviking-summary"]["overall"]["k"] == 856
-    hm = report("halumem-interim-2026-10-09.json")["systems"]
+    hm = report("halumem-final-2026-10-11.json")["systems"]
     q = r[HALUMEM]["systems"]["mem0"]["questions"]
     assert (q["rates"]["correct"]["k"], q["rates"]["correct"]["n"], q["rates"]["correct"]["pct"]) == (1859, 3467, 53.6)
     assert round(hm["mem0"]["question_answering"]["correct(all)"] * 100, 1) == q["rates"]["correct"]["pct"]
@@ -170,15 +170,15 @@ def test_every_percentage_is_rounded_once_from_its_counts(data):
 
 
 def test_halumem_paired_differences_come_from_the_per_user_sums(data):
-    raw = report("halumem-interim-2026-10-09.json")
+    raw = report("halumem-final-2026-10-11.json")
     res, order = data["results"][HALUMEM], data["order"]
-    assert len(res["paired"]) == len(raw["paired"]) == 27
+    assert len(res["paired"]) == len(raw["paired"]) == 36 * 9          # 9 configurations, 9 outcomes
     for p in res["paired"]:
         assert order[p["a"]] < order[p["b"]] and p["p_holm"] is not None
         ra, rb = (raw["systems"][s]["by_user"]["rates"][p["outcome"]] for s in (p["a"], p["b"]))
         assert p["diff"] == round(100 * (sum(ra["num"]) / sum(ra["den"]) - sum(rb["num"]) / sum(rb["den"])), 1)
         assert p["ci"][0] - 0.1 <= p["diff"] <= p["ci"][1] + 0.1
-    assert "27 tests" in res["meta"]["significance"]["holm_family"]
+    assert f"{36 * 9} tests" in res["meta"]["significance"]["holm_family"]
 
 
 @pytest.mark.skipif(CHROME is None, reason="needs headless Chrome")
@@ -199,9 +199,9 @@ def test_rendered_percentages_match_the_counts_beside_them(built):
 
 def test_halumem_by_user_values_for_each_scored_system(data):
     res, run = data["results"][HALUMEM], next(r for r in data["runs"] if r["id"] == HALUMEM)
-    raw = report("halumem-interim-2026-10-09.json")["systems"]
-    assert set(res["systems"]) == set(raw) == {"rag", "mem0", "openviking"}
-    assert set(run["expected"]) - set(res["systems"]) == {"hindsight", "everos", "falda", "falda-sci"}        # shown as running
+    raw = report("halumem-final-2026-10-11.json")["systems"]
+    assert set(res["systems"]) == set(raw) == set(run["expected"]) == {"rag", "mem0", "openviking", "openviking-summary", "hindsight",
+                                                                        "everos", "falda", "falda-sci", "rag-rerank"}
     assert len(res["users"]) == 20
     for sid, s in res["systems"].items():
         for rate in [*s["stage1"].values(), s["questions"]["rates"]["correct"], *s["questions"]["by_type"].values()]:
@@ -219,8 +219,7 @@ def test_halumem_by_user_values_render_for_each_scored_system(built, data):
         for num, den, p in s["questions"]["rates"]["correct"]["users"]:
             assert f'>{p:.1f}%<span class="iv">{fmt(num)}/{fmt(den)}</span>' in sec, sid
         assert re.search(rf'aria-label="{re.escape(next(x["name"] for x in data["systems"] if x["id"] == sid))}: Correct', sec)
-    for sid in ("hindsight", "everos", "falda", "falda-sci"):
-        assert "running, not scored yet" in sec
+    assert "running, not scored yet" not in sec                        # every configuration scored (final report, D123)
 
 
 def test_halumem_has_no_combined_score_and_no_f1(data):
@@ -277,7 +276,7 @@ def test_pending_and_running_are_labelled(data):
     lme = next(r for r in data["runs"] if r["id"] == "longmemeval-lme120-2026-10-08")
     assert not lme.get("pending") and "openviking-summary" in data["results"][lme["id"]]["systems"]   # FALDA's re-asks are in (D109)
     hm = next(r for r in data["runs"] if r["id"] == HALUMEM)
-    assert "running" in hm["status"] and next(s for s in data["status"] if s["benchmark"] == "halumem")["state"] == "in progress"
+    assert "running" not in hm["status"] and next(s for s in data["status"] if s["benchmark"] == "halumem")["state"] == "complete"
     assert all("Not yet on this page" not in c["text"] for c in data["change_log"])
 
 
