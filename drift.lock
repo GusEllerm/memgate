@@ -13,7 +13,7 @@ sig = "50e52f6af7b2fb8d"
 [[bindings]]
 doc = "docs/vault/Concepts/Memory Systems and RAG.md"
 target = "benchmark/src/smbench/adapters/rag.py#RagPlusAdapter"
-sig = "dcad0376c6647cc9"
+sig = "5fe370dfd1b5ad4d"
 
 [[bindings]]
 doc = "docs/vault/Concepts/Permission Layer.md"
@@ -498,7 +498,7 @@ sig = "360b7493b2edd951"
 [[bindings]]
 doc = "docs/vault/Modules/HaluMem Harness.md"
 target = "benchmark/src/smbench/adapters/rag.py#RagPlusAdapter"
-sig = "dcad0376c6647cc9"
+sig = "5fe370dfd1b5ad4d"
 
 [[bindings]]
 doc = "docs/vault/Modules/HaluMem Harness.md"
@@ -668,7 +668,7 @@ sig = "360b7493b2edd951"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/adapters/rag.py#RagPlusAdapter"
-sig = "dcad0376c6647cc9"
+sig = "5fe370dfd1b5ad4d"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -1163,7 +1163,7 @@ sig = "360b7493b2edd951"
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/adapters/rag.py#RagPlusAdapter"
-sig = "dcad0376c6647cc9"
+sig = "5fe370dfd1b5ad4d"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"

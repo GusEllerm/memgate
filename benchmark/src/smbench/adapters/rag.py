@@ -249,6 +249,8 @@ class RagPlusAdapter:
         self.store.add(session.conversation_id, [
             {"key": t.dia_id, "text": f"{t.speaker}: {t.text}", "said": day(session.when), "session": session.index, "turn": i}
             for i, t in enumerate(session.turns)])
+        with self._lock:                 # HaluMem searches between sessions: the turn index must see the new turns (D123)
+            self._turns.pop(session.conversation_id, None)
 
     def memories(self, conversation_id: str) -> list[str]:
         """Everything stored for the conversation (HaluMem's extraction step): every turn, as stored."""

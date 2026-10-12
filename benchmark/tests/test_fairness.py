@@ -82,6 +82,29 @@ def test_rag_plus_hits_scale_with_k():
     assert len(a.search("c", "q", 20)) == 10 and len(a.search("c", "q", 50)) == 25
 
 
+def test_rag_plus_sees_turns_ingested_after_a_search():
+    """D123: HaluMem asks questions between sessions; rag-plus's turn index, built at the first search, missed every
+    later session, so hits there returned nothing (1,293 of 3,467 HaluMem questions had no context)."""
+    import threading
+    from datetime import datetime
+    from smbench.adapters import Session, Turn
+    from smbench.adapters.rag import RagPlusAdapter
+
+    class GrowingStore(FakeHybridStore):
+        def add(self, collection, items):
+            self.turns.update({(it["session"], it["turn"]): it for it in items})
+
+    a = RagPlusAdapter.__new__(RagPlusAdapter)
+    a.store, a._turns, a._lock = GrowingStore({}, []), {}, threading.Lock()
+    session = lambda i: Session("u", i, datetime(2025, 1, i), "", ("User", "Assistant"), [Turn("User", f"said in {i}", f"s{i}:0")])
+    a.ingest_session(session(1))
+    a.store.hits = [(1, 0)]
+    assert [m.text for m in a.search("u", "q", 20)] == ["User: said in 1"]
+    a.ingest_session(session(2))                                         # after a search, as on HaluMem
+    a.store.hits = [(2, 0)]
+    assert [m.text for m in a.search("u", "q", 20)] == ["User: said in 2"]
+
+
 def test_hindsight_gets_the_question_date():
     from datetime import datetime
     from types import SimpleNamespace
