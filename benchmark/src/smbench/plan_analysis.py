@@ -350,6 +350,8 @@ def load_longmemeval(report: str = LME_REPORT, draw4: bool = True) -> tuple[dict
                 labels[system][r["question_id"]] = bool(r["correct"])
                 types[r["question_id"]] = r["question_type"]
     pools = {"pool-120": {q for f in json.load(open(report))["subsets"] for q in json.load(open(f))["question_ids"]}}
+    for f in json.load(open(report))["subsets"]:                           # each draw on its own (S7)
+        pools["draw:" + f.split("subset-")[-1].split("-excluding")[0].removesuffix(".json")] = set(json.load(open(f))["question_ids"])
     if draw4:
         from smbench.longmemeval import data
         d4 = json.load(open(LME_DRAW4_SUBSET))["question_ids"]
@@ -506,10 +508,12 @@ def main(argv: list[str] | None = None) -> None:
         out["families"]["F-L"] = locomo_family(lo, t_l, expected)
     if "longmemeval" in args.benchmarks:
         labels, types, pools = load_longmemeval(args.lme_report)
-        everything = set().union(*pools.values())
+        everything = pools["pool-120"] | pools.get("draw-4", set())
         out["families"]["F-E"] = longmemeval_family(labels, types, everything, "all questions")
         if "draw-4" in pools:
             out["families"]["F-E (fourth draw alone, confirmatory)"] = longmemeval_family(labels, types, pools["draw-4"], "draw-4")
+        out["sensitivity"] = {"S7": {name: longmemeval_family(labels, types, qs, name)                 # each draw alone
+                                     for name, qs in pools.items() if name.startswith("draw")}}
     if "halumem" in args.benchmarks:
         hm = load_halumem()
         out["families"]["F-H"] = halumem_family(hm, set(hm[REFERENCE]) if len(hm[REFERENCE]) == HALUMEM_N else None)
