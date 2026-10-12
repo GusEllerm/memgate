@@ -8,7 +8,8 @@ on HaluMem, the LoCoMo second ingests, FALDA science on LongMemEval) have finish
 (so the two never run together: the Mac ran out of memory on 2026-10-11, D117), stops that draw's servers, then starts BEAM's 100K tier for all
 eight systems (run prefix beam100k-2026-10), each in fresh stores, with the decisions of D113 (BEAM answer prompt,
 pinned judge, malformed turns tidied, gold error corrected) and Mem0's, OpenViking's and EverOS's extraction output
-limit raised to 32,000 tokens (SMBENCH_EXTRACT_MAX_TOKENS; Hindsight uses its own 64,000, FALDA its own).
+limit raised to 32,000 tokens (SMBENCH_EXTRACT_MAX_TOKENS; Hindsight uses its own 64,000, FALDA its own). It also
+starts rag-plus's HaluMem re-run (`hm-2026-10-12-rag-plus`, D123).
 """
 
 from __future__ import annotations
@@ -110,6 +111,14 @@ def launch() -> None:
     jobs.start("beam100k-falda", f"{ENV}export SMBENCH_FALDA_SERVERS='{servers}' SMBENCH_FALDA_BUDGET=6000 SMBENCH_FALDA_REASK=session && "
                                  f"SMBENCH_VENV=mem0 scripts/run_beam.sh falda {PREFIX} 5")
     say("full BEAM 100K run started for all eight systems")
+    # rag-plus's HaluMem re-run (D123: its stale turn index left 1,293 questions without context), fresh run id
+    run = "hm-2026-10-12-rag-plus"
+    users = " ".join(str(i) for i in range(20))
+    one = (f"(.venvs/mem0/bin/python -m smbench.halumem.run --system rag-plus --run-id {run}-s$i --users {users} --shard $i "
+           f"--shards 4 >> results/logs/{run}-s$i.log 2>&1 && .venvs/mem0/bin/python -m smbench.halumem.judge {run}-s$i "
+           f"--accuracy-sample 0.25 --workers 2 >> results/logs/{run}-s$i.log 2>&1 || echo FAILED {run} shard $i) &")
+    jobs.start("hm-rag-plus-rerun", f"{ENV}for i in 0 1 2 3; do {one} done; wait; echo done {run}")
+    say("rag-plus's HaluMem re-run started")
 
 
 def main() -> None:
