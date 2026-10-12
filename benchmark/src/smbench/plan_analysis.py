@@ -18,8 +18,10 @@ rag is the reference there (sections 2 and 8). Per benchmark (section 5.1):
     Newcombe's score interval for the plain difference as a check.
   - HaluMem: clusters are users; the pooled difference in questions Correct (all) on shared items; exact sign-flip over
     users; cluster-robust t (19 df), the user bootstrap as a check.
-  - BEAM: clusters are conversations; the pooled mean-score difference; sign-flip; cluster-robust t (not wired here
-    until BEAM has run).
+  - BEAM: clusters are conversations; the pooled mean-score difference over questions (BEAM's scorer: tau_norm for event
+    ordering, the mean rubric score otherwise, `smbench.beam.judge.question_scores`); sign-flip; cluster-robust t; a
+    question whose judging is unfinished makes its system untested (R13); also on the 18 conversations the pilot did not
+    see (O13).
 
 Equivalence (5.3): ±3 points, TOST (the 90% interval of the same method inside the margin), Holm over the family's TOST
 p. Categories (5.2): "difference", "difference smaller than the margin", "equivalent within ±3", "not resolved". A
@@ -36,6 +38,7 @@ import math
 import random
 from collections import defaultdict
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from scipy import stats
 
@@ -386,6 +389,50 @@ def halumem_clusters(sys_l: dict[str, bool], ref_l: dict[str, bool], keys: set |
     return {u: (s, n) for u, (s, n) in out.items()}
 
 
+BEAM_PREFIX, BEAM_SEEN = "beam100k-2026-10", {"4", "15"}       # the full 100K run (D115); the pilot's conversations (D114)
+
+
+def load_beam(prefix: str = BEAM_PREFIX) -> dict[str, dict[str, tuple[str, float, bool]]]:
+    """system -> {question key: (conversation, score, judging complete)} from every shard of the run."""
+    import glob
+    from smbench.beam.aggregate import load
+    from smbench.beam.judge import question_scores
+    out = {}
+    for system in MEMBERS + [REFERENCE, FALLBACK]:
+        runs = sorted(Path(d).name for d in glob.glob(f"results/beam/{prefix}-{system}-s*"))
+        if not runs:
+            continue
+        try:
+            rows, records, _ = load(runs)
+        except SystemExit:                                     # a shard with no answers yet
+            continue
+        out[system] = {q["key"]: (q["conversation_id"], q["score"], q["complete"]) for q in question_scores(rows, records)}
+    return out
+
+
+def beam_family(scores: dict[str, dict[str, tuple[str, float, bool]]], expected: set | None = None, convs: set | None = None) -> dict:
+    """F-B: each member minus the reference over the questions of `expected` (default: the reference's), optionally
+    restricted to the conversations in `convs`."""
+    keep = lambda k: convs is None or k.split("/")[0] in convs              # noqa: E731
+    done = {s: {k for k, v in qs.items() if v[2] and keep(k)} for s, qs in scores.items()}
+    expected = {k for k in (expected or done.get(REFERENCE, set())) if keep(k)}
+    ref_name = choose_reference({s: dict.fromkeys(ks) for s, ks in done.items()}, expected)
+    if ref_name is None:
+        return _no_reference("beam")
+    comps = []
+    for s in MEMBERS:
+        if not complete(dict.fromkeys(done.get(s, set())), expected):
+            comps.append(untested(s, "beam", f"{len(expected & done.get(s, set()))} of {len(expected)} questions fully judged", ref_name))
+            continue
+        cl: dict[str, list[float]] = defaultdict(lambda: [0.0, 0])
+        for k in sorted(expected):
+            conv = scores[s][k][0]
+            cl[conv][0] += scores[s][k][1] - scores[ref_name][k][1]
+            cl[conv][1] += 1
+        comps.append(clustered(s, "beam", {c: (v[0], v[1]) for c, v in cl.items()}, ref_name))
+    return family(comps, items=len(expected), conversations=len({k.split("/")[0] for k in expected}))
+
+
 # ------------------------------------------------------------------------------------------------ the families
 
 def _no_reference(benchmark: str) -> dict:
@@ -494,7 +541,7 @@ def main(argv: list[str] | None = None) -> None:
     from pathlib import Path
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--benchmarks", nargs="+", default=["locomo", "longmemeval", "halumem"])
+    p.add_argument("--benchmarks", nargs="+", default=["locomo", "longmemeval", "halumem", "beam"])
     p.add_argument("--lme-report", default=LME_REPORT)
     p.add_argument("--second-judge", action="store_true", help="also recompute every family on the second judge's subset (5.5)")
     args = p.parse_args(argv)
@@ -517,6 +564,11 @@ def main(argv: list[str] | None = None) -> None:
     if "halumem" in args.benchmarks:
         hm = load_halumem()
         out["families"]["F-H"] = halumem_family(hm, set(hm[REFERENCE]) if len(hm[REFERENCE]) == HALUMEM_N else None)
+    if "beam" in args.benchmarks:
+        bm = load_beam()
+        out["families"]["F-B"] = beam_family(bm)
+        allc = {k.split("/")[0] for k in bm.get(REFERENCE, {})}
+        out.setdefault("sensitivity", {})["F-B unseen 18"] = beam_family(bm, convs=allc - BEAM_SEEN)
     if args.second_judge:
         out["second_judge"] = second_judge(t_l=t_l)
     args.out.write_text(json.dumps(out, indent=1))

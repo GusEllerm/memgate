@@ -211,3 +211,19 @@ def test_judge_sensitivity_ignores_the_borderline_flag():
     b = {"comparisons": [{"system": s, "category": "not resolved", "borderline": False} for s in P.MEMBERS]}
     cats = {j: {c["system"]: c["category"] for c in r["comparisons"]} for j, r in (("primary", a), ("second", b))}
     assert sorted(s for s in P.MEMBERS if cats["primary"][s] != cats["second"][s]) == []
+
+
+def test_beam_family_pools_question_scores_by_conversation_and_requires_finished_judging():
+    convs = [str(c) for c in range(1, 21)]
+    keys = [f"{c}/ability{a}/{i}" for c in convs for a in range(10) for i in range(2)]
+    ref = {k: (k.split("/")[0], 0.5, True) for k in keys}
+    up = {k: (k.split("/")[0], 0.6 + 0.01 * (int(k.split("/")[0]) % 3), True) for k in keys}
+    scores = {"rag-rerank": ref, **{s: dict(up) for s in P.MEMBERS}}
+    scores["falda"] = {k: (v[0], v[1], k != keys[0]) for k, v in up.items()}     # one rubric item left unjudged
+    fam = P.beam_family(scores)
+    out = {c["system"]: c for c in fam["comparisons"]}
+    assert fam["items"] == 400 and fam["conversations"] == 20
+    assert out["hindsight"]["clusters"] == 20 and out["hindsight"]["estimate_points"] == pytest.approx(11.05, abs=0.01)   # 0.6 + 0.01 x mean(c mod 3 = 1.05) - 0.5
+    assert not out["falda"]["tested"] and "399 of 400" in out["falda"]["why"]
+    unseen = P.beam_family(scores, convs=set(convs) - P.BEAM_SEEN)
+    assert unseen["conversations"] == 18 and unseen["items"] == 360
