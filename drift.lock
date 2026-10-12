@@ -116,6 +116,51 @@ target = "benchmark/src/smbench/longmemeval/aggregate.py#paired"
 sig = "869288b07d2ef65d"
 
 [[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/plan_analysis.py#categorise"
+sig = "f3c7ccc0cb92c854"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/plan_analysis.py#cluster_t_interval"
+sig = "1147d91a9ac445dc"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/plan_analysis.py#cluster_t_tost_p"
+sig = "4a5592ba9255bcfb"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/plan_analysis.py#family"
+sig = "3a2c931f1d6b72b5"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/plan_analysis.py#lme_bootstrap"
+sig = "48fa5bd72c6456d9"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/plan_analysis.py#locomo_clusters"
+sig = "6424f21abd37b03b"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/plan_analysis.py#locomo_ingest_ok"
+sig = "8e4a997bc6066e7a"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/plan_analysis.py#locomo_threshold"
+sig = "65e24e08b070b784"
+
+[[bindings]]
+doc = "docs/vault/Concepts/smbench Analysis Plan.md"
+target = "benchmark/src/smbench/plan_analysis.py#second_judge"
+sig = "778bfccf0f40899b"
+
+[[bindings]]
 doc = "docs/vault/Decision Log.md"
 target = "memgate/src/memgate/context.py#Context"
 sig = "5364f419c55c5bd2"
