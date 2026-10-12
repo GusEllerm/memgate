@@ -34,6 +34,9 @@ from pathlib import Path
 
 RESULTS = Path("results/locomo")
 METIS = "metischeck-2026-10-11"
+# FALDA's first conv-48 run went to the main server (Sophia's model; a launch error, D121), so its tenant there is
+# taken: the rerun on the Metis servers has its own prefix
+METIS_RUN = {("falda", "conv-48"): "metischeck2-2026-10-11"}
 SOPHIA = {"hindsight": ["eqbudget6000-2026-10-04", "rep2-2026-10-05"], "mem0": ["eqbudget6000-2026-10-04", "rep2-2026-10-05"],
           "openviking": ["eqbudget6000-2026-10-04", "rep2-2026-10-10"], "everos": ["rep2-2026-10-10"], "falda": ["rep2-2026-10-10"]}
 T90 = {1: 6.314, 2: 2.920, 3: 2.353, 4: 2.132, 5: 2.015, 6: 1.943, 7: 1.895, 8: 1.860, 9: 1.833, 10: 1.812, 11: 1.796, 12: 1.782}
@@ -60,7 +63,7 @@ def summarise() -> None:
     out = {"cells": {}}
     for system, sophia_prefixes in SOPHIA.items():
         for conv in conversations():
-            m = labels(f"{METIS}-{system}-{conv}")
+            m = labels(f"{METIS_RUN.get((system, conv), METIS)}-{system}-{conv}")
             ss = [labels(f"{p}-{system}-{conv}") for p in sophia_prefixes]
             keys = sorted(set(m).intersection(*ss))
             acc = lambda d: 100 * sum(d[k] for k in keys) / len(keys)
