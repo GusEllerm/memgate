@@ -10,7 +10,7 @@ FALDA and the reference rag-rerank); on HaluMem the question items. Every run th
 on those items: LoCoMo's 6,000-character view and, for the systems that use a model at ingest, the second ingest
 (O4); LongMemEval's 120-question pool (the runs listed in its report); HaluMem's runs of record. BEAM is added when it
 has run. Each benchmark's own judge prompt and parsing, unchanged; only the judge model differs.
-Writes results/second-judge-2026-10-11/<benchmark>.jsonl (resumable: one row per run and item, with both judges'
+Writes results/second-judge-2026-10-11/<benchmark>.jsonl (resumable: one row per system, run and item, with both judges'
 labels) and, with --summarise, summary.json: agreement per benchmark (raw and Cohen's kappa) and each system's
 accuracy on the subset under each judge. Recomputing the primary comparisons on the subset is the analysis's job.
 """
@@ -36,6 +36,7 @@ LOCOMO_RUNS = {"hindsight": ["eqbudget6000-2026-10-04", "rep2-2026-10-05"], "mem
                "falda": ["faldaps-2026-10-07", "rep2-2026-10-10"], "rag-rerank": ["eqbudget6000-2026-10-04"]}
 HALUMEM_RUNS = {"hindsight": "hm-2026-10-08-hindsight", "mem0": "hm-2026-10-07-mem0", "openviking": "hm-2026-10-08-openviking",
                 "everos": "hm-2026-10-08-everos", "falda": "hm-2026-10-08-falda", "rag-rerank": "hm-2026-10-10-rag-rerank"}
+HALUMEM_PILOT = {"mem0": "hm-pilot-2026-10-07-mem0"}     # Mem0's first user's 65 sessions were run as the pilot
 LME_REPORT = "reports/longmemeval-lme120-2026-10-09.json"
 SYSTEMS = list(HALUMEM_RUNS)
 
@@ -99,7 +100,7 @@ def halumem_tasks() -> list[dict]:
     keep = subset(ref)
     tasks = []
     for system, pre in HALUMEM_RUNS.items():
-        for d in sorted(glob.glob(f"results/halumem/{pre}-s*")):
+        for d in sorted(glob.glob(f"results/halumem/{pre}-s*")) + ([f"results/halumem/{HALUMEM_PILOT[system]}"] if system in HALUMEM_PILOT else []):
             judged = {}
             for l in open(f"{d}/judged.jsonl"):
                 r = json.loads(l)
@@ -147,8 +148,9 @@ def main() -> None:
     build = {"locomo": locomo_tasks, "longmemeval": lme_tasks, "halumem": halumem_tasks}
     for bench in args.benchmarks:
         path, lock = OUT / f"{bench}.jsonl", threading.Lock()
-        done = {(json.loads(l)["run"], json.loads(l)["item"]) for l in path.read_text().splitlines()} if path.exists() else set()
-        todo = [t for t in build[bench]() if (t["run"], t["item"]) not in done]
+        key = lambda r: (r["system"], r["run"], r["item"])     # LoCoMo runs share a prefix across systems
+        done = {key(json.loads(l)) for l in path.read_text().splitlines()} if path.exists() else set()
+        todo = [t for t in build[bench]() if key(t) not in done]
         print(f"{bench}: {len(done)} done, {len(todo)} to judge", flush=True)
 
         def one(t: dict) -> None:
