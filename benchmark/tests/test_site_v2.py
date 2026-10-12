@@ -276,7 +276,8 @@ def test_pending_and_running_are_labelled(data):
     lme = next(r for r in data["runs"] if r["id"] == "longmemeval-lme120-2026-10-08")
     assert not lme.get("pending") and "openviking-summary" in data["results"][lme["id"]]["systems"]   # FALDA's re-asks are in (D109)
     hm = next(r for r in data["runs"] if r["id"] == HALUMEM)
-    assert "running" not in hm["status"] and next(s for s in data["status"] if s["benchmark"] == "halumem")["state"] == "complete"
+    assert not hm.get("status") and "running" not in hm["notice"]                    # a status would label the view "In progress"
+    assert next(s for s in data["status"] if s["benchmark"] == "halumem")["state"] == "complete"
     assert all("Not yet on this page" not in c["text"] for c in data["change_log"])
 
 

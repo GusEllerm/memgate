@@ -1,7 +1,7 @@
 {
  "title": "smbench",
  "summary": "Each memory system stores the same long conversations. For each question, the system's own search returns what it holds; a fixed language model answers from those memories, and a second model grades the answer against the gold answer. In the main views every system gets the same answer model, the same prompt, the same grader and the same amount of retrieved text; full context, shown for reference on LoCoMo, gets the whole conversation instead. This page shows the measurements and how they were made. Data collection is still going on, so the page draws no conclusions.",
- "updated": "2026-10-09",
+ "updated": "2026-10-11",
  "status": [
   {
    "benchmark": "locomo",
@@ -134,7 +134,7 @@
    "role": "Variant",
    "status": "benchmarked",
    "url": "",
-   "notes": "LoCoMo: the same stores searched again (50 items), each event file shown as its summary only, answered at 6,000 characters (2026-10-09, D107). LongMemEval: the same, on the same 120 questions."
+   "notes": "LoCoMo: the same stores searched again (50 items), each event file shown as its summary only, answered at 6,000 characters (2026-10-09, D107). LongMemEval: the same, on the same 120 questions. HaluMem: a separate full run in a fresh store with events shown as summaries (2026-10-10), since HaluMem's questions are asked between sessions and its stores cannot simply be searched again."
   },
   {
    "id": "everos",
@@ -168,7 +168,7 @@
    "role": "Variant",
    "status": "benchmarked",
    "url": "",
-   "notes": "Run on LoCoMo, each session distilled before the next; shown in its own view beside FALDA's default profile. Each recalled line carries FALDA's provenance prefix with the age counted from the day of the run (\"[fact · high · 1283d ago]\"), beside the harness's \"said\" date. The run's ingest description says \"default profile\" (it started before that string was fixed) while its profile setting is science (D81, D82)."
+   "notes": "Run on LoCoMo and HaluMem (all 20 users), each session distilled before the next; on LoCoMo shown in its own view beside FALDA's default profile. Each recalled line carries FALDA's provenance prefix with the age counted from the day of the run (\"[fact · high · 1283d ago]\"), beside the harness's \"said\" date. The run's ingest description says \"default profile\" (it started before that string was fixed) while its profile setting is science (D81, D82)."
   },
   {
    "id": "rag-plus",
@@ -363,7 +363,7 @@
    "id": "halumem",
    "name": "HaluMem",
    "kind": "Efficacy (memory operations)",
-   "status": "in progress",
+   "status": "complete",
    "measures": "What a system stores after each session, whether it applies later updates, and whether answers built on its store are correct, hallucinated or omitted. Results are not yet on this page.",
    "dataset": "HaluMem-Medium (CC BY-NC-ND 4.0)",
    "url": "",
@@ -664,7 +664,7 @@
  "change_log": [
   {
    "date": "2026-10-11",
-   "text": "HaluMem final: Hindsight, EverOS, FALDA, FALDA's science profile, rag-rerank and OpenViking's summary rendering added over all 20 users (rag, Mem0 and OpenViking unchanged); rag-plus's HaluMem run void and left off until it is re-run (D123)."
+   "text": "HaluMem final: Hindsight, EverOS, FALDA, FALDA's science profile, rag-rerank and OpenViking's summary rendering added over all 20 users (rag, Mem0 and OpenViking unchanged, except that the Holm adjustment of their paired tests now runs over 324 tests instead of 27); rag-plus's HaluMem run void and left off until it is re-run (D123)."
   },
   {
    "date": "2026-10-09",
@@ -1391,15 +1391,16 @@
      "rag-rerank"
     ],
     "row_notes": {
-     "rag": "verbatim storage: its memories are its stored turns"
+     "rag": "verbatim storage: its memories are its stored turns",
+     "rag-rerank": "verbatim storage: its memories are its stored turns"
     },
-    "status": "Final report: every configuration over all 20 users and 3,467 questions. rag-plus's run is void (its search found nothing for 1,293 questions, a harness fault since fixed) and will be re-run.",
-    "scope": "20 users, 1,387 sessions, each user one store. Every stored item, update and question judged; precision graded on a fixed 25% sample of stored items. OpenViking appears twice: with whole memory files, and with events rendered as their summaries (a separate run in a fresh store).",
+    "scope": "20 users, 1,387 sessions, each user one store. Recall checked for every gold memory point, and every update and question judged; the precision of stored items graded on a fixed sample of about 25% of them. OpenViking appears twice: with whole memory files, and with events rendered as their summaries (a separate run in a fresh store).",
     "wall_time": "-",
     "requests": null,
     "failed": null,
     "tokens": "-",
-    "answered": "2026-10-07 to 2026-10-11 (rag and Mem0 from 2026-10-07; OpenViking, Hindsight, EverOS and FALDA from 2026-10-08; FALDA's science profile from 2026-10-09; rag-rerank and OpenViking's summary rendering from 2026-10-10)"
+    "answered": "2026-10-07 to 2026-10-11 (rag and Mem0 from 2026-10-07; OpenViking, Hindsight, EverOS and FALDA from 2026-10-08; FALDA's science profile from 2026-10-09; rag-rerank and OpenViking's summary rendering from 2026-10-10)",
+    "notice": "Final report: every configuration over all 20 users and 3,467 questions. rag-plus's run is void (its search found nothing for 1,293 questions, a harness fault since fixed) and will be re-run."
    }
   ],
   "report_notes": {
@@ -1548,7 +1549,7 @@
    {
     "system": "everos",
     "benchmark": "halumem",
-    "text": "12 sessions were stored twice (2 per recycle of its server) before the runner was changed to pause cleanly between sessions; one later forced stop (2026-10-10 23:43, when the runner had not reached a session boundary within an hour) is still to be checked for the same. They are kept as recorded, with a sensitivity check at analysis.",
+    "text": "12 sessions were stored twice (2 per recycle of its server) before the runner was changed to pause cleanly between sessions; one later forced stop (2026-10-09 23:43, when the runner had not reached a session boundary within an hour) is still to be checked for the same. They are kept as recorded, with a sensitivity check at analysis.",
     "scope": "12 of its sessions (one later stop to check)",
     "ref": "D106, D107, D123"
    },
@@ -1615,6 +1616,13 @@
     "ref": "D101"
    },
    {
+    "system": "rag-rerank",
+    "benchmark": "halumem",
+    "text": "Its memories are its stored turns, so its stage 1 figures describe verbatim storage rather than extraction.",
+    "scope": "20 users",
+    "ref": "D123"
+   },
+   {
     "system": "all",
     "benchmark": "locomo",
     "text": "The date labels count toward the character budget except in the 5,000-character view: they take 13–20% of the budget for lists of facts and turns, and 1–4% for windows and episodes.",
@@ -1638,14 +1646,14 @@
    {
     "system": "all",
     "benchmark": "halumem",
-    "text": "Precision of stored memories is graded on a stable hash sample of about 25% of everything extracted over the run (25.2–25.4% per system). A verdict outside the authors' labels (“Correct Update”) or an unreadable one counts as not correct, as in the authors' code.",
+    "text": "Precision of stored memories is graded on a stable hash sample of about 25% of everything extracted over the run (25.1–25.4% per system). A verdict outside the authors' labels (“Correct Update”, “Omitted Update”) or an unreadable one counts as not correct, as in the authors' code.",
     "scope": "every system",
     "ref": ""
    },
    {
     "system": "all",
     "benchmark": "halumem",
-    "text": "What counts as stored, listed after each session: rag its stored turns; Mem0 every memory its get_all returns; Hindsight every unit not invalidated (facts and consolidated observations); OpenViking each bullet of its memory files with the file's subject in front, an event as its summary, chat logs left out; EverOS its atomic facts, episodes left out; FALDA its active atoms, scenes and core left out. A memory rewritten by an update counts as extracted again in that session: OpenViking extracted 13,372 over the run and held 12,606 at the end; Mem0's 21,499 and rag's 60,146 extracted equal their final stores.",
+    "text": "What counts as stored, listed after each session: rag and rag-rerank their stored turns; Mem0 every memory its get_all returns; Hindsight every unit not invalidated (facts and consolidated observations); OpenViking each bullet of its memory files with the file's subject in front, an event as its summary, chat logs left out; EverOS its atomic facts, episodes left out; FALDA its active atoms, scenes and core left out. The variants count as their parents do (OpenViking with events as summaries as OpenViking; FALDA's science profile as FALDA). A memory rewritten by an update counts as extracted again in that session: OpenViking extracted 13,372 over the run and held 12,606 at the end; Mem0's 21,499 and rag's 60,146 extracted equal their final stores.",
     "scope": "every system",
     "ref": "D109"
    }
@@ -1663,7 +1671,7 @@
    },
    {
     "benchmark": "halumem",
-    "text": "EverOS stored 12 HaluMem sessions twice in the same way (2 per recycle) before the runner was changed to pause cleanly; a later forced stop (2026-10-10 23:43) is still to be checked. Disclosed, with a sensitivity check at analysis.",
+    "text": "EverOS stored 12 HaluMem sessions twice in the same way (2 per recycle) before the runner was changed to pause cleanly; a later forced stop (2026-10-09 23:43) is still to be checked. Disclosed, with a sensitivity check at analysis.",
     "ref": "D106, D107, D123"
    },
    {
@@ -1698,7 +1706,7 @@
    },
    {
     "benchmark": "halumem",
-    "text": "Some update and question verdicts are not one of the authors' labels (“Correct Update”) or unreadable; they count as not correct. The counts per system are in the HaluMem section.",
+    "text": "Some update and question verdicts are not one of the authors' labels (“Correct Update”, “Omitted Update”) or unreadable; they count as not correct. The counts per system are in the HaluMem section.",
     "ref": "D107"
    },
    {

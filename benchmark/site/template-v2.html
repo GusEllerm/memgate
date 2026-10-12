@@ -439,7 +439,7 @@ function hmCounts(run) {
 for (const st of DATA.status) {
   const b = BENCH[st.benchmark];
   let text = st.text;
-  if (st.benchmark === "halumem" && hmRun) { const c = hmCounts(hmRun); text = `${c.scored.length} of ${c.scored.length + c.running.length} systems scored, ${c.running.length} running`; }
+  if (st.benchmark === "halumem" && hmRun) { const c = hmCounts(hmRun); if (c.running.length) text = `${c.scored.length} of ${c.scored.length + c.running.length} systems scored, ${c.running.length} running`; }
   const target = ["locomo", "longmemeval", "halumem"].includes(st.benchmark) ? `#${st.benchmark}` : null;
   $("#status").append(h("div", { class: "schip", role: "listitem" },
     h("span", { "aria-hidden": "true", text: STATE_ICON[st.state] || "○" }), target ? h("a", { href: target }, h("b", { text: b?.name || st.benchmark })) : h("b", { text: b?.name || st.benchmark }),
