@@ -14,7 +14,7 @@ more for every 5 further strained checks in a row, in the order BEAM, LongMemEva
 which queue scripts wait on). Runners exit with code 75 at their next session boundary and lose nothing. After 10 consecutive calm checks (level normal, compressor under 50%,
 memory over 35% free) it removes its pause files and starts again the jobs it recorded, with their recorded commands
 (jobs that wait for another job's exit file last, so they wait for the restarted job); they resume from their state
-files. Then it removes memguard-paused.json. Each action is one line on stdout. It never stops servers, judges or anything
+files, and any EverOS recycler of a restarted runner. Then it removes memguard-paused.json. Each action is one line on stdout. It never stops servers, judges or anything
 outside the benchmark: memory other applications hold (a Docker VM, for example) is not touched.
 """
 
@@ -81,6 +81,12 @@ def resume(paused: dict[str, list[str]], reading: str) -> None:
     for name in names:
         if name in reg and not jobs.alive(reg[name]):
             jobs.start(name, reg[name]["command"])
+    # an EverOS recycler exits when its runner ends (a pause ends it too): start it again with its runner (D127)
+    for rname, job in reg.items():
+        cmd = job.get("command", "")
+        if "recycle_everos.py" in cmd and any(f"--runner {n} " in cmd + " " for n in names) and not jobs.alive(job):
+            jobs.start(rname, cmd)
+            names.append(rname)
     STATE.unlink(missing_ok=True)
     say(f"MEMGUARD calm ({reading}): resumed {sorted(paused)}, jobs {names}")
 
