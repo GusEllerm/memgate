@@ -63,7 +63,33 @@ def start(name: str) -> None:
     jobs.start(name, reg[name]["command"])
 
 
+def memory_ok(swap_gb: float) -> bool:
+    import re
+    import subprocess
+    swap = subprocess.run(["sysctl", "-n", "vm.swapusage"], capture_output=True, text=True).stdout
+    used = float(re.search(r"used = ([\d.]+)M", swap).group(1)) / 1024
+    free = subprocess.run(["memory_pressure"], capture_output=True, text=True).stdout
+    pct = float(re.search(r"free percentage: (\d+)%", free).group(1))
+    return used < swap_gb and pct > 35
+
+
 def main() -> None:
+    import argparse
+    p = argparse.ArgumentParser()
+    p.add_argument("--wait-swap-gb", type=float, help="also wait until swap in use is under this (a full pause for memory, D127)")
+    args = p.parse_args()
+    if args.wait_swap_gb:
+        say(f"waiting for swap under {args.wait_swap_gb} GB and memory over 35% free")
+        ok = 0
+        while ok < 10:                                # ten calm minutes in a row, as the memory guard
+            ok = ok + 1 if memory_ok(args.wait_swap_gb) else 0
+            time.sleep(60)
+        for f in ["memguard-paused.json", "pause-longmemeval", "pause-beam"]:
+            (jobs.JOBS / f).unlink(missing_ok=True)
+        reg = jobs.load()
+        if not jobs.alive(reg["memguard"]):
+            jobs.start("memguard", reg["memguard"]["command"])
+        say("memory calm; pause files removed, memory guard started")
     say("waiting for gpt-oss-120b")
     ok = 0
     while ok < 2:
