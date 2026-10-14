@@ -6,7 +6,7 @@
 Every --interval seconds it reads macOS's pressure level (`kern.memorystatus_vm_pressure_level`: 1 normal, 2 warning,
 4 critical), how full the memory compressor is (compressed pages against the kernel's limit, which is what runs out
 when macOS pauses applications), swap (`vm.swapusage`) and the system-wide free percentage (`memory_pressure`). The
-Mac is strained when the level is critical, or warning with memory under --warn-free-pct free, or the compressor is
+Mac is strained when swap in use exceeds --swap-used-gb (swap takes disk), or the level is critical, or warning with memory under --warn-free-pct free, or the compressor is
 more than --compressor-pct full, or swap has less than --swap-free-gb free while memory is under --free-pct free. Under strain it pauses the benchmark runners
 cleanly, one benchmark after 2 strained checks in a row (1 if the level is critical or the compressor too full) and one
 more for every 5 further strained checks in a row, in the order BEAM, LongMemEval, LoCoMo, HaluMem: it creates the pause file the runners check before each session
@@ -57,6 +57,11 @@ def compressor_pct() -> float:
     return 100 * int(used) / int(limit) if used.isdigit() and limit.isdigit() and int(limit) else 0.0
 
 
+def swap_used_gb() -> float:
+    m = re.search(r"used = ([\d.]+)M", sysctl("vm.swapusage")[0])
+    return float(m.group(1)) / 1024 if m else 0.0
+
+
 def swap_free_gb() -> float:
     m = re.search(r"free = ([\d.]+)M", sysctl("vm.swapusage")[0])
     return float(m.group(1)) / 1024 if m else 99.0
@@ -97,15 +102,18 @@ def main() -> None:
     p.add_argument("--compressor-pct", type=float, default=70)
     p.add_argument("--swap-free-gb", type=float, default=2)
     p.add_argument("--free-pct", type=float, default=20)
+    p.add_argument("--swap-used-gb", type=float, default=28, help="swap in use above this is strain (it takes disk)")
     p.add_argument("--warn-free-pct", type=float, default=30, help="the warning level counts as strain only below this free percentage")
     args = p.parse_args()
     paused: dict[str, list[str]] = json.loads(STATE.read_text()) if STATE.exists() else {}   # benchmark -> jobs it stopped
     strained = calm = 0
     say(f"memguard started; paused {sorted(paused) or 'none'}")
     while True:
-        lvl, cp, sw, fp = pressure_level(), compressor_pct(), swap_free_gb(), free_pct()
-        reading = f"pressure level {lvl}, compressor {cp:.0f}% full, swap free {sw:.1f} GB, memory free {fp:.0f}%"
-        severe = lvl >= 4 or cp > args.compressor_pct
+        lvl, cp, sw, fp, su = pressure_level(), compressor_pct(), swap_free_gb(), free_pct(), swap_used_gb()
+        reading = f"pressure level {lvl}, compressor {cp:.0f}% full, swap {su:.1f} GB used ({sw:.1f} free), memory free {fp:.0f}%"
+        # swap lives on the disk: 20 GB of it on 2026-10-13 took the disk from 103 to 83 GB free; the 2026-10-11 pause
+        # came at 37-40 GB used (D127)
+        severe = lvl >= 4 or cp > args.compressor_pct or su > args.swap_used_gb
         # macOS's "warning" level alone is common with half the memory free (it paused the draw every 30 minutes on
         # 2026-10-13 at 50% free, compressor 23%): it counts only with little memory free (D127)
         if severe or (lvl >= 2 and fp < args.warn_free_pct) or (sw < args.swap_free_gb and fp < args.free_pct):
@@ -121,7 +129,7 @@ def main() -> None:
                 say(f"MEMGUARD strain ({reading}): paused {nxt} runners {paused[nxt]}")
         else:
             strained = 0
-            calm = calm + 1 if paused and lvl < 4 and cp < 50 and fp > 35 else 0
+            calm = calm + 1 if paused and lvl < 4 and cp < 50 and fp > 35 and su < args.swap_used_gb - 4 else 0
             if calm >= 10:
                 resume(paused, reading)
                 paused, calm = {}, 0
