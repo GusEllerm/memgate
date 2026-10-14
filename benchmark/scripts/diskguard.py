@@ -84,6 +84,7 @@ def main() -> None:
     p.add_argument("--thin-below-gb", type=float, default=0, help="thin Time Machine local snapshots below this (0: never)")
     p.add_argument("--thin-every-min", type=float, default=30, help="at most one thinning per this many minutes")
     p.add_argument("--clean-lance-tmp", action="store_true", help="delete stale LanceDB shuffle scratch dirs every 10 minutes")
+    p.add_argument("--lance-min-age-min", type=float, default=60, help="a scratch dir untouched this long is stale (in-use dirs are kept)")
     p.add_argument("--interval", type=float, default=60)
     args = p.parse_args()
     warned_at, last_report, last_thin = None, 0.0, -1e9
@@ -107,7 +108,7 @@ def main() -> None:
             warned_at = free
         if time.monotonic() - last_report >= 600:
             if args.clean_lance_tmp:
-                n, size = clean_lance_tmp()
+                n, size = clean_lance_tmp(60 * args.lance_min_age_min)
                 if n:
                     say(f"DISKGUARD removed {n} stale LanceDB scratch dirs ({size / GB:.1f} GB)")
             holders = {n: held(j["pid"]) for n, j in running().items()}
