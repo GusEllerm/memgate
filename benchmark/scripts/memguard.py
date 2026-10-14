@@ -102,7 +102,8 @@ def main() -> None:
     p.add_argument("--compressor-pct", type=float, default=70)
     p.add_argument("--swap-free-gb", type=float, default=2)
     p.add_argument("--free-pct", type=float, default=20)
-    p.add_argument("--swap-used-gb", type=float, default=28, help="swap in use above this is strain (it takes disk)")
+    p.add_argument("--swap-used-gb", type=float, default=42, help="swap in use above this is strain (it takes disk); "
+                   "42 lets the benchmark run beside Docker (Gus, 2026-10-13) with the disk about 80 GB free")
     p.add_argument("--warn-free-pct", type=float, default=30, help="the warning level counts as strain only below this free percentage")
     args = p.parse_args()
     paused: dict[str, list[str]] = json.loads(STATE.read_text()) if STATE.exists() else {}   # benchmark -> jobs it stopped
