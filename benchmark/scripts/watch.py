@@ -44,9 +44,8 @@ def main() -> None:
     watch = [w for w in (args.jobs or reg) if w in reg and jobs.alive(reg[w])]
     print(f"watching {len(watch)} jobs", file=sys.stderr, flush=True)
     start = time.time()
-    logs = lambda: [p for p in list((ROOT / "results/jobs").glob("*.log")) + list((ROOT / "results/logs").glob("*.log"))   # noqa: E731
-                    if p.stat().st_mtime >= start - 60 or p.parent.name == "jobs"]
-    offsets = {p: p.stat().st_size for p in logs()}
+    logs = lambda: list((ROOT / "results/jobs").glob("*.log")) + list((ROOT / "results/logs").glob("*.log"))   # noqa: E731
+    offsets = {p: p.stat().st_size for p in logs()}          # every log's size at the start: only new lines count
     down: dict[str, float] = {}
     while True:
         if until and time.time() >= until:
