@@ -20,8 +20,8 @@ rag is the reference there (sections 2 and 8). Per benchmark (section 5.1):
     users; cluster-robust t (19 df), the user bootstrap as a check.
   - BEAM: clusters are conversations; the pooled mean-score difference over questions (BEAM's scorer: tau_norm for event
     ordering, the mean rubric score otherwise, `smbench.beam.judge.question_scores`); sign-flip; cluster-robust t; a
-    question whose judging is unfinished makes its system untested (R13); also on the 18 conversations the pilot did not
-    see (O13).
+    question whose judging is unfinished makes its system untested (R13); conversations 1 and 2 are left out (D133);
+    also on the 16 conversations the pilot did not see (O13).
 
 Equivalence (5.3): ±3 points, TOST (the 90% interval of the same method inside the margin), Holm over the family's TOST
 p. Categories (5.2): "difference", "difference smaller than the margin", "equivalent within ±3", "not resolved". A
@@ -390,6 +390,7 @@ def halumem_clusters(sys_l: dict[str, bool], ref_l: dict[str, bool], keys: set |
 
 
 BEAM_PREFIX, BEAM_SEEN = "beam100k-2026-10", {"4", "15"}       # the full 100K run (D115); the pilot's conversations (D114)
+BEAM_EXCLUDED = {"1", "2"}       # their sessions trip Argonne's firewall for every system: BEAM has 18 conversations (D133)
 
 
 def load_beam(prefix: str = BEAM_PREFIX) -> dict[str, dict[str, tuple[str, float, bool]]]:
@@ -413,7 +414,7 @@ def load_beam(prefix: str = BEAM_PREFIX) -> dict[str, dict[str, tuple[str, float
 def beam_family(scores: dict[str, dict[str, tuple[str, float, bool]]], expected: set | None = None, convs: set | None = None) -> dict:
     """F-B: each member minus the reference over the questions of `expected` (default: the reference's), optionally
     restricted to the conversations in `convs`."""
-    keep = lambda k: convs is None or k.split("/")[0] in convs              # noqa: E731
+    keep = lambda k: k.split("/")[0] not in BEAM_EXCLUDED and (convs is None or k.split("/")[0] in convs)   # noqa: E731
     done = {s: {k for k, v in qs.items() if v[2] and keep(k)} for s, qs in scores.items()}
     expected = {k for k in (expected or done.get(REFERENCE, set())) if keep(k)}
     ref_name = choose_reference({s: dict.fromkeys(ks) for s, ks in done.items()}, expected)

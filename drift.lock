@@ -913,7 +913,7 @@ sig = "099d4d0de140789f"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/plan_analysis.py"
-sig = "c31f59083f490bee"
+sig = "b56b655edeadd5cc"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"

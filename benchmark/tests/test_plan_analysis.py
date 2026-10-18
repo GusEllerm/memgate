@@ -222,8 +222,11 @@ def test_beam_family_pools_question_scores_by_conversation_and_requires_finished
     scores["falda"] = {k: (v[0], v[1], k != keys[0]) for k, v in up.items()}     # one rubric item left unjudged
     fam = P.beam_family(scores)
     out = {c["system"]: c for c in fam["comparisons"]}
-    assert fam["items"] == 400 and fam["conversations"] == 20
-    assert out["hindsight"]["clusters"] == 20 and out["hindsight"]["estimate_points"] == pytest.approx(11.05, abs=0.01)   # 0.6 + 0.01 x mean(c mod 3 = 1.05) - 0.5
-    assert not out["falda"]["tested"] and "399 of 400" in out["falda"]["why"]
+    assert fam["items"] == 360 and fam["conversations"] == 18                  # conversations 1 and 2 left out (D133)
+    assert out["hindsight"]["clusters"] == 18 and out["hindsight"]["estimate_points"] == pytest.approx(11.0, abs=0.01)   # conversations 3-20: mean(c mod 3) = 1
+    assert out["falda"]["tested"]                                              # its unjudged item is in conversation 1
+    scores["falda"] = {k: (v[0], v[1], k != keys[-1]) for k, v in up.items()}
+    out = {c["system"]: c for c in P.beam_family(scores)["comparisons"]}
+    assert not out["falda"]["tested"] and "359 of 360" in out["falda"]["why"]
     unseen = P.beam_family(scores, convs=set(convs) - P.BEAM_SEEN)
-    assert unseen["conversations"] == 18 and unseen["items"] == 360
+    assert unseen["conversations"] == 16 and unseen["items"] == 320
