@@ -78,6 +78,10 @@ def main() -> None:
                 f.readline()
                 recent = [json.loads(line) for line in f if line.strip()]
             bad = sum(r.get("status") != 200 and r["ts"] > time.time() - 120 for r in recent)
+            blocked = sum(r.get("status") == 403 and r["ts"] > max(start, time.time() - 120) for r in recent)
+            if blocked:                               # Argonne's firewall: even one block is worth a look (D133)
+                print(f"GATEWAY: {blocked} call(s) blocked (403) in the last 2 minutes")
+                return
             if bad >= 5:
                 print(f"GATEWAY: {bad} calls failed in the last 2 minutes")
                 return
