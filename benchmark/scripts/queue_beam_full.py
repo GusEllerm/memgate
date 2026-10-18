@@ -98,7 +98,8 @@ def launch() -> None:
         say("a BEAM server did not come up; full run not started")
         return
     jobs.start("beam100k-hindsight", f"{ENV}scripts/run_beam.sh hindsight {PREFIX} 5")
-    jobs.start("beam100k-mem0", f"{ENV}export {LIMIT} && SMBENCH_VENV=mem0 scripts/run_beam.sh mem0 {PREFIX} 4")
+    # two shards, not four: a Mem0 runner holds its whole store in memory (about 7 GB each on LongMemEval, D127)
+    jobs.start("beam100k-mem0", f"{ENV}export {LIMIT} && SMBENCH_VENV=mem0 scripts/run_beam.sh mem0 {PREFIX} 2")
     for s in ("rag", "rag-plus", "rag-rerank"):
         jobs.start(f"beam100k-{s}", f"{ENV}SMBENCH_VENV=mem0 scripts/run_beam.sh {s} {PREFIX} 2")
     jobs.start("beam100k-openviking", f"{ENV}export OPENVIKING_URL=http://127.0.0.1:1935 OPENVIKING_WORKSPACE=results/openviking/beam100k && "
