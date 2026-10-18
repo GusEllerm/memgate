@@ -26,6 +26,7 @@ Code: `benchmark/src/smbench/alcf/gateway.py`, with auth vendored in `benchmark/
   - `Mistral-Large-3-675B-Instruct-2512` goes to Metis: the analysis plan's second judge (section 5.5 of [[smbench Analysis Plan]]; D122).
   - An unknown model gets a 400 listing the known ones.
 - **Handles the token.** `TokenCache` fetches a Globus access token through `get_access_token` and refreshes it after 60 s or on an upstream 401.
+- **Fits max_tokens to the context.** `fit_max_tokens` lowers a gpt-oss request's `max_tokens` (or `max_completion_tokens`) so that the prompt, estimated at 3 characters a token, plus the output fits `CONTEXT` (131,072), keeping at least 1,024; each trim is logged (`max_tokens_trimmed`). BEAM's longest sessions with a 32,000-token extraction limit had failed upstream (D133 in [[2026-10-04 Benchmark breadth]]).
 - **Retries** statuses in `RETRY_STATUSES` (502, 503, 504) and connection errors, up to 4 attempts with exponential backoff. It sleeps *outside* the semaphore, so a retrying request doesn't hold a slot.
 - **Logs** one line per request via `RequestLog`: run ID and system (from the `X-Run-Id` and `X-System` headers), model, status, attempts, queue wait, upstream time, and prompt and completion tokens.
 

@@ -48,6 +48,25 @@ ROUTES: dict[str, str] = {
 }
 
 PROXIED_PATHS = ("chat/completions", "completions", "responses", "embeddings")
+# gpt-oss-120b's context: a request whose prompt plus max_tokens exceeds it fails upstream (500 on BEAM's longest
+# sessions with a 32,000-token extraction limit), so max_tokens is lowered to fit (D133). The prompt is estimated at 3
+# characters a token, above the real count for prose and close to it for code, so the estimate errs towards trimming.
+CONTEXT = {"openai/gpt-oss-120b": 131_072, "openai/gpt-oss-20b": 131_072, "gpt-oss-120b": 131_072}
+CHARS_PER_TOKEN, CONTEXT_MARGIN, MIN_OUTPUT = 3.0, 1024, 1024
+
+
+def fit_max_tokens(body: dict) -> tuple[int, int] | None:
+    """Lower max_tokens (or max_completion_tokens) so prompt plus output fits the model's context; (old, new) if changed."""
+    ctx = CONTEXT.get(body.get("model"))
+    key = next((k for k in ("max_tokens", "max_completion_tokens") if isinstance(body.get(k), int)), None)
+    if not ctx or not key:
+        return None
+    prompt = body.get("messages") if "messages" in body else body.get("prompt", body.get("input", ""))
+    room = ctx - int(len(json.dumps(prompt, ensure_ascii=False)) / CHARS_PER_TOKEN) - CONTEXT_MARGIN
+    if body[key] <= room:
+        return None
+    old, body[key] = body[key], max(MIN_OUTPUT, room)
+    return old, body[key]
 RETRY_STATUSES = {502, 503, 504}
 
 
@@ -151,6 +170,9 @@ def create_app(
         base = routes.get(model)
         if base is None:
             return _error(400, f"unknown model {model!r}; known: {', '.join(sorted(routes))}")
+        trimmed = fit_max_tokens(body)
+        if trimmed:
+            raw = json.dumps(body).encode()
 
         record = {
             "ts": time.time(),
@@ -160,6 +182,8 @@ def create_app(
             "path": path,
             "stream": bool(body.get("stream")),
         }
+        if trimmed:
+            record["max_tokens_trimmed"] = list(trimmed)
         attempts, queue_wait_s, upstream_s, last_error = 0, 0.0, 0.0, None
         session = request.app[SESSION_KEY]
 

@@ -149,7 +149,7 @@ class Runner:
                 "dataset": str(data.DATA), "sha256": data.SHA256, "answer_model": self.args.model,
                 "answer_prompt": self.args.answer_prompt, "k": self.args.k, "budget": self.args.budget,
                 "as_of": not self.args.no_as_of, "conversations": self.args.conversations,
-                "shard": self.args.shard, "shards": self.args.shards}
+                "shard": self.args.shard, "shards": self.args.shards, "skip_conversations": self.args.skip_conversations}
 
 
 def answered(path: Path) -> set[str]:
@@ -161,6 +161,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--system", required=True, choices=SYSTEMS)
     p.add_argument("--run-id", required=True)
     p.add_argument("--conversations", nargs="+", help="BEAM conversation ids (default: all 20)")
+    p.add_argument("--skip-conversations", nargs="+", default=[], help="conversation ids left out, after the shard split, so "
+                   "the other conversations keep their shard (conversations 1 and 2 trip Argonne's firewall, D133)")
     p.add_argument("--shard", type=int, default=0)
     p.add_argument("--shards", type=int, default=1)
     p.add_argument("--k", type=int, default=50)
@@ -177,7 +179,8 @@ def main(argv: list[str] | None = None) -> None:
     if args.store_from:
         args.skip_ingest = True
     runner = Runner(args)
-    convs = data.conversations(data.load(), args.conversations)[args.shard::args.shards]
+    convs = [c for c in data.conversations(data.load(), args.conversations)[args.shard::args.shards]
+             if str(c.get("conversation_id", c.get("id"))) not in set(args.skip_conversations)]
     runner.check_resume()
     (runner.out / "settings.json").write_text(json.dumps(runner.settings(), indent=1))
     path = runner.out / "answers.jsonl"

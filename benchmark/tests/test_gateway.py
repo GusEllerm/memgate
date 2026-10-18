@@ -168,3 +168,18 @@ def test_streams_through():
     (status, text), _ = asyncio.run(_run(fake, once))
     assert status == 200
     assert text.endswith("data: [DONE]\n\n")
+
+
+def test_max_tokens_is_trimmed_to_fit_the_context_and_only_then():
+    """D133: BEAM's longest sessions plus a 32,000-token extraction limit exceeded gpt-oss-120b's context (500s)."""
+    from smbench.alcf.gateway import CONTEXT, fit_max_tokens
+    small = {"model": "openai/gpt-oss-120b", "messages": [{"role": "user", "content": "x" * 1000}], "max_tokens": 32000}
+    assert fit_max_tokens(small) is None and small["max_tokens"] == 32000
+    big = {"model": "openai/gpt-oss-120b", "messages": [{"role": "user", "content": "x" * 330_000}], "max_tokens": 32000}
+    old, new = fit_max_tokens(big)
+    assert old == 32000 and new == big["max_tokens"] < 32000
+    assert len(json.dumps(big["messages"])) / 3.0 + new <= CONTEXT["openai/gpt-oss-120b"]
+    huge = {"model": "gpt-oss-120b", "messages": [{"role": "user", "content": "x" * 600_000}], "max_completion_tokens": 8000}
+    assert fit_max_tokens(huge) == (8000, 1024)                                # the prompt alone overflows: a floor, not 0
+    other = {"model": "nemotron-3-ultra", "messages": [{"role": "user", "content": "x" * 600_000}], "max_tokens": 32000}
+    assert fit_max_tokens(other) is None                                       # unknown context: untouched

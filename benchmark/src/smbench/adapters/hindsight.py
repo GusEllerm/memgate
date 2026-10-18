@@ -30,7 +30,7 @@ class HindsightAdapter:
     def client(self) -> Hindsight:
         # The client drives its own event loop, so each worker thread needs its own instance.
         if not hasattr(self._local, "client"):
-            self._local.client = Hindsight(base_url=self.base_url, timeout=900)
+            self._local.client = Hindsight(base_url=self.base_url, timeout=3600)   # a BEAM session's retain can take over 15 minutes (D133)
         return self._local.client
 
     def _bank(self, conversation_id: str) -> str:
