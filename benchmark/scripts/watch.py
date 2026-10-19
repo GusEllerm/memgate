@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Watch the benchmark's detached jobs and exit, printing why, on the first event worth acting on (D129).
 
-    python3 -u scripts/watch.py [JOB ...] [--until HH:MM]
+    python3 -u scripts/watch.py [JOB ...] [--until HH:MM] [--ignore-model MODEL ...]
 
 Events: a watched job stops (by default every job running at the start; a job the EverOS recycler restarts counts only
 after about 6 minutes down); an error line in a job log or in a run log written since the start (a traceback, a disk
 warning, a failed recycle, a FALDA stall, a memory-guard pause that stopped jobs); 5 or more failed gateway calls in two
 minutes; and, with --until, the time given (a timed wake-up: a session's scheduled callbacks do not fire while a
 background task like this one runs). The watcher used to live in a session scratchpad, which macOS cleared.
+--ignore-model leaves a model's failed calls out of the gateway count (a known outage, e.g. the judge's, D136).
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("jobs", nargs="*")
     p.add_argument("--until", help="HH:MM: also exit then")
+    p.add_argument("--ignore-model", nargs="*", default=[], help="leave these models' failed calls out of the gateway count")
     args = p.parse_args()
     until = None
     if args.until:
@@ -76,7 +78,7 @@ def main() -> None:
             with (ROOT / "results/gateway/requests.jsonl").open("rb") as f:
                 f.seek(max(0, f.seek(0, 2) - 400_000))
                 f.readline()
-                recent = [json.loads(line) for line in f if line.strip()]
+                recent = [r for r in (json.loads(line) for line in f if line.strip()) if r.get("model") not in args.ignore_model]
             bad = sum(r.get("status") != 200 and r["ts"] > time.time() - 120 for r in recent)
             blocked = sum(r.get("status") == 403 and r["ts"] > max(start, time.time() - 120) for r in recent)
             if blocked:                               # Argonne's firewall: even one block is worth a look (D133)
