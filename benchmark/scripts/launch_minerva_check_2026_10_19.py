@@ -5,6 +5,7 @@
     python3 -u scripts/launch_minerva_check_2026_10_19.py --wait  # as a detached job: first waits for Minerva (below)
     python3 scripts/launch_minerva_check_2026_10_19.py --stop   # stops the check's servers (after its runners end)
     python3 scripts/launch_minerva_check_2026_10_19.py --rerun SYSTEM CONV   # one conversation again, judge deferred
+    python3 -u scripts/launch_minerva_check_2026_10_19.py --rerun-stopped   # as a job: does that for each one stopped
 
 Sophia is under maintenance (every model stopped). Gus: if Sophia is down, move to another machine serving
 gpt-oss-120b; per D122 the benchmark moves only if the end-to-end check passes. Metis failed it (D121); Minerva
@@ -32,7 +33,9 @@ answers twice in a row (5 minutes apart) while Sophia's does not; if Sophia answ
 The judge (nemotron-3-ultra) went off Minerva at 10:30 with no other cluster running it. A runner that reaches its
 questions while it is down stops at the first one; `--rerun` starts that conversation again (it resumes from its
 state: the store is kept, nothing is ingested again) with `--defer-judge`, which keeps the answers unlabelled for
-`--rejudge` once the judge is back. Labels count only after that.
+`--rejudge` once the judge is back. Labels count only after that. `--rerun-stopped` (job `minervacheck-reruns`) does
+this by itself: every 2 minutes, a conversation with no summary, no process and a judge error at the end of its log
+is started again once; it exits when every conversation has its summary.
 """
 
 from __future__ import annotations
@@ -114,6 +117,32 @@ def wait_for_minerva() -> bool:
     return True
 
 
+def rerun_stopped() -> None:
+    import subprocess
+    tried: set[tuple[str, str]] = set()
+    while True:
+        pending = 0
+        for system in ENV:
+            for conv in ("conv-44", "conv-48"):
+                run = f"{RUN}-{system}-{conv}"
+                if (jobs.ROOT / "results/locomo" / run / "summary.json").exists():
+                    continue
+                pending += 1
+                if (system, conv) in tried or subprocess.run(["pgrep", "-f", f"run-id {run} "], capture_output=True).returncode == 0:
+                    continue
+                with (jobs.ROOT / "results/logs" / f"{run}.log").open("rb") as f:
+                    f.seek(max(0, f.seek(0, 2) - 4000))
+                    tail = f.read().decode(errors="replace")
+                if "nemotron-3-ultra" in tail and "Traceback" in tail:
+                    tried.add((system, conv))
+                    print(f"{datetime.now():%H:%M:%S} {run} stopped on the judge: started again", flush=True)
+                    jobs.start(f"minervacheck-{system}-{conv.removeprefix('conv-')}", rerun_command(system, conv))
+        if not pending:
+            print(f"{datetime.now():%H:%M:%S} every conversation has its summary", flush=True)
+            return
+        time.sleep(120)
+
+
 def main() -> None:
     if sys.argv[1:] == ["--stop"]:
         for name in SERVERS:
@@ -121,6 +150,8 @@ def main() -> None:
         return
     if sys.argv[1:] == ["--wait"] and not wait_for_minerva():
         return
+    if sys.argv[1:] == ["--rerun-stopped"]:
+        return rerun_stopped()
     if sys.argv[1:2] == ["--rerun"]:
         system, conv = sys.argv[2:4]
         jobs.start(f"minervacheck-{system}-{conv.removeprefix('conv-')}", rerun_command(system, conv))

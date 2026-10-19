@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Watch the benchmark's detached jobs and exit, printing why, on the first event worth acting on (D129).
 
-    python3 -u scripts/watch.py [JOB ...] [--until HH:MM] [--ignore-model MODEL ...]
+    python3 -u scripts/watch.py [JOB ...] [--until HH:MM] [--ignore-model MODEL ...] [--skip-logs GLOB ...]
 
 Events: a watched job stops (by default every job running at the start; a job the EverOS recycler restarts counts only
 after about 6 minutes down); an error line in a job log or in a run log written since the start (a traceback, a disk
 warning, a failed recycle, a FALDA stall, a memory-guard pause that stopped jobs); 5 or more failed gateway calls in two
 minutes; and, with --until, the time given (a timed wake-up: a session's scheduled callbacks do not fire while a
 background task like this one runs). The watcher used to live in a session scratchpad, which macOS cleared.
---ignore-model leaves a model's failed calls out of the gateway count (a known outage, e.g. the judge's, D136).
+--ignore-model leaves a model's failed calls out of the gateway count (a known outage, e.g. the judge's, D136);
+--skip-logs leaves out logs whose name matches (runs another job already restarts when they stop).
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ def main() -> None:
     p.add_argument("jobs", nargs="*")
     p.add_argument("--until", help="HH:MM: also exit then")
     p.add_argument("--ignore-model", nargs="*", default=[], help="leave these models' failed calls out of the gateway count")
+    p.add_argument("--skip-logs", nargs="*", default=[], help="leave out logs whose file name matches one of these globs")
     args = p.parse_args()
     until = None
     if args.until:
@@ -46,7 +48,8 @@ def main() -> None:
     watch = [w for w in (args.jobs or reg) if w in reg and jobs.alive(reg[w])]
     print(f"watching {len(watch)} jobs", file=sys.stderr, flush=True)
     start = time.time()
-    logs = lambda: list((ROOT / "results/jobs").glob("*.log")) + list((ROOT / "results/logs").glob("*.log"))   # noqa: E731
+    logs = lambda: [p for p in list((ROOT / "results/jobs").glob("*.log")) + list((ROOT / "results/logs").glob("*.log"))   # noqa: E731
+                    if not any(p.match(g) for g in args.skip_logs)]
     offsets = {p: p.stat().st_size for p in logs()}          # every log's size at the start: only new lines count
     down: dict[str, float] = {}
     while True:
