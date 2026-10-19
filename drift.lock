@@ -588,7 +588,7 @@ sig = "4558484768f05f10"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/scripts/serve_falda.sh"
-sig = "977bbf4036c7904c"
+sig = "64414f709198d505"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"

@@ -31,4 +31,10 @@ export FALDA_EMBED_MODEL=BAAI/bge-small-en-v1.5 FALDA_EMBED_API_KEY=local FALDA_
 export FALDA_RECALL_EMBED_TIMEOUT_MS=60000          # default 2.5 s falls back to lexical-only recall under load
 export FALDA_SWEEP_INTERVAL_MS=2147483647 FALDA_DRAIN_INTERVAL_MS=1000 FALDA_JOB_MAX_AGE_MS=604800000   # longest a timer allows (24.8 days, D106)
 export FALDA_LOG_EVENTS=1
+# SMBENCH_FALDA_ARCHIVE: store keys archived (their queued jobs retired) before the server starts, e.g. the stores of
+# BEAM conversations dropped for Argonne's firewall, whose queued passes FALDA otherwise retries for days (D137)
+if [ -n "${SMBENCH_FALDA_ARCHIVE:-}" ]; then
+  # shellcheck disable=SC2086
+  FALDA_SRC="$src" node scripts/falda_retire_jobs.mjs "$root" $SMBENCH_FALDA_ARCHIVE --apply --archive
+fi
 exec node "$src/dist/server.js" --no-mcp
