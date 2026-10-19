@@ -6,6 +6,7 @@
     python3 scripts/launch_minerva_check_2026_10_19.py --stop   # stops the check's servers (after its runners end)
     python3 scripts/launch_minerva_check_2026_10_19.py --rerun SYSTEM CONV   # one conversation again, judge deferred
     python3 -u scripts/launch_minerva_check_2026_10_19.py --rerun-stopped   # as a job: does that for each one stopped
+    python3 -u scripts/launch_minerva_check_2026_10_19.py --score   # as a job: judges and summarises once the judge is back
 
 Sophia is under maintenance (every model stopped). Gus: if Sophia is down, move to another machine serving
 gpt-oss-120b; per D122 the benchmark moves only if the end-to-end check passes. Metis failed it (D121); Minerva
@@ -35,7 +36,11 @@ questions while it is down stops at the first one; `--rerun` starts that convers
 state: the store is kept, nothing is ingested again) with `--defer-judge`, which keeps the answers unlabelled for
 `--rejudge` once the judge is back. Labels count only after that. `--rerun-stopped` (job `minervacheck-reruns`) does
 this by itself: every 2 minutes, a conversation with no summary, no process and a judge error at the end of its log
-is started again once; it exits when every conversation has its summary.
+is started again once; it exits when every conversation has its summary. `--score` (job `minervacheck-score`) waits
+for that and for the judge to answer twice in a row (5 minutes apart), grades the unlabelled answers (`--rejudge`, the
+ten conversations at once, a second pass for any reply without a label), judges the answering check's kept answers,
+writes both summaries (`results/deployment-check-2026-10-19-minerva/summary.json`,
+`results/extraction-check-2026-10-19-minerva.json`), and stops the check's servers (their stores stay).
 """
 
 from __future__ import annotations
@@ -143,6 +148,42 @@ def rerun_stopped() -> None:
         time.sleep(120)
 
 
+def score() -> None:
+    import subprocess
+    convs = [(s, c) for s in ENV for c in ("conv-44", "conv-48")]
+    say = lambda text: print(f"{datetime.now():%H:%M:%S} {text}", flush=True)   # noqa: E731
+    while (reg := jobs.load()).get("minervacheck-reruns") and jobs.alive(reg["minervacheck-reruns"]) or \
+            not all((jobs.ROOT / f"results/locomo/{RUN}-{s}-{c}/summary.json").exists() for s, c in convs):
+        time.sleep(120)
+    say("every conversation answered; waiting for the judge")
+    ok = 0
+    while ok < 2:
+        ok = ok + 1 if answers("nemotron-3-ultra") else 0
+        if ok < 2:
+            time.sleep(300)
+    say("the judge answers; grading")
+
+    def unlabelled() -> dict[tuple[str, str], int]:
+        out = {}
+        for s, c in convs:
+            rows = [json.loads(l) for l in (jobs.ROOT / f"results/locomo/{RUN}-{s}-{c}/answers.jsonl").read_text().splitlines()]
+            out[(s, c)] = sum(r.get("label") is None for r in rows)
+        return out
+
+    for attempt in (1, 2):
+        todo = [k for k, n in unlabelled().items() if n]
+        procs = [subprocess.Popen(["/bin/bash", "-c", f"source scripts/bench_env.sh; {ENV[s]}; export SMBENCH_EXTRA_ARGS=\"--rejudge "
+                                   f"--model {MODEL}\"; scripts/run_locomo_one.sh {s} {RUN} {c}"], cwd=jobs.ROOT) for s, c in todo]
+        for proc in procs:
+            proc.wait()
+        say(f"pass {attempt}: unlabelled now {sum(unlabelled().values())}")
+    subprocess.run(["/bin/bash", "-c", ANSWERING["deployment-check-minerva"].removeprefix("exec ")], cwd=jobs.ROOT)
+    subprocess.run([".venvs/mem0/bin/python", "scripts/extraction_check_2026_10_11.py", "summarise", "minerva"], cwd=jobs.ROOT)
+    for name in SERVERS:
+        jobs.stop(name)
+    say("scored; servers stopped")
+
+
 def main() -> None:
     if sys.argv[1:] == ["--stop"]:
         for name in SERVERS:
@@ -150,6 +191,8 @@ def main() -> None:
         return
     if sys.argv[1:] == ["--wait"] and not wait_for_minerva():
         return
+    if sys.argv[1:] == ["--score"]:
+        return score()
     if sys.argv[1:] == ["--rerun-stopped"]:
         return rerun_stopped()
     if sys.argv[1:2] == ["--rerun"]:
