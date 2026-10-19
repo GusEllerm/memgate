@@ -35,10 +35,11 @@ import json
 import math
 import random
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from openai import OpenAI
+from openai import APIError, OpenAI
 
 from smbench.locomo.data import CATEGORIES
 from smbench.locomo.prompts import ANSWER as LOCOMO_ANSWER, JUDGE as LOCOMO_JUDGE
@@ -126,14 +127,36 @@ def main() -> None:
     done = {json.loads(l)["key"] for l in rows_path.read_text().splitlines()} if rows_path.exists() else set()
     todo = [r for r in sample(*args.per_stratum) if r["key"] not in done]
     print(f"{len(done)} done, {len(todo)} to do", flush=True)
+    # The deployment's answers are kept as they come, so a judge outage costs none of them: a row waits to be judged by
+    # a later run, and after a failed judge call no row asks the judge for 10 minutes (D136).
+    answers_path = out_dir / "answers.jsonl"
+    cached = {a["key"]: a for a in map(json.loads, answers_path.read_text().splitlines())} if answers_path.exists() else {}
+    judge_down = {"until": 0.0, "unjudged": 0}
 
     def one(r: dict) -> None:
-        a1, f1_ = chat(args.model, prompt(r))
-        a2, f2_ = chat(args.model, prompt(r))
+        try:
+            if r["key"] not in cached:
+                a1, f1_ = chat(args.model, prompt(r))
+                a2, f2_ = chat(args.model, prompt(r))
+                with lock, answers_path.open("a") as f:
+                    cached[r["key"]] = {"key": r["key"], "answers": [a1, a2], "finish": [f1_, f2_]}
+                    f.write(json.dumps(cached[r["key"]]) + "\n")
+            (a1, a2), (f1_, f2_) = cached[r["key"]]["answers"], cached[r["key"]]["finish"]
+            if time.time() < judge_down["until"]:
+                with lock:
+                    judge_down["unjudged"] += 1
+                return
+            judged = judge(r, r["answer"]), judge(r, a1), judge(r, a2)
+        except APIError:
+            with lock:
+                judge_down["unjudged"] += 1
+                if r["key"] in cached:                    # the answers are in, so the judge failed
+                    judge_down["until"] = time.time() + 600
+            return
         stored = r["correct"] if r["bench"] == "longmemeval" else r["label"] == "CORRECT"
         out = {"key": r["key"], "bench": r["bench"], "system": r["system"], "stratum": r["stratum"],
                "sophia_answer": r["answer"], f"{name}_answer_1": a1, f"{name}_answer_2": a2, f"{name}_finish": [f1_, f2_],
-               "sophia_stored": stored, "sophia_now": judge(r, r["answer"]), f"{name}_1": judge(r, a1), f"{name}_2": judge(r, a2)}
+               "sophia_stored": stored, "sophia_now": judged[0], f"{name}_1": judged[1], f"{name}_2": judged[2]}
         with lock, rows_path.open("a") as f:
             f.write(json.dumps(out) + "\n")
 
@@ -141,6 +164,9 @@ def main() -> None:
         for i, _ in enumerate(pool.map(one, todo), 1):
             if i % 50 == 0:
                 print(f"{i}/{len(todo)}", flush=True)
+    if judge_down["unjudged"]:
+        print(f"{judge_down['unjudged']} rows not finished (a model call failed; answers kept: {len(cached)}); run again", flush=True)
+        return
     summarise(rows_path, name)
 
 

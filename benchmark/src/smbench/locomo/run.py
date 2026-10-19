@@ -22,7 +22,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from openai import OpenAI
+from openai import APIError, OpenAI
 
 from smbench.adapters import fit_budget, load_adapter
 from smbench.locomo import data
@@ -137,7 +137,16 @@ class Runner:
         answer, attempts = self._answer(prompt)
         t_answer = time.monotonic() - t1
         t2 = time.monotonic()
-        judged, label = self._judge(q.question, q.answer, answer)
+        if self.args.defer_judge and time.time() < getattr(self, "_judge_down_until", 0):
+            judged, label = "judge unavailable (not asked: it failed within the last 10 minutes)", None
+        else:
+            try:
+                judged, label = self._judge(q.question, q.answer, answer)
+            except APIError as e:                         # --defer-judge: the judge is down; --rejudge grades it later
+                if not self.args.defer_judge:
+                    raise
+                self._judge_down_until = time.time() + 600
+                judged, label = f"judge unavailable: {e}", None
         return {
             "conversation_id": q.conversation_id, "index": q.index, "category": q.category,
             "question": q.question, "gold": q.answer, "answer": answer.strip(),
@@ -235,6 +244,8 @@ def main() -> None:
     p.add_argument("--ingest-only", action="store_true",
                    help="ingest and finalize, ask nothing (phase one of a run whose stores are shared, e.g. memgate's bank)")
     p.add_argument("--rejudge", action="store_true", help="only re-grade unlabelled answers, then re-summarise")
+    p.add_argument("--defer-judge", action="store_true",
+                   help="when a judge call fails, keep the answer unlabelled (for --rejudge) instead of stopping the run")
     p.add_argument("--gateway", default=GATEWAY)
     p.add_argument("--model", default=ANSWER_MODEL)
     p.add_argument("--judge", default=JUDGE_MODEL)

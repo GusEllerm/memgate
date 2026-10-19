@@ -4,6 +4,7 @@
     python3 scripts/launch_minerva_check_2026_10_19.py          # registers and starts the jobs, then exits
     python3 -u scripts/launch_minerva_check_2026_10_19.py --wait  # as a detached job: first waits for Minerva (below)
     python3 scripts/launch_minerva_check_2026_10_19.py --stop   # stops the check's servers (after its runners end)
+    python3 scripts/launch_minerva_check_2026_10_19.py --rerun SYSTEM CONV   # one conversation again, judge deferred
 
 Sophia is under maintenance (every model stopped). Gus: if Sophia is down, move to another machine serving
 gpt-oss-120b; per D122 the benchmark moves only if the end-to-end check passes. Metis failed it (D121); Minerva
@@ -27,6 +28,11 @@ every call failed, nothing was ingested, the jobs were stopped at 09:18. Its run
 its empty stores; the check runs under `minervacheck2-2026-10-19`. With `--wait` it starts once Minerva's gpt-oss-120b
 answers twice in a row (5 minutes apart) while Sophia's does not; if Sophia answers first it exits without starting
 (BEAM resumes on Sophia: `beam-resume`).
+
+The judge (nemotron-3-ultra) went off Minerva at 10:30 with no other cluster running it. A runner that reaches its
+questions while it is down stops at the first one; `--rerun` starts that conversation again (it resumes from its
+state: the store is kept, nothing is ingested again) with `--defer-judge`, which keeps the answers unlabelled for
+`--rejudge` once the judge is back. Labels count only after that.
 """
 
 from __future__ import annotations
@@ -65,6 +71,11 @@ ENV = {   # what each system's runner needs before both conversations start
 RUNNERS = {f"minervacheck-{s}": (f"source scripts/bench_env.sh; {env}; export SMBENCH_EXTRA_ARGS=\"--k 50 --budget 6000 --model {MODEL}\"; "
                                  f"scripts/run_locomo_one.sh {s} {RUN} conv-44 & scripts/run_locomo_one.sh {s} {RUN} conv-48 & wait")
            for s, env in ENV.items()}
+def rerun_command(system: str, conv: str) -> str:
+    return (f"source scripts/bench_env.sh; {ENV[system]}; export SMBENCH_EXTRA_ARGS=\"--k 50 --budget 6000 --model {MODEL} "
+            f"--defer-judge\"; scripts/run_locomo_one.sh {system} {RUN} {conv}")
+
+
 ANSWERING = {"deployment-check-minerva": f"exec .venvs/mem0/bin/python -u scripts/deployment_check_2026_10_11.py --model {MODEL} "
                                          "--name minerva --date 2026-10-19 --workers 4"}
 
@@ -109,6 +120,10 @@ def main() -> None:
             jobs.stop(name)
         return
     if sys.argv[1:] == ["--wait"] and not wait_for_minerva():
+        return
+    if sys.argv[1:2] == ["--rerun"]:
+        system, conv = sys.argv[2:4]
+        jobs.start(f"minervacheck-{system}-{conv.removeprefix('conv-')}", rerun_command(system, conv))
         return
     for name, command in SERVERS.items():
         jobs.start(name, command)

@@ -67,8 +67,8 @@ def check_running() -> list[str]:
     is, after waiting out any guard pause, so the check's servers are stopped only once its runners are done."""
     while (jobs.JOBS / "memguard-paused.json").exists():
         time.sleep(60)
-    reg = jobs.load()
-    names = ["minerva-check-wait", *minerva.RUNNERS, *minerva.ANSWERING]   # the waiter exits once Sophia answers
+    reg = jobs.load()   # the waiter exits once Sophia answers; minervacheck-* includes one-conversation reruns
+    names = ["minerva-check-wait", *minerva.ANSWERING, *(n for n in reg if n.startswith("minervacheck-"))]
     return [n for n in names if n in reg and jobs.alive(reg[n])]
 
 

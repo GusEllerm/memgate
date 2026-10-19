@@ -611,3 +611,34 @@ def test_openviking_summary_render_drops_the_chat_log(monkeypatch):
     m = to_memory(hit)
     assert m.text == "User ran a 5K in 32 minutes." and m.said is not None
     assert to_memory({"uri": "viking://x/profile.md", "content": "# Ann\n- Born 1997"}).text == "# Ann\n- Born 1997"
+
+
+@pytest.mark.parametrize("defer", [True, False])
+def test_locomo_defer_judge_keeps_the_answer_unlabelled(defer):
+    """With --defer-judge a judge outage leaves the answer unlabelled (for --rejudge); without it the run stops."""
+    import argparse
+    from types import SimpleNamespace
+
+    import httpx
+    from openai import APIError
+
+    from smbench.locomo import data, run
+
+    def create(model, **_):
+        if model == "judge":
+            raise APIError("judge down", request=httpx.Request("POST", "http://gateway"), body=None)
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="Paris"), finish_reason="stop")])
+
+    runner = object.__new__(run.Runner)
+    runner.args = argparse.Namespace(k=5, budget=0, model="answer", judge="judge", reuse_from=None, defer_judge=defer)
+    runner.adapter = SimpleNamespace(search=lambda *a: [])
+    runner.llm = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    runner._reuse = {}
+    sample = {"conversation": {"speaker_a": "A", "speaker_b": "B"}}
+    q = data.Question("conv-1", 0, "Where?", "Paris", 1, [])
+    if not defer:
+        with pytest.raises(APIError):
+            runner._ask(sample, q)
+        return
+    row = runner._ask(sample, q)
+    assert row["answer"] == "Paris" and row["label"] is None and row["judge_raw"].startswith("judge unavailable")
