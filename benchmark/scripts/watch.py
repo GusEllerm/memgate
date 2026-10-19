@@ -9,7 +9,8 @@ warning, a failed recycle, a FALDA stall, a memory-guard pause that stopped jobs
 minutes; and, with --until, the time given (a timed wake-up: a session's scheduled callbacks do not fire while a
 background task like this one runs). The watcher used to live in a session scratchpad, which macOS cleared.
 --ignore-model leaves a model's failed calls out of the gateway count (a known outage, e.g. the judge's, D136);
---skip-logs leaves out logs whose name matches (runs another job already restarts when they stop).
+--skip-logs leaves out logs whose name matches (runs another job already restarts when they stop); --max-403 N wakes
+only on more than N firewall blocks in two minutes (FALDA's known pairs for the dropped BEAM stores, D137).
 """
 
 from __future__ import annotations
@@ -38,6 +39,7 @@ def main() -> None:
     p.add_argument("--until", help="HH:MM: also exit then")
     p.add_argument("--ignore-model", nargs="*", default=[], help="leave these models' failed calls out of the gateway count")
     p.add_argument("--skip-logs", nargs="*", default=[], help="leave out logs whose file name matches one of these globs")
+    p.add_argument("--max-403", type=int, default=0, help="wake only on more than this many 403s in two minutes")
     args = p.parse_args()
     until = None
     if args.until:
@@ -84,7 +86,7 @@ def main() -> None:
                 recent = [r for r in (json.loads(line) for line in f if line.strip()) if r.get("model") not in args.ignore_model]
             bad = sum(r.get("status") != 200 and r["ts"] > time.time() - 120 for r in recent)
             blocked = sum(r.get("status") == 403 and r["ts"] > max(start, time.time() - 120) for r in recent)
-            if blocked:                               # Argonne's firewall: even one block is worth a look (D133)
+            if blocked > args.max_403:                # Argonne's firewall: by default even one block is worth a look (D133)
                 print(f"GATEWAY: {blocked} call(s) blocked (403) in the last 2 minutes")
                 return
             if bad >= 5:
