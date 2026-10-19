@@ -21,6 +21,7 @@ class FakeUpstream:
         self.fail_first = 0
         self.fail_status = 503
         self.accept_token: str | None = None
+        self.models: list[str] = []
 
     def app(self) -> web.Application:
         async def chat(request: web.Request) -> web.StreamResponse:
@@ -30,6 +31,7 @@ class FakeUpstream:
             if self.calls <= self.fail_first:
                 return web.json_response({"error": "not ready"}, status=self.fail_status)
             body = await request.json()
+            self.models.append(body.get("model"))
             self.current += 1
             self.max_seen = max(self.max_seen, self.current)
             try:
@@ -54,7 +56,8 @@ class FakeUpstream:
 async def _run(fake: FakeUpstream, requests, *, token_fetch=lambda: "t", log_path=None, **kw):
     upstream = TestServer(fake.app())
     await upstream.start_server()
-    gateway_app = create_app(routes={"m": str(upstream.make_url("/v1"))}, token_fetch=token_fetch,
+    gateway_app = create_app(routes={m: str(upstream.make_url("/v1")) for m in ("m", "minerva/gpt-oss-120b")},
+                             token_fetch=token_fetch,
                              log_path=log_path, backoff_base_s=0.01, **kw)
     gateway = TestServer(gateway_app)
     await gateway.start_server()
@@ -183,3 +186,16 @@ def test_max_tokens_is_trimmed_to_fit_the_context_and_only_then():
     assert fit_max_tokens(huge) == (8000, 1024)                                # the prompt alone overflows: a floor, not 0
     other = {"model": "nemotron-3-ultra", "messages": [{"role": "user", "content": "x" * 600_000}], "max_tokens": 32000}
     assert fit_max_tokens(other) is None                                       # unknown context: untouched
+
+
+def test_alias_route_sends_the_clusters_model_name(tmp_path):
+    fake = FakeUpstream()
+
+    async def one(client, url):
+        async with client.post(url, json=_chat("minerva/gpt-oss-120b"), headers={"X-Run-Id": "r"}) as r:
+            return r.status
+
+    status, _ = asyncio.run(_run(fake, one, log_path=tmp_path / "log.jsonl"))
+    assert status == 200
+    assert fake.models == ["gpt-oss-120b"]
+    assert json.loads((tmp_path / "log.jsonl").read_text())["model"] == "minerva/gpt-oss-120b"

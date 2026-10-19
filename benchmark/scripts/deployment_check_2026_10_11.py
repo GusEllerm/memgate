@@ -2,6 +2,10 @@
 """Is gpt-oss-120b on Metis interchangeable with gpt-oss-120b on Sophia for answering? (Gus, 2026-10-11; D120)
 
     .venvs/mem0/bin/python -u scripts/deployment_check_2026_10_11.py [--per-stratum 60 90] [--workers 12]
+    .venvs/mem0/bin/python -u scripts/deployment_check_2026_10_11.py --model minerva/gpt-oss-120b --name minerva   # D136
+
+The same check for another deployment (Minerva's, live from 2026-10-19): `--model` is the gateway's name for it and
+`--name` labels its fields and output (`results/deployment-check-<date>-<name>/`); the defaults are Metis's run.
 
 Sophia's deployment (vLLM, the answer and extraction model of every run so far) went down at 13:06 on 2026-10-11;
 ALCF lists the same model on Metis (SambaNova) and Minerva (listed, not live). This re-answers a stratified sample of
@@ -44,7 +48,6 @@ from smbench.longmemeval.run import yes_no
 
 GATEWAY = "http://127.0.0.1:8411/v1"
 SOPHIA, METIS, JUDGE = "openai/gpt-oss-120b", "gpt-oss-120b", "nemotron-3-ultra"
-OUT = Path("results/deployment-check-2026-10-11")
 LME_SYSTEMS = ["hindsight", "mem0", "openviking", "everos", "falda", "rag", "rag-plus", "rag-rerank"]
 LME_PREFIXES = ["lme5-2026-10-04", "lme5x-2026-10-06", "lme10c-2026-10-07"]
 LOCOMO_SYSTEMS = ["hindsight", "mem0", "openviking", "everos", "rag", "rag-plus", "rag-rerank"]
@@ -80,10 +83,15 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--per-stratum", type=int, nargs=2, default=[60, 90], metavar=("LONGMEMEVAL", "LOCOMO"))
     p.add_argument("--workers", type=int, default=12)
+    p.add_argument("--model", default=METIS, help="the deployment checked (gateway model name)")
+    p.add_argument("--name", default="metis", help="its label in the rows' fields")
+    p.add_argument("--date", default="2026-10-11", help="names the output directory and run id")
     args = p.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
+    name, run_id = args.name, f"deployment-check-{args.date}" + ("" if args.name == "metis" else f"-{args.name}")
+    out_dir = Path("results") / run_id
+    out_dir.mkdir(parents=True, exist_ok=True)
     llm = OpenAI(base_url=GATEWAY, api_key="gateway", timeout=900, max_retries=2,
-                 default_headers={"X-Run-Id": "deployment-check-2026-10-11", "X-System": "deployment-check"})
+                 default_headers={"X-Run-Id": run_id, "X-System": "deployment-check"})
     from smbench.locomo import data as locomo_data
     speakers = {s["sample_id"]: f"{s['conversation']['speaker_a']} and {s['conversation']['speaker_b']}" for s in locomo_data.load()}
 
@@ -114,18 +122,18 @@ def main() -> None:
             return LME_ANSWER.format(question_date=r["question_date"], memories=mems, question=r["question"])
         return LOCOMO_ANSWER.format(speakers=speakers[r["conversation_id"]], memories=mems, question=r["question"])
 
-    rows_path, lock = OUT / "rows.jsonl", threading.Lock()
+    rows_path, lock = out_dir / "rows.jsonl", threading.Lock()
     done = {json.loads(l)["key"] for l in rows_path.read_text().splitlines()} if rows_path.exists() else set()
     todo = [r for r in sample(*args.per_stratum) if r["key"] not in done]
     print(f"{len(done)} done, {len(todo)} to do", flush=True)
 
     def one(r: dict) -> None:
-        a1, f1_ = chat(METIS, prompt(r))
-        a2, f2_ = chat(METIS, prompt(r))
+        a1, f1_ = chat(args.model, prompt(r))
+        a2, f2_ = chat(args.model, prompt(r))
         stored = r["correct"] if r["bench"] == "longmemeval" else r["label"] == "CORRECT"
         out = {"key": r["key"], "bench": r["bench"], "system": r["system"], "stratum": r["stratum"],
-               "sophia_answer": r["answer"], "metis_answer_1": a1, "metis_answer_2": a2, "metis_finish": [f1_, f2_],
-               "sophia_stored": stored, "sophia_now": judge(r, r["answer"]), "metis_1": judge(r, a1), "metis_2": judge(r, a2)}
+               "sophia_answer": r["answer"], f"{name}_answer_1": a1, f"{name}_answer_2": a2, f"{name}_finish": [f1_, f2_],
+               "sophia_stored": stored, "sophia_now": judge(r, r["answer"]), f"{name}_1": judge(r, a1), f"{name}_2": judge(r, a2)}
         with lock, rows_path.open("a") as f:
             f.write(json.dumps(out) + "\n")
 
@@ -133,11 +141,14 @@ def main() -> None:
         for i, _ in enumerate(pool.map(one, todo), 1):
             if i % 50 == 0:
                 print(f"{i}/{len(todo)}", flush=True)
-    summarise(rows_path)
+    summarise(rows_path, name)
 
 
-def summarise(rows_path: Path) -> None:
+def summarise(rows_path: Path, name: str = "metis") -> None:
+    """The summary, its keys named for Metis whichever deployment was checked (`name` picks the rows' fields)."""
     rows = [json.loads(l) for l in rows_path.read_text().splitlines()]
+    if name != "metis":
+        rows = [{k.replace(f"{name}_", "metis_", 1) if k.startswith(f"{name}_") else k: v for k, v in r.items()} for r in rows]
 
     def block(rs: list[dict]) -> dict:
         both = [r for r in rs if r["sophia_now"] is not None and r["metis_1"] is not None]
@@ -166,7 +177,7 @@ def summarise(rows_path: Path) -> None:
     summary = {"overall": block(rows), **{b: block([r for r in rows if r["bench"] == b]) for b in ("longmemeval", "locomo")},
                "by_stratum": {s: block([r for r in rows if r["stratum"] == s]) for s in sorted({r["stratum"] for r in rows})},
                "by_system": {s: block([r for r in rows if r["system"] == s]) for s in sorted({r["system"] for r in rows})}}
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=1))
+    (rows_path.parent / "summary.json").write_text(json.dumps(summary | {"deployment": name}, indent=1))
     print(json.dumps({k: summary[k] for k in ("overall", "longmemeval", "locomo")}, indent=1))
 
 

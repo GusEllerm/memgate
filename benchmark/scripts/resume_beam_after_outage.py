@@ -7,7 +7,8 @@ Every 5 minutes one short request through the gateway; once the model answers tw
 (Hindsight, OpenViking on 1935, EverOS on 8425, FALDA 8460-8464) with their registry commands, waits for their health,
 removes the pause files (pause-beam, pause-halumem), and starts the BEAM runners (with conversations 1 and 2 skipped,
 D133), EverOS's recycler and the HaluMem re-run. Each runner resumes from its state; one waiting for the memory guard is
-not started until the guard holds no pause.
+not started until the guard holds no pause. If Minerva's check (D136) is still running when the model answers, BEAM
+waits for its runners to end and then stops its servers, so the two never share the memory.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import jobs  # noqa: E402
+import launch_minerva_check_2026_10_19 as minerva  # noqa: E402
 
 SERVERS = ["hindsight-server", "openviking-beam", "everos-beam"] + [f"falda-beam-{i}" for i in range(5)]
 HEALTH = ["http://127.0.0.1:8888/health", "http://127.0.0.1:1935/health", "http://127.0.0.1:8425/health"] + \
@@ -60,6 +62,16 @@ def start(name: str) -> None:
         jobs.start(name, reg[name]["command"])
 
 
+def check_running() -> list[str]:
+    """Minerva's check jobs still running, or stopped by the memory guard (which will restart them): wait while any
+    is, after waiting out any guard pause, so the check's servers are stopped only once its runners are done."""
+    while (jobs.JOBS / "memguard-paused.json").exists():
+        time.sleep(60)
+    reg = jobs.load()
+    names = ["minerva-check-wait", *minerva.RUNNERS, *minerva.ANSWERING]   # the waiter exits once Sophia answers
+    return [n for n in names if n in reg and jobs.alive(reg[n])]
+
+
 def main() -> None:
     say("waiting for gpt-oss-120b")
     ok = 0
@@ -67,8 +79,12 @@ def main() -> None:
         ok = ok + 1 if answers() else 0
         if ok < 2:
             time.sleep(300)
-    while (jobs.JOBS / "memguard-paused.json").exists():
-        time.sleep(60)
+    while checking := check_running():
+        say(f"waiting for Minerva's check: {', '.join(checking)}")
+        time.sleep(300)
+    for name in minerva.SERVERS:
+        if name in (reg := jobs.load()) and jobs.alive(reg[name]):
+            jobs.stop(name)
     say("gpt-oss-120b answers; restarting BEAM")
     for name in SERVERS:
         start(name)

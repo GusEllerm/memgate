@@ -43,15 +43,20 @@ ROUTES: dict[str, str] = {
     "openai/gpt-oss-20b": f"{ALCF}/sophia/vllm/v1",
     "nvidia/nemotron-3-super-120b": f"{ALCF}/sophia/vllm/v1",
     "nemotron-3-ultra": f"{ALCF}/minerva/api/v1",
-    "gpt-oss-120b": f"{ALCF}/metis/api/v1",      # Metis's deployment of the answer model (listed on Minerva too, but not live there; D120)
+    "gpt-oss-120b": f"{ALCF}/metis/api/v1",      # Metis's deployment of the answer model (D120)
+    "minerva/gpt-oss-120b": f"{ALCF}/minerva/api/v1",   # Minerva's deployment (live from 2026-10-19; D136)
     "Mistral-Large-3-675B-Instruct-2512": f"{ALCF}/metis/api/v1",   # the analysis plan's second judge (5.5; D122)
 }
+# Two clusters serve a model under the same name, so a route can be an alias: the request names the alias (and the
+# request log records it, telling the deployments apart) and the upstream gets the cluster's own name.
+UPSTREAM_MODEL = {"minerva/gpt-oss-120b": "gpt-oss-120b"}
 
 PROXIED_PATHS = ("chat/completions", "completions", "responses", "embeddings")
 # gpt-oss-120b's context: a request whose prompt plus max_tokens exceeds it fails upstream (500 on BEAM's longest
 # sessions with a 32,000-token extraction limit), so max_tokens is lowered to fit (D133). The prompt is estimated at 3
 # characters a token, above the real count for prose and close to it for code, so the estimate errs towards trimming.
-CONTEXT = {"openai/gpt-oss-120b": 131_072, "openai/gpt-oss-20b": 131_072, "gpt-oss-120b": 131_072}
+CONTEXT = {"openai/gpt-oss-120b": 131_072, "openai/gpt-oss-20b": 131_072, "gpt-oss-120b": 131_072,
+           "minerva/gpt-oss-120b": 131_072}
 CHARS_PER_TOKEN, CONTEXT_MARGIN, MIN_OUTPUT = 3.0, 1024, 1024
 
 
@@ -171,7 +176,9 @@ def create_app(
         if base is None:
             return _error(400, f"unknown model {model!r}; known: {', '.join(sorted(routes))}")
         trimmed = fit_max_tokens(body)
-        if trimmed:
+        if model in UPSTREAM_MODEL:
+            body["model"] = UPSTREAM_MODEL[model]
+        if trimmed or model in UPSTREAM_MODEL:
             raw = json.dumps(body).encode()
 
         record = {
