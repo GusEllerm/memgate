@@ -642,3 +642,31 @@ def test_locomo_defer_judge_keeps_the_answer_unlabelled(defer):
         return
     row = runner._ask(sample, q)
     assert row["answer"] == "Paris" and row["label"] is None and row["judge_raw"].startswith("judge unavailable")
+
+
+def test_locomo_rejudge_needs_no_store(tmp_path, monkeypatch):
+    """--rejudge grades stored answers without building the system's adapter (its server may be gone) and keeps the
+    run's system description in summary.json."""
+    import argparse
+    import json
+    from types import SimpleNamespace
+
+    from smbench.locomo import run
+
+    out = tmp_path / "results/locomo/r1"
+    out.mkdir(parents=True)
+    row = {"conversation_id": "conv-1", "index": 0, "category": 1, "question": "Where?", "gold": "Paris", "answer": "Paris",
+           "label": None, "judge_raw": "judge unavailable", "f1": 1.0}
+    (out / "answers.jsonl").write_text(json.dumps(row) + "\n")
+    (out / "summary.json").write_text(json.dumps({"system": {"name": "x", "version": "1"}}))
+    (out / "state.json").write_text(json.dumps({"ingested": {"conv-1": [1]}, "timings": {}}))
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(run, "load_adapter", lambda *a: (_ for _ in ()).throw(AssertionError("no adapter for --rejudge")))
+    reply = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content='{"label": "CORRECT"}'), finish_reason="stop")])
+    monkeypatch.setattr(run, "OpenAI", lambda **kw: SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=lambda **k: reply))))
+    args = argparse.Namespace(reuse_from=None, run_id="r1", store_from=None, system="x", gateway="g", model="m", judge="j", k=5, rejudge=True)
+    runner = run.Runner(args)
+    assert runner.rejudge() == 1
+    summary = runner.summary()
+    assert summary["system"] == {"name": "x", "version": "1"}
+    assert json.loads((out / "answers.jsonl").read_text())["label"] == "CORRECT"

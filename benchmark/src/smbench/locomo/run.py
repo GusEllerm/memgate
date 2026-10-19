@@ -82,8 +82,9 @@ class Runner:
         self.out.mkdir(parents=True, exist_ok=True)
         self.state_path = self.out / "state.json"
         self.state = json.loads(self.state_path.read_text()) if self.state_path.exists() else {"ingested": {}, "timings": {}}
-        # --store-from answers from an earlier run's stores (banks, collections) without ingesting again.
-        self.adapter = load_adapter(args.system, args.store_from or args.run_id, args.gateway, args.model)
+        # --store-from answers from an earlier run's stores (banks, collections) without ingesting again. --rejudge only
+        # grades stored answers, so it needs no store (nor the system's server).
+        self.adapter = None if getattr(args, "rejudge", False) else load_adapter(args.system, args.store_from or args.run_id, args.gateway, args.model)
         headers = {"X-Run-Id": args.run_id, "X-System": f"locomo-{args.system}"}
         self.llm = OpenAI(base_url=args.gateway, api_key="gateway", timeout=600, default_headers=headers, max_retries=2)
 
@@ -219,7 +220,9 @@ class Runner:
 
     def summary(self) -> dict:
         rows = [json.loads(l) for l in (self.out / "answers.jsonl").read_text().splitlines()]
-        summary = {"run_id": self.args.run_id, "store_from": self.args.store_from, "system": self.adapter.describe(), "answer_model": self.args.model,
+        earlier = json.loads((self.out / "summary.json").read_text()) if (self.out / "summary.json").exists() else {}
+        system = self.adapter.describe() if self.adapter else earlier.get("system")   # --rejudge keeps the run's description
+        summary = {"run_id": self.args.run_id, "store_from": self.args.store_from, "system": system, "answer_model": self.args.model,
                    "judge_model": self.args.judge, "k": self.args.k, "scores": summarise(rows),
                    "timings": self.state["timings"]}
         (self.out / "summary.json").write_text(json.dumps(summary, indent=1))
