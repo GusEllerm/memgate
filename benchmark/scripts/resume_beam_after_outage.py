@@ -7,13 +7,15 @@ Every 5 minutes one short request through the gateway; once the model answers tw
 (Hindsight, OpenViking on 1935, EverOS on 8425, FALDA 8460-8464) with their registry commands, waits for their health,
 removes the pause files (pause-beam, pause-halumem), and starts the BEAM runners (with conversations 1 and 2 skipped,
 D133), EverOS's recycler and the HaluMem re-run. Each runner resumes from its state; one waiting for the memory guard is
-not started until the guard holds no pause. If Minerva's check (D136) is still running when the model answers, BEAM
+not started until the guard holds no pause; a system's own pause file (pause-beam-<system>) stays, so its runner stops at
+its first session (OpenViking and Mem0 from 2026-10-19: sessions longer than Sophia's context, D138). If Minerva's check (D136) is still running when the model answers, BEAM
 waits for its runners to end and then stops its servers, so the two never share the memory.
 """
 
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import time
 import urllib.error
@@ -28,7 +30,11 @@ import launch_minerva_check_2026_10_19 as minerva  # noqa: E402
 SERVERS = ["hindsight-server", "openviking-beam", "everos-beam"] + [f"falda-beam-{i}" for i in range(5)]
 HEALTH = ["http://127.0.0.1:8888/health", "http://127.0.0.1:1935/health", "http://127.0.0.1:8425/health"] + \
          [f"http://127.0.0.1:{8460 + i}/healthz" for i in range(5)]
-RUNNERS = ["beam100k-hindsight", "beam100k-mem0", "beam100k-openviking", "beam100k-everos", "beam100k-falda", "hm-rag-plus-rerun"]
+# Sophia's second maintenance (2026-10-19 14:20) interrupted EverOS's flush of beam-13 session 5 (D138)
+BEFORE_RUNNERS = ["source scripts/bench_env.sh; EVEROS_ROOT=$PWD/results/everos/beam100k EVEROS_URL=http://127.0.0.1:8425 "
+                  ".venvs/mem0/bin/python scripts/everos_finish_flush_2026_10_19.py"]
+# (the HaluMem re-run's run step finished on 2026-10-19; its judge step is `hm-rag-plus-judge`)
+RUNNERS = ["beam100k-hindsight", "beam100k-mem0", "beam100k-openviking", "beam100k-everos", "beam100k-falda"]
 
 
 def say(text: str) -> None:
@@ -68,7 +74,8 @@ def check_running() -> list[str]:
     while (jobs.JOBS / "memguard-paused.json").exists():
         time.sleep(60)
     reg = jobs.load()   # the waiter exits once Sophia answers; minervacheck-* includes one-conversation reruns
-    names = ["minerva-check-wait", *minerva.ANSWERING, *(n for n in reg if n.startswith("minervacheck-"))]
+    names = ["minerva-check-wait", *minerva.ANSWERING,      # scoring needs no server and little memory: not waited for
+             *(n for n in reg if n.startswith("minervacheck-") and n != "minervacheck-score")]
     return [n for n in names if n in reg and jobs.alive(reg[n])]
 
 
@@ -94,6 +101,9 @@ def main() -> None:
         return
     for f in ("pause-beam", "pause-halumem"):
         (jobs.JOBS / f).unlink(missing_ok=True)
+    for step in BEFORE_RUNNERS:                      # one-off repairs, each a no-op once done
+        say(f"before the runners: {step}")
+        subprocess.run(["/bin/bash", "-c", step], cwd=jobs.ROOT)
     for name in RUNNERS:
         start(name)
     time.sleep(10)
