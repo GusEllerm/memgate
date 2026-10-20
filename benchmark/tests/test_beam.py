@@ -610,3 +610,57 @@ def test_beam_decisions_of_2026_10_10():
     q = {"key": "1/temporal_reasoning/0"}
     assert "8 weeks" in data.GOLD_FIXES[q["key"]]["gold"]
     assert judge.main.__code__ is not None
+
+
+class TooLong(FakeAdapter):
+    """Fails one session the way a session longer than the model's context does (D141); `error` sets how."""
+    def __init__(self, fail, error):
+        super().__init__()
+        self.fail, self.error = fail, error
+
+    def ingest_session(self, s):
+        if (s.conversation_id, s.index) == self.fail:
+            self.ingested.append(("failed", s.conversation_id, s.index))
+            raise self.error
+        super().ingest_session(s)
+
+
+def test_beam_session_longer_than_the_context_is_recorded_and_the_run_goes_on(beam_dir, monkeypatch):
+    cause = RuntimeError("Error code: 500 - Response text: {\"error\":{\"message\":\"Input length (76346) exceeds model's "
+                         "maximum context length (65536)\"}}")
+    try:
+        raise RuntimeError("LLM extraction failed") from cause                # Mem0 wraps the model's error
+    except RuntimeError as e:
+        error = e
+    fake = TooLong(("beam-2", 2), error)
+    monkeypatch.setattr(run, "load_adapter", lambda *a: fake)
+    run.main(run_args("--conversations", "2"))
+    assert fake.ingested == [("beam-2", 1), ("failed", "beam-2", 2), ("beam-2", 3)]
+    state = json.loads((beam_dir / "results" / "beam" / "r" / "state.json").read_text())
+    assert state["ingested"] == {"beam-2": [1, 3]}
+    assert state["failed_sessions"]["beam-2"]["2"].startswith("Input length (76346) exceeds")
+    summary = json.loads((beam_dir / "results" / "beam" / "r" / "summary.json").read_text())
+    assert summary["answered"] == 10 and summary["failed_sessions"] == state["failed_sessions"]
+    (beam_dir / "results" / "beam" / "r" / "answers.jsonl").unlink()         # a resumed run does not send it again
+    run.main(run_args("--conversations", "2"))
+    assert fake.ingested.count(("failed", "beam-2", 2)) == 1
+
+
+def test_beam_other_ingest_errors_still_stop_the_run(beam_dir, monkeypatch):
+    outage = RuntimeError("Error code: 503 - {'error': {'code': 'cluster_under_maintenance'}}")
+    monkeypatch.setattr(run, "load_adapter", lambda *a: TooLong(("beam-2", 2), outage))
+    with pytest.raises(RuntimeError, match="cluster_under_maintenance"):
+        run.main(run_args("--conversations", "2"))
+
+
+def test_beam_context_failure_evidence():
+    long = SimpleNamespace(index=2, turns=[SimpleNamespace(text="x" * 200_000)])
+    short = SimpleNamespace(index=2, turns=[SimpleNamespace(text="x" * 1_000)])
+    empty = RuntimeError("Final response could not be parsed as operations after 4 iterations (failure_kind=empty_response)")
+    assert run.context_failure("openviking", "beam-5", long, empty).startswith("failure_kind=empty_response on a session of 200,000")
+    assert run.context_failure("openviking", "beam-5", short, empty) is None   # a short session cannot run out of room
+    settled = RuntimeError("OpenViking extraction failed for beam-12-s3 after 2 retries: committed earlier, but no memories "
+                           "were extracted (no LLM tokens spent)")
+    known = SimpleNamespace(index=3, turns=[])
+    assert "97803" in run.context_failure("openviking", "beam-12", known, settled)
+    assert run.context_failure("openviking", "beam-13", known, settled) is None   # not established: still stops the run

@@ -20,6 +20,11 @@ keeps its counts in `reports` (FALDA), restored on resume, so a store that stall
 and its counts carry over, as in the HaluMem runner (D106). fullcontext is not offered: the shared 6,000-character
 budget would cut it to the start of the first session, and a whole conversation (404k-905k characters) exceeds the
 answer model's context.
+
+A session longer than the model's context (Sophia's gpt-oss-120b takes 65,536 tokens) fails for a system that sends it
+whole: the prompt is refused, or leaves no room for the reply. Gus (2026-10-20, D141): the system fails that session.
+The run records it (`failed_sessions` in state.json and summary.json, with the evidence) and goes on, and the system is
+scored with what it stored; any other ingest error still stops the run (an outage is not the system's failure).
 """
 
 from __future__ import annotations
@@ -27,6 +32,7 @@ from __future__ import annotations
 import argparse
 import inspect
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -41,6 +47,37 @@ GATEWAY = "http://127.0.0.1:8411/v1"
 ANSWER_MODEL = "openai/gpt-oss-120b"
 SYSTEMS = ["hindsight", "mem0", "rag", "rag-plus", "rag-rerank", "openviking", "falda", "openviking-roles", "everos"]
 RESULTS = Path("results/beam")
+
+
+# What a session too long for the model's context leaves in the error a system raises (D141): the model refusing the
+# prompt, or (OpenViking) every extraction reply cut off at the context with nothing parseable, which only a long
+# session can cause (it happened on beam-10 session 2 alone: prompts of 62,900-63,038 tokens, replies cut at 65,536).
+OVER_CONTEXT = re.compile(r"Input length \(\d+\) exceeds model's maximum context length \(\d+\)|maximum context length")
+NO_ROOM, LONG_SESSION_CHARS = "failure_kind=empty_response", 131_072
+# Sessions whose context failure is established from the logs but which now report no cause: OpenViking committed them
+# (and their two retries) on 2026-10-18, so a resumed run reads only "no memories were extracted" (D138, D141).
+ESTABLISHED = {
+    ("openviking", "beam-10", 2): "2026-10-18: extraction prompts of 62,900-63,038 tokens, every reply cut off at the 65,536 "
+                                  "context (empty_response, 4 iterations, 3 attempts)",
+    ("openviking", "beam-11", 2): "2026-10-18: Input length (71407) exceeds model's maximum context length (65536)",
+    ("openviking", "beam-12", 3): "2026-10-18: Input length (97803) exceeds model's maximum context length (65536)",
+}
+
+
+def context_failure(system: str, cid: str, session, error: BaseException) -> str | None:
+    """The evidence that `error` is the session being too long for the model's context, or None (D141)."""
+    text, e = "", error
+    while e is not None:                                  # the error and what caused it
+        text += f" {e}"
+        e = e.__cause__ or e.__context__
+    if m := OVER_CONTEXT.search(text):
+        return m.group(0)
+    chars = sum(len(t.text) for t in session.turns)
+    if NO_ROOM in text and chars >= LONG_SESSION_CHARS:
+        return f"{NO_ROOM} on a session of {chars:,} characters (the replies had no room left in the context)"
+    if "no memories were extracted" in text and (system, cid, session.index) in ESTABLISHED:
+        return ESTABLISHED[(system, cid, session.index)]
+    return None
 
 
 def paused(system: str) -> bool:
@@ -79,16 +116,28 @@ class Runner:
     def ingest(self, conv: dict) -> None:
         cid = data.store_id(conv)
         done = set(self.state["ingested"].get(cid, []))
+        failed = self.state.get("failed_sessions", {}).get(cid, {})
         if done:
             self.restore(cid)
         for s in data.sessions(conv):
-            if s.index in done:
+            if s.index in done or str(s.index) in failed:
                 continue
             if paused(self.args.system):
                 print(f"paused before {cid} session {s.index}", flush=True)
                 sys.exit(75)
             t0 = time.monotonic()
-            self.adapter.ingest_session(s)
+            try:
+                self.adapter.ingest_session(s)
+            except Exception as e:                         # noqa: BLE001 - classified, else raised again
+                reason = context_failure(self.args.system, cid, s, e)
+                if reason is None:
+                    raise
+                failed = self.state.setdefault("failed_sessions", {}).setdefault(cid, {})
+                failed[str(s.index)] = reason
+                self._report(cid)
+                self._save()
+                print(f"  WARNING {cid} session {s.index}: longer than the model's context, recorded as failed: {reason}", flush=True)
+                continue
             done.add(s.index)
             self.state["ingested"][cid] = sorted(done)
             self.state["timings"].setdefault(cid, {}).setdefault("sessions", {})[str(s.index)] = round(time.monotonic() - t0, 2)
@@ -210,7 +259,8 @@ def main(argv: list[str] | None = None) -> None:
     rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
     summary = {**runner.settings(), "answered": len(rows),
                "retrieved_chars_mean": round(sum(r["retrieved_chars"] for r in rows) / len(rows)) if rows else None,
-               "timings": runner.state["timings"], "finalize": runner.state.get("finalize", {})}
+               "timings": runner.state["timings"], "finalize": runner.state.get("finalize", {}),
+               "failed_sessions": runner.state.get("failed_sessions", {})}
     (runner.out / "summary.json").write_text(json.dumps(summary, indent=1))
     print(f"done: {len(rows)} questions answered", flush=True)
 
