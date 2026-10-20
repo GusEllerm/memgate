@@ -1,7 +1,7 @@
 {
  "title": "smbench",
  "summary": "Each memory system stores the same long conversations. For each question, the system's own search returns what it holds; a fixed language model answers from those memories, and a second model grades the answer against the gold answer. In the main views every system gets the same answer model, the same prompt, the same grader and the same amount of retrieved text; full context, shown for reference on LoCoMo, gets the whole conversation instead. This page shows the measurements and how they were made. Data collection is still going on, so the page draws no conclusions.",
- "updated": "2026-10-11",
+ "updated": "2026-10-20",
  "status": [
   {
    "benchmark": "locomo",
@@ -9,7 +9,7 @@
   },
   {
    "benchmark": "longmemeval",
-   "text": "120 questions (20 per type) scored for every system, including FALDA's 3 questions answered again under the re-ask rule (D103)."
+   "text": "230 questions (four draws) scored for every system, including FALDA's 3 questions answered again under the re-ask rule (D103)."
   },
   {
    "benchmark": "halumem",
@@ -134,7 +134,7 @@
    "role": "Variant",
    "status": "benchmarked",
    "url": "",
-   "notes": "LoCoMo: the same stores searched again (50 items), each event file shown as its summary only, answered at 6,000 characters (2026-10-09, D107). LongMemEval: the same, on the same 120 questions. HaluMem: a separate full run in a fresh store with events shown as summaries (2026-10-10), since HaluMem's questions are asked between sessions and its stores cannot simply be searched again."
+   "notes": "LoCoMo: the same stores searched again (50 items), each event file shown as its summary only, answered at 6,000 characters (2026-10-09, D107). LongMemEval: the same, on the same 230 questions (the fourth draw's from a second pass: the first is void, D118). HaluMem: a separate full run in a fresh store with events shown as summaries (2026-10-10), since HaluMem's questions are asked between sessions and its stores cannot simply be searched again."
   },
   {
    "id": "everos",
@@ -327,7 +327,7 @@
    "name": "LongMemEval",
    "kind": "Efficacy",
    "status": "in progress",
-   "measures": "Questions about one user's long history with a chat assistant (about 50 sessions, 115k tokens per question): single-session facts, preferences, multi-session, temporal reasoning, knowledge updates, abstention. Each question has its own history, so each is its own store. 120 questions from three seeded draws, 20 per type.",
+   "measures": "Questions about one user's long history with a chat assistant (about 50 sessions, 115k tokens per question): single-session facts, preferences, multi-session, temporal reasoning, knowledge updates, abstention. Each question has its own history, so each is its own store. 230 questions from four seeded draws: 40 per type, 30 single-session-preference (the data set has 30 in all).",
    "dataset": "LongMemEval-S, 2025-09 cleaned (MIT)",
    "url": "https://github.com/xiaowu0162/LongMemEval",
    "categories": [
@@ -356,7 +356,7 @@
      "name": "Knowledge update"
     }
    ],
-   "note": "The overall is the average of the six type scores, which with equal-sized types equals the plain share of questions; it is not LongMemEval's official mix. Abstention questions (the history does not hold the answer, and saying so is graded correct) are counted within their types. In the dataset, 76 of the 500 histories (15 of the 120 questions here) have sessions dated after the question; every session is given to the systems (D53).",
+   "note": "The overall is the share of questions graded correct, each question weighted equally; the 230 questions are not equal in number per type (30 single-session-preference, 40 of each other type), so it differs from the mean of the six type scores; in the earlier views (120, 60 and 30 questions, equal per type) the two are the same. It is not LongMemEval's official mix. Abstention questions (the history does not hold the answer, and saying so is graded correct) are counted within their types. In the dataset, 76 of the 500 histories (26 of the 230 questions here, 15 of the first 120) have sessions dated after the question; every session is given to the systems (D53).",
    "category_ids": false
   },
   {
@@ -409,11 +409,25 @@
    "tokens": "Answers and judging only; extraction from the systems' stores"
   },
   {
+   "id": "longmemeval-lme230-2026-10-20",
+   "benchmark": "longmemeval",
+   "date": "2026-10-20",
+   "kind": "230 questions, 6,000 characters",
+   "headline": true,
+   "report": "reports/longmemeval-lme230-2026-10-20.json",
+   "format": "aggregate",
+   "scope": "230 questions from four seeded draws (seed 0: 30; seed 1: 30; seed 2: 60; seed 3: 110), each drawn from the questions not used before; about 50 sessions per question, each question its own store. 50 items retrieved, cut to 6,000 characters. The fourth draw has 10 single-session-preference questions (the data set has 30 in all) and 20 of each other type, so the 230 are not balanced by type: 30 single-session-preference and 40 of each other type; the overall share weights each question equally; the per-type shares are shown beside it. The first three draws are the 120-question view's runs (see its notes). Fourth draw: the 17 question–system pairs being ingested when the model endpoint failed on 2026-10-11 were redone in fresh stores after it returned, and those answers are used (Hindsight 5, FALDA 5, Mem0 3, EverOS 2, OpenViking 2; D119); OpenViking's summary rendering comes from its second pass (the first answered 10 questions from stores still being built and is void; D118). Includes Hindsight with the question date withheld and OpenViking with events as summaries (variants). Holm adjustment over all 45 pairs, variants included.",
+   "wall_time": "about eight days of shared gateway time over the four draws, the fourth paused while the endpoint was down",
+   "requests": null,
+   "failed": null,
+   "tokens": "-"
+  },
+  {
    "id": "longmemeval-lme120-2026-10-08",
    "benchmark": "longmemeval",
    "date": "2026-10-08",
    "kind": "120 questions, 6,000 characters",
-   "headline": true,
+   "headline": false,
    "report": "reports/longmemeval-lme120-2026-10-09.json",
    "format": "aggregate",
    "scope": "120 questions, 20 per type, from three seeded draws (seed 0: 30; seed 1: 30; seed 2: 60), each drawn from the questions not used before; about 50 sessions per question, each question its own store. 50 items retrieved, cut to 6,000 characters. Includes Hindsight with the question date withheld. EverOS: 46 questions on a storage root shared with its other runs, 74 on fresh ones (D74). FALDA: each session distilled before the next. FALDA: 3 of its 120 stores had stalled and were continued under the re-ask rule and answered again on 2026-10-09 (D103); this view uses those answers (1 of the 3 changed). Also shown: OpenViking with each event file as its summary only (a variant). Holm adjustment over all 45 pairs, variants included.",
@@ -677,6 +691,14 @@
  ],
  "change_log": [
   {
+   "date": "2026-10-20",
+   "text": "LongMemEval: the fourth draw (110 questions, seed 3) added for every system: 230 questions in all, not balanced by type (30 single-session-preference, 40 of each other type), so the overall share weights each question equally rather than each type. The 17 question–system pairs damaged by the model endpoint's outage on 2026-10-11 were redone in fresh stores; OpenViking's first summary pass is void. The 120-question view stays (D118, D119, D142)."
+  },
+  {
+   "date": "2026-10-20",
+   "text": "HaluMem: rag-plus re-run after the fix to its turn index and added (no question without retrieved text, against 1,293 in the void run); the other systems' figures unchanged, except that the Holm adjustment of the paired tests now runs over 405 tests instead of 324 (D123, D142)."
+  },
+  {
    "date": "2026-10-12",
    "text": "LoCoMo: EverOS, OpenViking and FALDA stores built a second time (2026-10-11), shown beside their first ingest; questions whose label changed: 14.4%, 24.9% and 19.5% (D126)."
   },
@@ -828,12 +850,12 @@
    {
     "benchmark": "longmemeval",
     "state": "subset",
-    "text": "120 of 500 questions; 8 systems and 2 variants scored, FALDA's 3 re-asked answers included"
+    "text": "230 of 500 questions; 8 systems and 2 variants scored, FALDA's 3 re-asked answers included"
    },
    {
     "benchmark": "halumem",
     "state": "complete",
-    "text": "3,467 questions, 20 users; 7 systems and 2 variants (rag-plus to be re-run)"
+    "text": "3,467 questions, 20 users; 8 systems and 2 variants"
    },
    {
     "benchmark": "selective",
@@ -1052,7 +1074,7 @@
     "facts": [
      "LongMemEval-S, 2025-09 cleaned: 500 questions",
      "each question has its own history (median 48 sessions)",
-     "120 questions here: 20 per type, three seeded draws"
+     "230 questions here: four seeded draws, 40 per type and 30 single-session-preference"
     ],
     "credit": "Examples from LongMemEval (xiaowu0162/LongMemEval, MIT).",
     "category_text": {
@@ -1085,15 +1107,15 @@
     "settings": [
      [
       "questions",
-      "120 of 500"
+      "230 of 500"
      ],
      [
       "draws",
-      "3 seeded (30, 30, 60), 20 per type"
+      "4 seeded (30, 30, 60, 110): 40 per type, 30 single-session-preference (the data set has 30)"
      ],
      [
       "overall",
-      "mean of the six types, here equal to the plain share, not LongMemEval's official mix"
+      "the share of questions graded correct, each question weighted equally; the types differ in size, so it is not the mean of the six type scores, and not LongMemEval's official mix"
      ],
      [
       "store",
@@ -1354,10 +1376,15 @@
     "shown_as": "Full context's row in the 6,000-character view"
    },
    "longmemeval-lme120-2026-10-08": {
-    "group": "Main",
-    "short": "120 questions",
+    "group": "Earlier",
+    "short": "120 questions (three draws)",
     "title": "LongMemEval: share graded correct, 120 questions, 6,000 characters of retrieved text per system",
-    "answered": "2026-10-04 to 2026-10-09 (the three draws as they were added, the last on 2026-10-08; FALDA's 3 re-asked questions and OpenViking's summary rendering 2026-10-09)"
+    "answered": "2026-10-04 to 2026-10-09 (the three draws as they were added, the last on 2026-10-08; FALDA's 3 re-asked questions and OpenViking's summary rendering 2026-10-09)",
+    "settings": {
+     "questions": "120 of 500",
+     "draws": "3 seeded (30, 30, 60), 20 per type",
+     "overall": "mean of the six types, here equal to the plain share, not LongMemEval's official mix"
+    }
    },
    "longmemeval-lme60-2026-10-07": {
     "group": "Earlier",
@@ -1366,7 +1393,8 @@
     "notice": "An earlier snapshot, regenerated on 2026-10-09 with the same changes as the 120-question view (FALDA's re-asked 9ee3ecd6, OpenViking's summary rendering, Holm over 45 pairs); these 60 questions are part of the 120-question view.",
     "settings": {
      "questions": "60 of 500",
-     "draws": "2 seeded (30, 30), 10 per type"
+     "draws": "2 seeded (30, 30), 10 per type",
+     "overall": "mean of the six types, here equal to the plain share, not LongMemEval's official mix"
     },
     "answered": "2026-10-04 to 2026-10-09 (the two draws by 2026-10-07; FALDA's re-asked 9ee3ecd6 and OpenViking's summary rendering 2026-10-09)"
    },
@@ -1377,7 +1405,8 @@
     "notice": "An earlier snapshot: these 30 questions are part of the 120-question view.",
     "settings": {
      "questions": "30 of 500",
-     "draws": "1 seeded (30), 5 per type"
+     "draws": "1 seeded (30), 5 per type",
+     "overall": "mean of the six types, here equal to the plain share, not LongMemEval's official mix"
     }
    },
    "locomo-ovsum6000-2026-10-09": {
@@ -1399,16 +1428,22 @@
      "retrieval": "ranked list (k 50) cut to 6,000 characters, date labels included"
     },
     "scope": "EverOS, OpenViking and FALDA stores built a second time from scratch, each in a fresh store, and asked the same 1,540 questions, k 50 cut to 6,000 characters. This view shows the second ingest; the first is in the 6,000-character view. Questions whose label changed from the first ingest to the second: EverOS 222 of 1,540 (14.4%), OpenViking 384 (24.9%), FALDA 300 (19.5%). Protocol differences between the ingests: EverOS's first 6,000 view was cut from stored lists of 20, its second is a fresh 50-item search; FALDA's second ran under the re-ask rule (no store stalled in either)."
+   },
+   "longmemeval-lme230-2026-10-20": {
+    "group": "Main",
+    "short": "230 questions",
+    "title": "LongMemEval: share graded correct, 230 questions, 6,000 characters of retrieved text per system",
+    "answered": "2026-10-04 to 2026-10-18 (the first three draws to 2026-10-09; the fourth from 2026-10-11 to 2026-10-18, paused while the model endpoint was down)"
    }
   },
   "runs_add": [
    {
-    "id": "halumem-2026-10-11",
+    "id": "halumem-2026-10-20",
     "benchmark": "halumem",
-    "date": "2026-10-11",
+    "date": "2026-10-20",
     "kind": "All 20 users, final report",
     "headline": true,
-    "report": "reports/halumem-final-2026-10-11.json",
+    "report": "reports/halumem-final-2026-10-20.json",
     "format": "halumem",
     "group": "Main",
     "short": "20 users",
@@ -1422,19 +1457,21 @@
      "falda",
      "falda-sci",
      "rag",
+     "rag-plus",
      "rag-rerank"
     ],
     "row_notes": {
      "rag": "verbatim storage: its memories are its stored turns",
-     "rag-rerank": "verbatim storage: its memories are its stored turns"
+     "rag-rerank": "verbatim storage: its memories are its stored turns",
+     "rag-plus": "verbatim storage: its memories are its stored turns"
     },
     "scope": "20 users, 1,387 sessions, each user one store. Recall checked for every gold memory point, and every update and question judged; the precision of stored items graded on a fixed sample of about 25% of them. OpenViking appears twice: with whole memory files, and with events rendered as their summaries (a separate run in a fresh store).",
     "wall_time": "-",
     "requests": null,
     "failed": null,
     "tokens": "-",
-    "answered": "2026-10-07 to 2026-10-11 (rag and Mem0 from 2026-10-07; OpenViking, Hindsight, EverOS and FALDA from 2026-10-08; FALDA's science profile from 2026-10-09; rag-rerank and OpenViking's summary rendering from 2026-10-10)",
-    "notice": "Final report: every configuration over all 20 users and 3,467 questions. rag-plus's run is void (its search found nothing for 1,293 questions, a harness fault since fixed) and will be re-run."
+    "answered": "2026-10-07 to 2026-10-11 (rag and Mem0 from 2026-10-07; OpenViking, Hindsight, EverOS and FALDA from 2026-10-08; FALDA's science profile from 2026-10-09; rag-rerank and OpenViking's summary rendering from 2026-10-10); rag-plus 2026-10-18 (its re-run)",
+    "notice": "Final report: every configuration over all 20 users and 3,467 questions. rag-plus from its re-run after the fix to its turn index (its first run, whose search found nothing for 1,293 questions, is void)."
    }
   ],
   "report_notes": {
@@ -1457,7 +1494,9 @@
    "reports/longmemeval-lme60-2026-10-07.json": "the earlier version of the 60-question report, kept as history: no summary rendering for OpenViking, Holm over 36 pairs (replaced by longmemeval-lme60-2026-10-09.json, D109)",
    "reports/longmemeval-lme120-2026-10-09.json": "replaces longmemeval-lme120-2026-10-08.json: FALDA's 3 re-asked answers (63/120), OpenViking's summary rendering as a variant, Holm over 45 pairs (D109)",
    "reports/longmemeval-lme60-2026-10-09.json": "replaces longmemeval-lme60-2026-10-07.json: FALDA's re-asked 9ee3ecd6 (29/60 unchanged), OpenViking's summary rendering as a variant, Holm over 45 pairs (D109)",
-   "reports/halumem-interim-2026-10-09.json": "rag, Mem0 and OpenViking; superseded by the final report (2026-10-11), which adds the other systems with those three unchanged"
+   "reports/halumem-interim-2026-10-09.json": "rag, Mem0 and OpenViking; superseded by the final report (2026-10-11), which adds the other systems with those three unchanged",
+   "reports/longmemeval-lme230-2026-10-20.json": "the 120-question pool with the fourth draw (110 questions) added: 30 single-session-preference and 40 of each other type (D142)",
+   "reports/halumem-final-2026-10-20.json": "replaces halumem-final-2026-10-11.json: rag-plus's re-run added; Holm over 405 tests (D142)"
   },
   "how_it_works": {
    "intro": "The same five steps for every system on LoCoMo and LongMemEval; HaluMem adds per-session checks (see its section).",
@@ -1504,7 +1543,7 @@
     "system": "hindsight",
     "benchmark": "longmemeval",
     "text": "Its search receives the question's date; it is the only system here whose search takes one. Shown also with the date withheld (variant row).",
-    "scope": "120 of 120 questions",
+    "scope": "every LongMemEval question",
     "ref": "",
     "not_for": [
      "hindsight-nodate"
@@ -1514,7 +1553,7 @@
     "system": "hindsight",
     "benchmark": "longmemeval",
     "text": "4 questions were ingested during a fault: 7e00a6cb, 89527b6b and ceb54acb in the garbled-output window of 2026-10-06, eaca4986 during the disk-full stop. A re-ingest of all four into fresh stores gave the same verdict for 3; 89527b6b went from wrong to right. The page shows the original rows.",
-    "scope": "4 of 120 questions",
+    "scope": "4 of the first 120 questions",
     "ref": "D70, D71, D79, D81"
    },
    {
@@ -1555,7 +1594,7 @@
    {
     "system": "openviking",
     "benchmark": "locomo",
-    "text": "Search returns whole memory files: an event file holds its summary and then the chat log it was extracted from (38% of the characters it returned in the 6,000-character view; 61% on LongMemEval's 120 questions). Items with no date label (entity, profile and preference records), as a share of its items per conversation: 8–50% in the 6,000-character view, 21–56% at 2,500 characters, 10–52% at 5,000 (date labels not counted), 5–45% in first-20 lists and 3–41% with events as summaries. The summary-only rendering is the variant row.",
+    "text": "Search returns whole memory files: an event file holds its summary and then the chat log it was extracted from (38% of the characters it returned in the 6,000-character view; 61% on LongMemEval's first 120 questions). Items with no date label (entity, profile and preference records), as a share of its items per conversation: 8–50% in the 6,000-character view, 21–56% at 2,500 characters, 10–52% at 5,000 (date labels not counted), 5–45% in first-20 lists and 3–41% with events as summaries. The summary-only rendering is the variant row.",
     "scope": "every LoCoMo view",
     "ref": "D53, D108"
    },
@@ -1576,8 +1615,8 @@
    {
     "system": "everos",
     "benchmark": "longmemeval",
-    "text": "Every turn is sent as role=user. 46 questions ran on a storage root shared with its other runs, 74 on fresh ones. Sessions lost on a flush error: af8d2e46 session 29, bc8a6e93_abs session 36, 29f2956b session 45. 42 sessions were stored twice, in 35 of the third draw's 60 stores; both copies reached the answer context for 3 answers. 8752c811 and e982271f each lack the atomic facts of one session; its search reads the episodes, which were complete. 75832dbd: 2 failed processing runs recorded during its ingest, while the gateway returned six 403 errors (2026-10-05, 10:46 UTC); the server log has no atomic facts for one memory cell of session 13 (user) and one of session 15 (user and assistant).",
-    "scope": "120 questions",
+    "text": "Every turn is sent as role=user. Of the first 120 questions, 46 ran on a storage root shared with its other runs and 74 on fresh ones; the fourth draw ran on a fresh root, with its runner pausing only between sessions. Sessions lost on a flush error: af8d2e46 session 29, bc8a6e93_abs session 36, 29f2956b session 45. 42 sessions were stored twice, in 35 of the third draw's 60 stores; both copies reached the answer context for 3 answers. 8752c811 and e982271f each lack the atomic facts of one session; its search reads the episodes, which were complete. 75832dbd: 2 failed processing runs recorded during its ingest, while the gateway returned six 403 errors (2026-10-05, 10:46 UTC); the server log has no atomic facts for one memory cell of session 13 (user) and one of session 15 (user and assistant). Fourth draw: a40e080f recorded 1 failed processing run during its ingest.",
+    "scope": "230 questions",
     "ref": "D63, D74, D93, D106"
    },
    {
@@ -1597,8 +1636,8 @@
    {
     "system": "falda",
     "benchmark": "longmemeval",
-    "text": "3 of its 120 stores stalled under the earlier rule (D69). They were rewound to where FALDA's distillation had reached, continued under the re-ask rule and answered again on 2026-10-09; the views use those answers, and 1 of the 3 changed (06f04340, now graded correct; af082822 and 9ee3ecd6 unchanged).",
-    "scope": "3 of 120 questions",
+    "text": "Of the first 120 stores, 3 stalled under the earlier rule (D69). They were rewound to where FALDA's distillation had reached, continued under the re-ask rule and answered again on 2026-10-09; the views use those answers, and 1 of the 3 changed (06f04340, now graded correct; af082822 and 9ee3ecd6 unchanged). The fourth draw ran under the re-ask rule from the start: one store stalled once and was asked again (88432d0a), two stores had dead distillation jobs (88432d0a 2, 4fd1909e 1), and no store was left stalled.",
+    "scope": "3 of the first 120 questions; 2 of the fourth draw's 110",
     "ref": "D103, D109",
     "not_for": [
      "falda-sci"
@@ -1673,8 +1712,8 @@
    {
     "system": "all",
     "benchmark": "longmemeval",
-    "text": "The overall is the average of the six type scores (equal to the plain share with equal-sized types), not LongMemEval's official mix. 15 of the 120 questions have sessions dated after the question; every session is given to the systems.",
-    "scope": "120 questions",
+    "text": "The overall is the share of questions graded correct, each weighted equally; the 230 are not equal in number per type (30 single-session-preference, 40 of each other type), so it is not the mean of the six type scores (in the earlier views, equal per type, the two are the same); not LongMemEval's official mix. 26 of the 230 questions (15 of the first 120) have sessions dated after the question; every session is given to the systems.",
+    "scope": "230 questions",
     "ref": "D53"
    },
    {
@@ -1715,8 +1754,8 @@
    },
    {
     "benchmark": "halumem",
-    "text": "rag-plus's HaluMem run is void: its search returned nothing for 1,293 of 3,467 questions, because its index of turns was built at the first search and missed later sessions (HaluMem asks questions between sessions). Fixed; it will be re-run, and it is left off this page until then.",
-    "ref": "D123"
+    "text": "rag-plus's first HaluMem run was void: its search returned nothing for 1,293 of 3,467 questions, because its index of turns was built at the first search and missed later sessions (HaluMem asks questions between sessions). After the fix it was run again in a fresh store (no question without retrieved text); this page shows the re-run.",
+    "ref": "D123, D142"
    },
    {
     "benchmark": "longmemeval",
@@ -1735,8 +1774,18 @@
    },
    {
     "benchmark": "longmemeval",
-    "text": "In the dataset, 76 of the 500 histories (15 of the 120 questions here) have sessions dated after the question; every session is given to the systems.",
+    "text": "In the dataset, 76 of the 500 histories (26 of the 230 questions here, 15 of the first 120) have sessions dated after the question; every session is given to the systems.",
     "ref": "D53"
+   },
+   {
+    "benchmark": "longmemeval",
+    "text": "Fourth draw: the model endpoint failed on 2026-10-11 (13:06, about 13 hours); the 17 question–system pairs being ingested then (consolidation, distillation or extraction calls failed) were redone in fresh stores and the redone answers are shown. OpenViking's first summary-rendering pass answered 10 questions from stores still being built and is void; it was run again.",
+    "ref": "D118, D119"
+   },
+   {
+    "benchmark": "longmemeval",
+    "text": "Fourth draw, Hindsight's redone questions: Postgres \"out of shared memory\" errors failed consolidation tasks in four of the five redo stores (51a45a95, 545bd2b5, 86f00804, 8e9d538c) on 2026-10-18; each store completed consolidation passes after its last error and its finalize report shows no failed operation, and the questions were answered after that.",
+    "ref": "D132"
    },
    {
     "benchmark": "halumem",

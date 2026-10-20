@@ -38,7 +38,10 @@ The page shows data and how it was produced, not conclusions (Gus, 2026-10-09; D
    - **In the session that first published it:** republish the same file path.
    - **From any other session:** pass the URL above as `url`, which keeps the link.
 
-## Redesign (v2, in preparation)
+## Redesign (v2)
+
+**v2 published (private) at:** https://claude.ai/artifact/K5VV53KGFK9P7rJmJmxnW9 (2026-10-20, data to that day: LongMemEval's 230-question view, HaluMem with rag-plus's re-run; D144). The shared page above is still v1 until Gus chooses to replace it; republish v2 from `benchmark/site/build/smbench-v2.html`.
+
 
 A second template, `benchmark/site/template-v2.html`, built with `build --template site/template-v2.html --out site/build/smbench-v2.html` (defaults unchanged, so the published page builds byte-identically). It follows the three visualisation reviews (D105): status chips, plain benchmark introductions with real examples, grouped systems with what each keeps, the protocol stated once, results per benchmark with views grouped Main / Other text budgets / Checks / Earlier, labelled rows with shape by role and a fixed axis, paired differences against a chosen reference, a HaluMem section in three stages with user-clustered intervals (`normalise_halumem`, `hm_pairs`), published figures with a protocol-difference matrix, conditions with IDs, run history and provenance (report hashes, git state). Its copy and settings live under the registry's `v2` key, which the current page ignores (`page_data_v2`, `normalise_v2`); its additions merge into base entries with the same id, conditions apply to a system and its variants (`conditions_v2`), and `protocol_edits` and `glossary_add` adjust shared copy for v2 only. It goes live once HaluMem's data is complete (D109).
 

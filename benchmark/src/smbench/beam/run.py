@@ -54,6 +54,11 @@ RESULTS = Path("results/beam")
 # session can cause (it happened on beam-10 session 2 alone: prompts of 62,900-63,038 tokens, replies cut at 65,536).
 OVER_CONTEXT = re.compile(r"Input length \(\d+\) exceeds model's maximum context length \(\d+\)|maximum context length")
 NO_ROOM, LONG_SESSION_CHARS = "failure_kind=empty_response", 131_072
+# ALCF's code for an error the model raised (a 500 with a traceback from its vLLM wrapper). OpenViking passes its
+# commit task's error on cut short (about 500 characters), before the model's own message, so on a long session this
+# is the evidence there is: beam-18 session 1, refused at 83,900 tokens per OpenViking's server log, reached the runner
+# as "Error code: 500 - {'error': {'code': 'internal_endpoint_error', ..." alone (D144).
+MODEL_REFUSED = "internal_endpoint_error"
 # Sessions whose context failure is established from the logs but which now report no cause: OpenViking committed them
 # (and their two retries) on 2026-10-18, so a resumed run reads only "no memories were extracted" (D138, D141).
 ESTABLISHED = {
@@ -61,6 +66,8 @@ ESTABLISHED = {
                                   "context (empty_response, 4 iterations, 3 attempts)",
     ("openviking", "beam-11", 2): "2026-10-18: Input length (71407) exceeds model's maximum context length (65536)",
     ("openviking", "beam-12", 3): "2026-10-18: Input length (97803) exceeds model's maximum context length (65536)",
+    ("openviking", "beam-18", 1): "2026-10-20: Input length (83900) exceeds model's maximum context length (65536) "
+                                  "(OpenViking's server log)",
 }
 
 
@@ -75,6 +82,8 @@ def context_failure(system: str, cid: str, session, error: BaseException) -> str
     chars = sum(len(t.text) for t in session.turns)
     if NO_ROOM in text and chars >= LONG_SESSION_CHARS:
         return f"{NO_ROOM} on a session of {chars:,} characters (the replies had no room left in the context)"
+    if MODEL_REFUSED in text and chars >= LONG_SESSION_CHARS:
+        return f"{MODEL_REFUSED} on a session of {chars:,} characters (the model refused the request; its message cut short)"
     if "no memories were extracted" in text and (system, cid, session.index) in ESTABLISHED:
         return ESTABLISHED[(system, cid, session.index)]
     return None

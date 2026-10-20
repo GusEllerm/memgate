@@ -664,3 +664,8 @@ def test_beam_context_failure_evidence():
     known = SimpleNamespace(index=3, turns=[])
     assert "97803" in run.context_failure("openviking", "beam-12", known, settled)
     assert run.context_failure("openviking", "beam-13", known, settled) is None   # not established: still stops the run
+    refused = RuntimeError("OpenViking extraction failed for beam-18-s1 after 2 retries: Error code: 500 - {'error': {'code': "
+                           "'internal_endpoint_error', 'message': '\\n Traceback (most recent call last):\\n   File \"/home/openinference")
+    assert run.context_failure("openviking", "beam-18", long, refused).startswith("internal_endpoint_error on a session of 200,000")
+    assert run.context_failure("openviking", "beam-18", short, refused) is None  # a short session: not the context
+    assert "83900" in run.context_failure("openviking", "beam-18", SimpleNamespace(index=1, turns=[]), settled)
