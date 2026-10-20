@@ -26,8 +26,8 @@ for each question its own search returns what it holds, one shared model answers
 a second model grades the answer. This release holds every run as recorded, so each published figure can be traced
 to the questions, the retrieved text, the answers and the verdicts behind it.
 
-**Status (2026-10-20):** data collection is still going on (BEAM's OpenViking and Mem0 runs were finishing when this
-was built). The records are measurements; no conclusions are drawn here.
+**Status (2026-10-20):** LoCoMo, LongMemEval (230 questions), HaluMem and BEAM (18 conversations) are complete for
+every system; the analysis has not been done. The records are measurements; no conclusions are drawn here.
 
 Harness, reports and decision log: [github.com/GusEllerm/memgate](https://github.com/GusEllerm/memgate), under
 `benchmark/` (code), `benchmark/reports/` (the aggregated reports) and

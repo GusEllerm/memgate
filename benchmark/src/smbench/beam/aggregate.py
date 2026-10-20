@@ -29,6 +29,11 @@ ingest, so they are not independent.
 With G conversations no p can fall below 2/2^G (stated in `significance`). A system missing questions (of the
 conversations any system answered) or whose judging is unfinished (an unjudged rubric item or alignment) is listed
 (`missing`, `incomplete`) and left out of every test: its unfinished items would count as 0.
+
+`--skip-conversations` drops conversations from every system's answers and judgements before anything is computed
+(`skipped_conversations` in the report): BEAM conversations 1 and 2 were dropped because Argonne's firewall blocks
+their content (D133), after the rag baselines had already answered them; left in, every other system would be missing
+their questions and left out of the tests.
 """
 
 from __future__ import annotations
@@ -243,11 +248,20 @@ def build(systems: dict[str, tuple[list[str], list[dict], list[dict], dict]], ex
     return report
 
 
+def drop_conversations(systems: dict, skip: set[str]) -> dict:
+    """{name: (runs, rows, records, settings)} without the answers and judgements of the conversations in `skip`."""
+    keep = lambda r: str(r.get("conversation_id")) not in skip                            # noqa: E731
+    return {n: (runs, [r for r in rows if keep(r)], [r for r in records if keep(r)], settings)
+            for n, (runs, rows, records, settings) in systems.items()}
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--runs", nargs="+", required=True, help="NAME=RUN[,RUN...]")
     p.add_argument("--reference", help="the reference system of the pre-specified family (the plan: rag-rerank)")
     p.add_argument("--family", nargs="+", help="the systems compared with the reference (default: every other system)")
+    p.add_argument("--skip-conversations", nargs="+", default=[], metavar="ID",
+                   help="conversation ids left out for every system (BEAM 1 and 2: Argonne's firewall, D133)")
     p.add_argument("--out", type=Path)
     args = p.parse_args(argv)
     systems = {}
@@ -256,9 +270,21 @@ def main(argv: list[str] | None = None) -> None:
         run_ids = runs.split(",") if runs else [name]
         rows, records, settings = load(run_ids)
         systems[name] = (run_ids, rows, records, settings)
+    systems = drop_conversations(systems, set(args.skip_conversations))
     answered = {r["conversation_id"] for _, rows, _, _ in systems.values() for r in rows}
     expected = {q["key"] for c in data.conversations(data.load(), sorted(answered, key=conv_order)) for q in data.questions(c)}
     report = build(systems, expected, args.reference, args.family)
+    failed = {}                                     # sessions longer than the model's context, recorded by the runs (D141)
+    for name, (run_ids, _, _, _) in systems.items():
+        for run in run_ids:
+            state = RESULTS / run / "state.json"
+            for cid, sessions in (json.loads(state.read_text()).get("failed_sessions", {}) if state.exists() else {}).items():
+                failed.setdefault(name, {}).setdefault(cid, {}).update(sessions)
+    report["failed_sessions"] = {"note": "sessions a system could not process because they exceed the answer model's context "
+                                         "(65,536 tokens); the system was scored with what it stored (D141)", "systems": failed}
+    if args.skip_conversations:
+        report["skipped_conversations"] = {"ids": args.skip_conversations, "why": "dropped for every system: Argonne's "
+                                           "firewall blocks requests carrying their content (D133)"}
     text = json.dumps(report, indent=1)
     if args.out:
         args.out.write_text(text)

@@ -669,3 +669,14 @@ def test_beam_context_failure_evidence():
     assert run.context_failure("openviking", "beam-18", long, refused).startswith("internal_endpoint_error on a session of 200,000")
     assert run.context_failure("openviking", "beam-18", short, refused) is None  # a short session: not the context
     assert "83900" in run.context_failure("openviking", "beam-18", SimpleNamespace(index=1, turns=[]), settled)
+
+
+def test_beam_aggregate_drops_skipped_conversations_for_every_system():
+    """D133: conversations 1 and 2 leave every system's answers and judgements before scoring, so systems that never
+    answered them are not counted as missing questions."""
+    from smbench.beam import aggregate
+    rows = [{"conversation_id": c, "key": f"{c}/abstention/0"} for c in ("1", "2", "3")]
+    recs = [{"conversation_id": c, "kind": "rubric"} for c in ("1", "3")]
+    out = aggregate.drop_conversations({"rag": (["r"], rows, recs, {}), "mem0": (["m"], rows[2:], recs[1:], {})}, {"1", "2"})
+    assert [r["conversation_id"] for r in out["rag"][1]] == ["3"] and [r["conversation_id"] for r in out["rag"][2]] == ["3"]
+    assert out["mem0"][1] == rows[2:]
