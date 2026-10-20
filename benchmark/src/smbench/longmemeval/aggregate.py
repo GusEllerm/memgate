@@ -117,8 +117,14 @@ def main() -> None:
     for k, v in shared.items():
         if len(set(map(str, v.values()))) > 1:
             raise SystemExit(f"systems differ in {k}: {v}")
+    types = {x["question_id"]: x["question_type"] for x in data.load() if x["question_id"] in expected}
+    per_type = {t: sum(v == t for v in types.values()) for t in sorted(set(types.values()))}
+    overall_is = ("type-balanced (the subsets draw equally per type), not LongMemEval's official mix; prefer task_averaged"
+                  if len(set(per_type.values())) == 1 else
+                  f"not balanced by type ({', '.join(f'{t} {n}' for t, n in per_type.items())}: the data set runs out of some types): "
+                  "overall weights each question equally, task_averaged each type equally; prefer task_averaged")
     report = {"prefixes": args.prefixes, "subsets": [str(s) for s in args.subsets], "questions": len(expected),
-              "overall_is": "type-balanced (the subsets draw equally per type), not LongMemEval's official mix; prefer task_averaged",
+              "overall_is": overall_is,
               "significance": "exact McNemar, Holm-adjusted across all pairs (mcnemar_p_holm); diff_ci95 is a paired bootstrap, unadjusted",
               **{k: next(iter(v.values())) for k, v in shared.items()},
               "k": {n: s.get("k") for n, (_, s, _) in loaded.items()},
