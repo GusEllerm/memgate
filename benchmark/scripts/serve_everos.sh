@@ -28,6 +28,10 @@ export EVEROS_LLM__EXTRA="{\"max_tokens\": ${SMBENCH_EXTRACT_MAX_TOKENS:-8000}, 
 # EverOS's 60 s default counts time spent queued at the gateway (6 requests at a time, shared by every run);
 # a request that waits there longer fails the add with HTTP 500.
 export EVEROS_LLM__TIMEOUT_SECONDS=1200
+# How long one /add or /flush may hold its session's lock (EverOS's default 360 s): BEAM's large batches make several
+# model calls in a row, and with Sophia slow (replies of 1-2 minutes) one add ran past it four times and the shard
+# stopped (2026-10-19 22:11, D139); in line with the per-call timeout above and Hindsight's 3600 s
+export EVEROS_MEMORIZE__SESSION_LOCK_TIMEOUT_SECONDS=${EVEROS_MEMORIZE__SESSION_LOCK_TIMEOUT_SECONDS:-3600}
 export EVEROS_EMBEDDING__MODEL=BAAI/bge-small-en-v1.5
 export EVEROS_EMBEDDING__BASE_URL=${SMBENCH_EMBED_1024:-http://127.0.0.1:8413/v1}
 export EVEROS_EMBEDDING__API_KEY=local
