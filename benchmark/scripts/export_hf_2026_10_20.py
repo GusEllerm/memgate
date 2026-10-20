@@ -53,7 +53,7 @@ carries its own licence.
 | `longmemeval/` | LongMemEval (xiaowu0162/LongMemEval) | MIT |
 | `halumem/` | HaluMem (MemTensor/HaluMem) | CC BY-NC-ND 4.0, https://creativecommons.org/licenses/by-nc-nd/4.0/ |
 | `beam/` | BEAM (Tavakoli et al., 2025) | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ |
-| `selective/`, `reports/`, `datasets/`, `checks/` | this project | LICENCE TO BE CHOSEN BEFORE PUBLICATION |
+| `selective/`, `reports/`, `datasets/`, `checks/` | this project | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ (Gus, 2026-10-20) |
 
 Rows in `checks/` that quote items from LoCoMo, LongMemEval or HaluMem carry those items' licences.
 """

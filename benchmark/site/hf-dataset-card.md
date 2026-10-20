@@ -115,7 +115,7 @@ The records contain text from the source datasets, so each folder carries its so
 | `longmemeval/` | LongMemEval | MIT |
 | `halumem/` | HaluMem | CC BY-NC-ND 4.0 |
 | `beam/` | BEAM | CC BY-SA 4.0 |
-| `selective/`, `checks/`, `reports/`, `datasets/` | this project | see `LICENSE.md` |
+| `selective/`, `checks/`, `reports/`, `datasets/` | this project | CC BY 4.0 |
 
 The `checks/` rows that quote LoCoMo, LongMemEval or HaluMem items carry those items' licences. Each memory system's
 outputs are included as produced; the systems are credited below.
