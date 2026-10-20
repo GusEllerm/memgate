@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Upload the export (scripts/export_hf_2026_10_20.py) to a private Hugging Face dataset (Gus, 2026-10-20; D145).
 
-    .venvs/mem0/bin/python -u scripts/upload_hf_2026_10_20.py GusEllerm/smbench-results            # create and upload
-    .venvs/mem0/bin/python -u scripts/upload_hf_2026_10_20.py GusEllerm/smbench-results --update beam index.jsonl MANIFEST.json
+    .venvs/mem0/bin/python -u scripts/upload_hf_2026_10_20.py smbench/smbench-results            # create and upload
+    .venvs/mem0/bin/python -u scripts/upload_hf_2026_10_20.py smbench/smbench-results --update beam index.jsonl MANIFEST.json
 
 Uses the token `hf auth login` saved. The dataset is created private and the upload stops unless the Hub reports it
 private; making it public is done by hand in the dataset's settings. Without --update it refuses a dataset that
