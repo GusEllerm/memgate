@@ -68,6 +68,8 @@ ESTABLISHED = {
     ("openviking", "beam-12", 3): "2026-10-18: Input length (97803) exceeds model's maximum context length (65536)",
     ("openviking", "beam-18", 1): "2026-10-20: Input length (83900) exceeds model's maximum context length (65536) "
                                   "(OpenViking's server log)",
+    ("openviking", "beam-20", 4): "2026-10-20: Input length (88508) exceeds model's maximum context length (65536) "
+                                  "(OpenViking's server log; its runner predated the internal_endpoint_error rule)",
 }
 
 
