@@ -173,7 +173,7 @@ sig = "5d95c969dc260ad9"
 [[bindings]]
 doc = "docs/vault/Modules/ALCF Gateway.md"
 target = "benchmark/src/smbench/alcf/gateway.py"
-sig = "dd03f2cb2cf2b40e"
+sig = "5f19cfec05458e9a"
 
 [[bindings]]
 doc = "docs/vault/Modules/ALCF Gateway.md"
@@ -188,7 +188,7 @@ sig = "cdc75c3c065b2b1e"
 [[bindings]]
 doc = "docs/vault/Modules/ALCF Gateway.md"
 target = "benchmark/src/smbench/alcf/gateway.py#create_app"
-sig = "2ece62ba9b4a80d0"
+sig = "37bbd65cbdd96e02"
 
 [[bindings]]
 doc = "docs/vault/Modules/ALCF Gateway.md"
@@ -738,7 +738,7 @@ sig = "62fa4a92e1ca35ee"
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/alcf/gateway.py#create_app"
-sig = "2ece62ba9b4a80d0"
+sig = "37bbd65cbdd96e02"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"

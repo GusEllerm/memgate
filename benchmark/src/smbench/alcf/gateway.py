@@ -27,6 +27,7 @@ import argparse
 import asyncio
 import json
 import random
+import re
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -73,6 +74,10 @@ def fit_max_tokens(body: dict) -> tuple[int, int] | None:
     old, body[key] = body[key], max(MIN_OUTPUT, room)
     return old, body[key]
 RETRY_STATUSES = {502, 503, 504}
+# ALCF's own 500 for a failure on its side ("code": "internal_error", with an error_id): 20-34% of Sophia's replies from
+# 2026-10-20 03:00, and a retry usually succeeds, so it is retried like a 503. A 500 the model raised, such as a prompt
+# longer than its context, comes as "internal_endpoint_error" and fails the same way every time: returned at once (D143).
+TRANSIENT_500 = re.compile(rb'"code":\s*"internal_error"')
 
 
 class TokenCache:
@@ -213,6 +218,9 @@ def create_app(
                             last_error, retry, backoff = "401 from upstream; refreshed token", True, False
                         elif up.status in RETRY_STATUSES and attempts < max_attempts:
                             last_error = f"{up.status}: {(await up.text())[:300]}"
+                            retry = True
+                        elif up.status == 500 and attempts < max_attempts and TRANSIENT_500.search(await up.read()):
+                            last_error = f"500: {(await up.read())[:300].decode(errors='replace')}"   # read() keeps the body
                             retry = True
                         elif record["stream"] and up.status == 200:
                             resp = web.StreamResponse(

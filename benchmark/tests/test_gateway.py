@@ -20,6 +20,7 @@ class FakeUpstream:
         self.calls = 0
         self.fail_first = 0
         self.fail_status = 503
+        self.fail_body = {"error": "not ready"}
         self.accept_token: str | None = None
         self.models: list[str] = []
 
@@ -29,7 +30,7 @@ class FakeUpstream:
             if self.accept_token and request.headers.get("Authorization") != f"Bearer {self.accept_token}":
                 return web.json_response({"error": "bad token"}, status=401)
             if self.calls <= self.fail_first:
-                return web.json_response({"error": "not ready"}, status=self.fail_status)
+                return web.json_response(self.fail_body, status=self.fail_status)
             body = await request.json()
             self.models.append(body.get("model"))
             self.current += 1
@@ -199,3 +200,17 @@ def test_alias_route_sends_the_clusters_model_name(tmp_path):
     assert status == 200
     assert fake.models == ["gpt-oss-120b"]
     assert json.loads((tmp_path / "log.jsonl").read_text())["model"] == "minerva/gpt-oss-120b"
+
+
+@pytest.mark.parametrize("code, retried", [("internal_error", True), ("internal_endpoint_error", False)])
+def test_alcf_internal_error_500_is_retried_but_a_model_error_is_not(tmp_path, code, retried):
+    fake = FakeUpstream()
+    fake.fail_first, fake.fail_status = 1, 500
+    fake.fail_body = {"error": {"code": code, "message": "Internal Server Error" if retried else "Input length (76346) exceeds"}}
+
+    async def one(client, url):
+        async with client.post(url, json=_chat()) as r:
+            return r.status
+
+    status, _ = asyncio.run(_run(fake, one, log_path=tmp_path / "log.jsonl"))
+    assert status == (200 if retried else 500) and fake.calls == (2 if retried else 1)
