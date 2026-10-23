@@ -47,9 +47,10 @@ A second template, `benchmark/site/template-v2.html`, built with `build --templa
 
 ## Report formats
 
-`normalise` reads two formats:
+`normalise` reads three formats (and `normalise_halumem` a fourth, HaluMem's):
 - **`aggregate`:** the output of `benchmark/src/smbench/locomo/aggregate.py`, and of `benchmark/src/smbench/longmemeval/aggregate.py` (same shape, scores keyed by the lowercased category names). Percentages are computed once from the correct count and n (the count recovered exactly from the 4-decimal accuracy), and Wilson intervals from them. `paired` is kept in any form (list, dict, or mapping of pairs) and shown per view as a collapsed table: A, B, only A, only B, A−B, its interval and method, p and Holm p where the report has them, with no outcome labels; where the report has the conversation sign-flip test (LoCoMo), also conversations better on each side, the sign-flip p and its Holm p.
 - **`pilot`:** the early single-conversation report.
+- **`beam`:** the output of `benchmark/src/smbench/beam/aggregate.py`, read by `normalise_beam` (since 2026-10-23, D148). Its scores are means of graded rubric items, so `_beam_cell` never turns them into counts: each cell is the score in percent with the report's 95% cluster-robust t interval over conversations, n the questions behind it (360 overall, 36 per ability); per-conversation values come from `overall.per_conversation`; the paired tests carry the cluster-t interval and the conversation sign-flip p with its Holm value, and no McNemar. The template draws BEAM with the accuracy view, with its own interval label, reading note and table caption, ticks per conversation as on LoCoMo, and a paired table without the McNemar and only-A/B columns; the benchmarks with a results section are the template's `BENCHES` list, and the Methods paragraph on statistics reads each benchmark's headline view.
 
 Category scores are matched to the benchmark's categories by name. A new benchmark whose report looks different (HaluMem's stages) needs a new format branch in `normalise`.
 

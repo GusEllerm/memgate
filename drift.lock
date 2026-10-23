@@ -383,12 +383,12 @@ sig = "c18f0089bffe34b1"
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/site/registry.json"
-sig = "b61c49854df07d5c"
+sig = "a414cb073605f912"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/site/template-v2.html"
-sig = "a44c6cf57273e878"
+sig = "6deddc96fa7c82b0"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
@@ -477,6 +477,11 @@ sig = "b690b1abb13b79f6"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
+target = "benchmark/src/smbench/site/build.py#_beam_cell"
+sig = "fdc56d842bd56a8e"
+
+[[bindings]]
+doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/src/smbench/site/build.py#build"
 sig = "5d150c7d840264d4"
 
@@ -493,7 +498,12 @@ sig = "fe7b584fa81cd808"
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/src/smbench/site/build.py#normalise"
-sig = "49dcc6b266a7b7d5"
+sig = "729b01dbcb708175"
+
+[[bindings]]
+doc = "docs/vault/Modules/Benchmark Site.md"
+target = "benchmark/src/smbench/site/build.py#normalise_beam"
+sig = "93ea042486bbd6cc"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
@@ -503,7 +513,7 @@ sig = "d12c9eae322dd6de"
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/src/smbench/site/build.py#normalise_v2"
-sig = "ef5f34a086ba4c35"
+sig = "6b7c74c78c684839"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"

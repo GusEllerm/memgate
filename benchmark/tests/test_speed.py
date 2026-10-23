@@ -22,3 +22,14 @@ def test_measure_at_the_smallest_size(tmp_path):
     assert row["label_sets"] == 1000 and row["compiled_matches_exact"] is True
     assert row["allowed_ids_warm"]["median_ms"] < row["allowed_ids_cold"]["median_ms"] < row["allowed_ids_exact"]["median_ms"]
     assert (tmp_path / "registry-1000.sqlite").exists()
+
+
+def test_stress_variants_compile_match_exact_and_forbids_apply(tmp_path, monkeypatch):
+    """The complex-policy stress (D148): operator-added forbids and wide label sets still compile, the compiled answer
+    equals Cedar's exact one, and the forbids aimed at the asks remove label sets they could read."""
+    from smbench.speed import stress
+    monkeypatch.setattr(stress, "SIZE", 3000)
+    rows = {name: stress.measure(name, change, tmp_path, 1) for name, change in stress.VARIANTS
+            if name in ("baseline", "width=wide", "forbids=10")}
+    assert all(r["compiled"] and r["compiled_matches_exact"] for r in rows.values())
+    assert rows["forbids=10"]["removed_by_forbids"] > 0

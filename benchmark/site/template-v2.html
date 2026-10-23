@@ -228,14 +228,14 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-si
     <div class="chips" id="status" role="list" aria-label="Status by benchmark"></div>
     <nav class="toc" aria-label="Sections">
       <a href="#measured">What was measured</a><a href="#systems">Systems</a><a href="#how">How each run works</a>
-      <a href="#locomo">LoCoMo</a><a href="#longmemeval">LongMemEval</a><a href="#halumem">HaluMem</a>
+      <a href="#locomo">LoCoMo</a><a href="#longmemeval">LongMemEval</a><a href="#halumem">HaluMem</a><a href="#beam">BEAM</a>
       <a href="#published">Published figures</a><a href="#methods">Methods</a><a href="#glossary">Glossary</a><a href="#changes">Change log</a>
     </nav>
   </header>
 
   <section id="measured" aria-labelledby="h-measured">
     <h2 id="h-measured">What was measured</h2>
-    <p class="intro">Three public benchmarks. Each pairs a long conversation history with questions and gold answers supplied with the dataset; HaluMem also checks what each system stores.</p>
+    <p class="intro">Four public benchmarks. Each pairs a long conversation history with questions and gold answers supplied with the dataset; HaluMem also checks what each system stores, and BEAM grades each answer item by item against a rubric.</p>
     <div class="grid3" id="measured-cards"></div>
   </section>
 
@@ -258,6 +258,7 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-si
   <section id="locomo" aria-labelledby="h-locomo" class="bench"></section>
   <section id="longmemeval" aria-labelledby="h-longmemeval" class="bench"></section>
   <section id="halumem" aria-labelledby="h-halumem" class="bench"></section>
+  <section id="beam" aria-labelledby="h-beam" class="bench"></section>
 
   <section id="published" aria-labelledby="h-published">
     <h2 id="h-published">Published figures</h2>
@@ -432,6 +433,8 @@ $("#meta").append(h("span", { text: `Data as of ${DATA.updated}` }),
   h("span", { text: `${count("Memory system")} memory systems, ${count("Baseline")} plain-retrieval baselines, ${count("Reference")} reference, ${count("Variant")} variants` }),
   DATA.build?.commit ? h("span", { text: `built from commit ${DATA.build.commit}` }) : null);
 const hmRun = DATA.runs.find(r => r.benchmark === "halumem" && DATA.results[r.id]);
+const BENCHES = ["locomo", "longmemeval", "halumem", "beam"];             // the benchmarks with results on this page
+const headlineRun = bench => DATA.runs.find(r => r.benchmark === bench && r.headline && DATA.results[r.id]);
 function hmCounts(run) {
   const res = DATA.results[run.id], exp = run.expected || res.order;
   return { scored: exp.filter(s => res.systems[s]), running: exp.filter(s => !res.systems[s]) };
@@ -440,7 +443,7 @@ for (const st of DATA.status) {
   const b = BENCH[st.benchmark];
   let text = st.text;
   if (st.benchmark === "halumem" && hmRun) { const c = hmCounts(hmRun); if (c.running.length) text = `${c.scored.length} of ${c.scored.length + c.running.length} systems scored, ${c.running.length} running`; }
-  const target = ["locomo", "longmemeval", "halumem"].includes(st.benchmark) ? `#${st.benchmark}` : null;
+  const target = BENCHES.includes(st.benchmark) ? `#${st.benchmark}` : null;
   $("#status").append(h("div", { class: "schip", role: "listitem" },
     h("span", { "aria-hidden": "true", text: STATE_ICON[st.state] || "○" }), target ? h("a", { href: target }, h("b", { text: b?.name || st.benchmark })) : h("b", { text: b?.name || st.benchmark }),
     h("span", { class: "st", text: st.state }), text ? h("span", { text }) : null));
@@ -448,7 +451,7 @@ for (const st of DATA.status) {
 $("#footer-build").textContent = `Data as of ${DATA.updated}.` + (DATA.build?.commit ? ` Built from commit ${DATA.build.commit} (${DATA.build.branch}); registry ${DATA.build.registry.sha256}, ${DATA.build.registry.git}.` : "");
 
 /* ---------------------------------------------------------------- what was measured */
-for (const id of ["locomo", "longmemeval", "halumem"]) {
+for (const id of BENCHES) {
   const b = BENCH[id], ex = b.example, st = DATA.status.find(s => s.benchmark === id);
   $("#measured-cards").append(h("div", { class: "card" },
     h("h3", {}, b.name, " ", st ? h("span", { class: "tag", text: st.state }) : null),
@@ -526,7 +529,7 @@ function diffBlock(run, res, bench) {
   const [lo, hi] = DATA.diff_axes[bench] || [-25, 25];
   const draw = () => {
     const others = ids.filter(s => s !== ref);
-    const n = res.paired[0].n, conv = res.paired.find(p => p.conversations)?.conversations;
+    const n = res.paired[0].n ?? res.meta?.questions, conv = res.paired.find(p => p.conversations)?.conversations, beam = bench === "beam";
     const dp = h("div", { class: "dp", role: "list", "aria-label": `Each system minus ${name(ref)}, in points` });
     const tk = ticks(lo, hi, hi - lo > 60 ? 10 : 5);
     dp.append(axisRow(lo, hi, t => t > 0 ? `+${t}` : t < 0 ? `−${-t}` : "0", tk));
@@ -537,7 +540,7 @@ function diffBlock(run, res, bench) {
       const p = pairOf(res, sid, ref), tr = track(lo, hi, tk, 0);
       if (!p || p.d == null) { tr.append(h("span", { class: "na", text: "no pair in the report" })); dp.append(h("div", { class: "row", role: "listitem", "aria-label": `${fullName(sid, run)}: no pair in the report${condNote(sid, bench)}` }, sysLabel(sid, run, bench), tr, h("span", { class: "val" }))); continue; }
       interval(tr, sid, { pct: p.d, ci: p.dci }, lo, hi);
-      const stats = [`only ${name(sid)} ${num(p.ox)} · only ${name(ref)} ${num(p.oy)}`];
+      const stats = p.ox != null || p.oy != null ? [`only ${name(sid)} ${num(p.ox)} · only ${name(ref)} ${num(p.oy)}`] : [];
       if (cl) stats.push(`conversations higher ${num(p.ux)} / ${num(p.uy)}`, `sign-flip p ${pval(p.p_cluster)}`, `Holm ${pval(p.p_cluster_holm)}`);
       else stats.push(`McNemar p ${pval(p.p)}`, ...(holm ? [`Holm ${pval(p.p_holm)}`] : []));
       const aria = `${fullName(sid, run)} minus ${name(ref)}: ${pts(p.d)} points${p.dci ? `, 95% interval ${pts(p.dci[0])} to ${pts(p.dci[1])}` : ""}; ${stats.join("; ")}${condNote(sid, bench)}`;
@@ -547,8 +550,8 @@ function diffBlock(run, res, bench) {
     }
     dp.append(axisRow(lo, hi, t => t > 0 ? `+${t}` : t < 0 ? `−${-t}` : "0", tk));
     fitVal(dp);
-    const lines = [`Each row: that system's share graded correct minus ${name(ref)}'s, in points, on the same ${num(n)} questions${conv ? ` (${conv} conversations)` : ""}. Interval: ${methods.join("; ") || "as given in the report"}, unadjusted; vertical line at zero.`];
-    if (cl) lines.push(`Conversations higher: in how many of the ${conv} conversations each system's share was higher. Sign-flip p: exact test over the conversations, the unit whose questions are not independent; Holm: adjusted over the ${res.paired.length} pairs in this view. With ${conv} conversations a sign-flip p is at least 2/${2 ** conv}${res.meta?.significance?.min_attainable_p_holm != null ? `, so the smallest Holm value this view can show is ${pval(res.meta.significance.min_attainable_p_holm)}` : ""}. The interval and the sign-flip test are computed separately and can disagree (for example, an interval that excludes zero beside a sign-flip p above 0.05). Only X / only Y: questions graded correct for one and not the other (the question-level counts that make up the difference).`);
+    const lines = [`Each row: that system's ${beam ? "mean score" : "share graded correct"} minus ${name(ref)}'s, in points, on the same ${num(n)} questions${conv ? ` (${conv} conversations)` : ""}. Interval: ${methods.join("; ") || "as given in the report"}, unadjusted; vertical line at zero.`];
+    if (cl) lines.push(`Conversations higher: in how many of the ${conv} conversations each system's ${beam ? "score" : "share"} was higher. Sign-flip p: exact test over the conversations, the unit whose questions are not independent; Holm: adjusted over the ${res.paired.length} pairs in this view. With ${conv} conversations a sign-flip p is at least 2/${2 ** conv}${res.meta?.significance?.min_attainable_p_holm != null ? `, so the smallest Holm value this view can show is ${pval(res.meta.significance.min_attainable_p_holm)}` : ""}. The interval and the sign-flip test are computed separately and can disagree (for example, an interval that excludes zero beside a sign-flip p above 0.05).${beam ? "" : " Only X / only Y: questions graded correct for one and not the other (the question-level counts that make up the difference)."}`);
     else lines.push(`McNemar p: exact test on the questions only one of the two answered correctly; questions are treated as independent${bench === "longmemeval" ? " (each question is its own store)" : " (on LoCoMo the questions of one conversation share a store, so this overstates precision)"}.${holm ? ` Holm: adjusted over all ${res.meta?.holm_family?.tests || res.paired.length} pairs of complete systems in this view, variants included.` : ""} The interval and the McNemar test are computed separately and can disagree.`);
     body.replaceChildren(dp, ...lines.map(t => h("p", { class: "howto", text: t })));
   };
@@ -561,16 +564,17 @@ function pairedTable(run, res, bench) {
   const P = res.paired || [];
   if (!P.length) return null;
   const holm = P.some(p => p.p_holm != null), anyCi = P.some(p => p.ci), cl = P.some(p => p.p_cluster != null);
+  const mc = P.some(p => p.p != null || p.only_a != null || p.only_b != null);
   const methods = [...new Set(P.map(p => p.method).filter(Boolean))], many = methods.length > 1;
-  const head = [["A"], ["B"], ["Only A", 1], ["Only B", 1], ["A − B (points)", 1], ...(anyCi ? [["95% interval", 1]] : []), ...(many ? [["Interval method"]] : []),
-    ["McNemar p", 1], ...(holm ? [["Holm p", 1]] : []), ...(cl ? [["Conversations higher, A / B", 1], ["Sign-flip p", 1], ["Sign-flip Holm p", 1]] : [])];
-  const rows = P.map(p => h("tr", {}, nameTd(p.a, run), nameTd(p.b, run), h("td", { class: "n", text: num(p.only_a) }), h("td", { class: "n", text: num(p.only_b) }),
+  const head = [["A"], ["B"], ...(mc ? [["Only A", 1], ["Only B", 1]] : []), ["A − B (points)", 1], ...(anyCi ? [["95% interval", 1]] : []), ...(many ? [["Interval method"]] : []),
+    ...(mc ? [["McNemar p", 1]] : []), ...(holm ? [["Holm p", 1]] : []), ...(cl ? [["Conversations higher, A / B", 1], ["Sign-flip p", 1], ["Sign-flip Holm p", 1]] : [])];
+  const rows = P.map(p => h("tr", {}, nameTd(p.a, run), nameTd(p.b, run), ...(mc ? [h("td", { class: "n", text: num(p.only_a) }), h("td", { class: "n", text: num(p.only_b) })] : []),
     h("td", { class: "n", text: pts(p.diff) }), ...(anyCi ? [h("td", { class: "n", text: p.ci ? `${pts(p.ci[0])} to ${pts(p.ci[1])}` : "–" })] : []),
-    ...(many ? [h("td", { class: "small", text: p.method || "–" })] : []), h("td", { class: "n", text: pval(p.p) }), ...(holm ? [h("td", { class: "n", text: pval(p.p_holm) })] : []),
+    ...(many ? [h("td", { class: "small", text: p.method || "–" })] : []), ...(mc ? [h("td", { class: "n", text: pval(p.p) })] : []), ...(holm ? [h("td", { class: "n", text: pval(p.p_holm) })] : []),
     ...(cl ? [h("td", { class: "n", text: p.units_a != null ? `${num(p.units_a)} / ${num(p.units_b)}` : "–" }), h("td", { class: "n", text: pval(p.p_cluster) }), h("td", { class: "n", text: pval(p.p_cluster_holm) })] : [])));
   const notes = [...new Set(P.map(p => p.note).filter(Boolean))].map(t => t[0].toUpperCase() + t.slice(1) + ".");
   return details(`All paired comparisons (${plural(P.length, "pair", "pairs")})`,
-    h("p", { class: "howto", text: `Every pair in this view as the report gives it, A before B in the page's order. ${methods.length === 1 ? `Interval: ${methods[0]}, unadjusted.` : ""} McNemar p treats questions as independent.${cl ? " Sign-flip p is the conversation-level test; Holm values are adjusted over the pairs in this view." : holm ? " Holm values are adjusted over the pairs in the report's family." : ""} ${notes.join(" ")}` }),
+    h("p", { class: "howto", text: `Every pair in this view as the report gives it, A before B in the page's order. ${methods.length === 1 ? `Interval: ${methods[0]}, unadjusted.` : ""}${mc ? " McNemar p treats questions as independent." : ""}${cl ? " Sign-flip p is the conversation-level test; Holm values are adjusted over the pairs in this view." : holm ? " Holm values are adjusted over the pairs in the report's family." : ""} ${notes.join(" ")}` }),
     table(head, rows));
 }
 
@@ -626,11 +630,12 @@ function accuracyView(run, res, bench) {
   const chars = ids.some(s => res.systems[s].chars != null);
   const panel = h("div", { class: "panel" }, viewHead(run, res, bench));
   const first = res.systems[ids[0]];
-  const convs = bench === "locomo" ? Object.keys(first.per_conversation || {}) : [];
-  panel.append(legend(ids, `95% interval (${accMethod})`, convs.length ? [h("span", {}, h("span", { style: { display: "inline-block", width: "2px", height: "8px", background: "var(--axis)" }, "aria-hidden": "true" }), `one tick per conversation (${convs.length})`)] : []));
+  const convs = bench === "locomo" || bench === "beam" ? Object.keys(first.per_conversation || {}) : [];
+  const beam = bench === "beam", meth = beam ? `cluster-robust t over the ${convs.length} conversations` : accMethod;
+  panel.append(legend(ids, `95% interval (${meth})`, convs.length ? [h("span", {}, h("span", { style: { display: "inline-block", width: "2px", height: "8px", background: "var(--axis)" }, "aria-hidden": "true" }), `one tick per conversation (${convs.length})`)] : []));
   const value = (sid, v) => [pct(v.pct), " ", h("small", { text: kn(v) }), chars && res.systems[sid].chars != null ? h("small", { text: ` · ${num(res.systems[sid].chars)} ch` }) : null];
   panel.append(h("div", { class: "sub" }, h("h4", {}, "All questions ", h("span", { class: "muted", text: `· n = ${num(first.overall.n)}${chars ? " · ch: mean characters of retrieved memories per question" : ""}` })),
-    dotPlot({ ids, get: s => res.systems[s].overall, run, bench, lo, hi, method: accMethod, value, title: `${b.name}, all questions`, chars: s => res.systems[s].chars,
+    dotPlot({ ids, get: s => res.systems[s].overall, run, bench, lo, hi, method: meth, value, title: `${b.name}, all questions`, chars: s => res.systems[s].chars,
       units: convs.length ? s => Object.values(res.systems[s].per_conversation || {}).map(v => v.pct) : null })));
   if (b.categories.length) {
     const ns = b.categories.map(c => first.categories[String(c.id)]?.n);
@@ -640,15 +645,16 @@ function accuracyView(run, res, bench) {
       const t = catText(b, c), n = first.categories[String(c.id)]?.n;
       grid.append(h("div", { class: "card" }, h("h4", {}, catTitle(b, c), " ", h("span", { class: "muted mono small", text: `n = ${num(n)}` })),
         t.def ? h("p", { class: "def" }, t.def, t.example ? ` “${t.example}”` : "") : null,
-        dotPlot({ ids, get: s => res.systems[s].categories[String(c.id)], run, bench, lo, hi, method: accMethod, groups: false, title: `${b.name}, ${c.name}` })));
+        dotPlot({ ids, get: s => res.systems[s].categories[String(c.id)], run, bench, lo, hi, method: meth, groups: false, title: `${b.name}, ${c.name}` })));
     }
-    const sub = h("div", { class: "sub" }, h("h4", {}, b.category_ids === false ? "By question type" : "By question category", h("span", { class: "muted", text: equal ? ` · ${num(ns[0])} questions each, so one question moves a score by ${+(100 / ns[0]).toFixed(1)} points` : "" })));
+    const sub = h("div", { class: "sub" }, h("h4", {}, beam ? "By ability" : b.category_ids === false ? "By question type" : "By question category", h("span", { class: "muted", text: equal ? ` · ${num(ns[0])} questions each, so one question moves a score by ${beam ? "up to " : ""}${+(100 / ns[0]).toFixed(1)} points` : "" })));
     if (first.abstention) sub.append(h("p", { class: "howto", text: `${b.abstention || ""} ${num(first.abstention.n)} of the ${num(first.overall.n)} questions here are abstention questions.` }));
     sub.append(grid);
     if (b.note) sub.append(h("p", { class: "howto", text: b.note }));
     panel.append(sub);
   }
-  panel.append(h("p", { class: "howto", text: `How to read: the mark is the share of questions graded correct; the line is its 95% Wilson interval, the range of accuracies consistent with this many answers when questions are treated as independent. It covers one system's score on its own, not the variation from building a store again (Methods › Run-to-run variation), and it does not compare two systems; the paired differences below do.${bench === "locomo" ? " On LoCoMo the questions of one conversation share a store, so these intervals overstate precision; the paired differences use the conversation-level interval and test." : ""}` }));
+  if (beam) panel.append(h("p", { class: "howto", text: `How to read: the mark is the mean score out of 100 (shown as a percentage of the maximum): each question scores the mean of its rubric items (1, 0.5 or 0; event ordering: how well the answer's order matches), averaged per ability over the ${convs.length} conversations; the overall is the mean of the ten abilities (BEAM's authors report the abilities; their mean is the usual single figure). The line is its 95% cluster-robust t interval over the conversations: each conversation is one store, so its questions are not independent. It covers one system's score on its own, not the variation from building a store again, and it does not compare two systems; the paired differences below do.` }));
+  else panel.append(h("p", { class: "howto", text: `How to read: the mark is the share of questions graded correct; the line is its 95% Wilson interval, the range of accuracies consistent with this many answers when questions are treated as independent. It covers one system's score on its own, not the variation from building a store again (Methods › Run-to-run variation), and it does not compare two systems; the paired differences below do.${bench === "locomo" ? " On LoCoMo the questions of one conversation share a store, so these intervals overstate precision; the paired differences use the conversation-level interval and test." : ""}` }));
   const diff = diffBlock(run, res, bench);
   if (diff) panel.append(diff);
   /* tables */
@@ -656,7 +662,8 @@ function accuracyView(run, res, bench) {
   const head = [["System"], ["Overall", 1], ...b.categories.map(c => [b.category_ids === false ? c.name : `${c.name} (${c.id})`, 1]), ...(chars ? [["Characters per question", 1]] : []), ...(f1col ? [["Token F1", 1]] : [])];
   const rows = ids.map(s => { const v = res.systems[s]; return h("tr", {}, nameTd(s, run), cellTd(v.overall), ...b.categories.map(c => cellTd(v.categories[String(c.id)])),
     ...(chars ? [h("td", { class: "n", text: num(v.chars) })] : []), ...(f1col ? [h("td", { class: "n", text: v.overall.f1?.toFixed(3) ?? "–" })] : [])); });
-  panel.append(details("Table of these numbers", table(head, rows, "Each cell: share graded correct; beneath it, graded correct / asked, then the 95% Wilson interval."),
+  panel.append(details("Table of these numbers", table(head, rows, beam ? "Each cell: mean score out of 100; beneath it, the number of questions, then the 95% cluster-robust t interval over conversations."
+    : "Each cell: share graded correct; beneath it, graded correct / asked, then the 95% Wilson interval."),
     ids.some(s => res.systems[s].unjudged) ? h("p", { class: "howto", text: `Unjudged answers (counted as not correct): ${ids.filter(s => res.systems[s].unjudged).map(s => `${name(s)} ${res.systems[s].unjudged}`).join(", ")}.` }) : null));
   const pt = pairedTable(run, res, bench);
   if (pt) panel.append(pt);
@@ -908,7 +915,7 @@ function provenanceHM(run, res) {
     table([["System"], ["Result runs (results/halumem/…)"], ["Precision sample", 1]], runRows));
 }
 
-for (const id of ["locomo", "longmemeval", "halumem"]) benchSection(id);
+for (const id of BENCHES) benchSection(id);
 
 /* ---------------------------------------------------------------- published figures */
 (function published() {
@@ -943,10 +950,12 @@ for (const id of ["locomo", "longmemeval", "halumem"]) benchSection(id);
     locomo: (res, m) => { const G = m.clustering.conversations, s = m.significance || {};
       return `Clustering unit: the conversation (${G}). The questions of a conversation share one store and one ingest, so they are not independent; the Wilson intervals and the McNemar p treat questions as independent and overstate precision. Paired test: an exact two-sided sign-flip test over the ${G} conversations (all ${num(2 ** G)} ways of flipping the signs of the per-conversation differences in questions graded correct), Holm-adjusted over the pairs of each view; its p is at least 2/${num(2 ** G)} (${pval(s.min_attainable_p)}), so ${pval(s.min_attainable_p_holm)} after Holm over the ${res.paired.length} pairs of the 6,000-character view. Interval for a difference: a bootstrap over the conversations, unadjusted; it can disagree with the sign-flip test.`; },
     longmemeval: (res, m) => `Clustering unit: the question. Each question is its own store (one ingest per question), so questions are treated as independent. Paired test: exact McNemar, Holm-adjusted over all ${m.holm_family?.tests ?? res.paired.length} pairs of complete systems in the view, variants included. Interval for a difference: a paired bootstrap over questions, unadjusted.`,
+    beam: (res, m) => { const G = m.clustering.conversations, s = m.significance || {};
+      return `Clustering unit: the conversation (${G}). A conversation's 20 questions are answered from one store built by one ingest, so they are not independent. Scores: the mean of graded rubric items (event ordering: the normalised Kendall tau), not a share of questions, so the interval is a 95% cluster-robust t interval over the conversations (${G - 1} degrees of freedom), not a Wilson interval. Paired test: an exact sign-flip test over the conversations, Holm-adjusted over all ${res.paired.length} pairs; with ${G} conversations a sign-flip p is at least 2/${num(2 ** G)}. Interval for a difference: cluster-robust t, unadjusted.${m.skipped_conversations ? ` Conversations ${m.skipped_conversations.ids.join(" and ")} are left out for every system (${m.skipped_conversations.why}).` : ""}`; },
     halumem: (res, m) => { const U = m.clustering.users, nOut = new Set(res.paired.map(p => p.outcome)).size, nPairs = new Set(res.paired.map(p => `${p.a}|${p.b}`)).size;
       return `Clustering unit: the user (${U}). A user's questions, updates and memory points all come from one store built over that user's sessions, so items within a user are not independent. Rates: a percentile bootstrap over users (10,000 resamples), unadjusted. Paired test: an exact two-sided sign-flip test over the ${U} users, Holm-adjusted over all ${res.paired.length} tests (${plural(nPairs, "system pair", "system pairs")} × ${nOut} outcomes); its p is at least 2/2^${U} (${m.significance?.min_attainable_p != null ? m.significance.min_attainable_p.toPrecision(3) : (2 / 2 ** U).toPrecision(3)}). Interval for a difference: a paired bootstrap over users, unadjusted.`; },
   };
-  for (const [bench, run] of [["locomo", "locomo-eq6000-2026-10-04"], ["longmemeval", "longmemeval-lme120-2026-10-08"], ["halumem", hmRun?.id]]) {
+  for (const [bench, run] of BENCHES.map(b => [b, headlineRun(b)?.id])) {
     const res = DATA.results[run], m = res?.meta; if (!m?.clustering) continue;
     stat.append(h("li", {}, h("b", { text: `${BENCH[bench].name}. ` }), PLAIN[bench](res, m)));
   }

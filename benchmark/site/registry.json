@@ -1,7 +1,7 @@
 {
  "title": "smbench",
  "summary": "Each memory system stores the same long conversations. For each question, the system's own search returns what it holds; a fixed language model answers from those memories, and a second model grades the answer against the gold answer. In the main views every system gets the same answer model, the same prompt, the same grader and the same amount of retrieved text; full context, shown for reference on LoCoMo, gets the whole conversation instead. This page shows the measurements and how they were made. Data collection is still going on, so the page draws no conclusions.",
- "updated": "2026-10-20",
+ "updated": "2026-10-23",
  "status": [
   {
    "benchmark": "locomo",
@@ -14,6 +14,10 @@
   {
    "benchmark": "halumem",
    "text": "In progress; results are not yet on this page."
+  },
+  {
+   "benchmark": "beam",
+   "text": "Complete: 18 of 20 conversations (360 questions) for every system."
   },
   {
    "benchmark": "selective",
@@ -371,6 +375,59 @@
    "note": ""
   },
   {
+   "id": "beam",
+   "name": "BEAM",
+   "kind": "Efficacy",
+   "status": "complete",
+   "measures": "Long conversations between a user and an assistant (the 100K tier; here 326,000 to 901,000 characters over 3–5 sessions each) on many topics: writing and learning, recommendations, maths, philosophy, lifestyle, legal matters, coding, emotional support. Each has 20 probing questions, two for each of ten memory abilities, and is one store. 18 of the 20 conversations are scored (D133).",
+   "dataset": "BEAM 100K tier (CC BY-SA 4.0)",
+   "url": "https://github.com/mohammadtavakoli78/BEAM",
+   "categories": [
+    {
+     "id": "abstention",
+     "name": "Abstention"
+    },
+    {
+     "id": "contradiction_resolution",
+     "name": "Contradiction resolution"
+    },
+    {
+     "id": "event_ordering",
+     "name": "Event ordering"
+    },
+    {
+     "id": "information_extraction",
+     "name": "Information extraction"
+    },
+    {
+     "id": "instruction_following",
+     "name": "Instruction following"
+    },
+    {
+     "id": "knowledge_update",
+     "name": "Knowledge update"
+    },
+    {
+     "id": "multi_session_reasoning",
+     "name": "Multi-session reasoning"
+    },
+    {
+     "id": "preference_following",
+     "name": "Preference following"
+    },
+    {
+     "id": "summarization",
+     "name": "Summarisation"
+    },
+    {
+     "id": "temporal_reasoning",
+     "name": "Temporal reasoning"
+    }
+   ],
+   "category_ids": false,
+   "note": "The overall is the unweighted mean of the ten ability scores, each the mean over conversations (BEAM's authors report the ten abilities; their mean is the single figure BEAM results are quoted as); with two questions per ability in every conversation it equals the mean over all 360 questions. A question's score is the mean of its rubric items, each graded 1, 0.5 or 0 by the judge; event ordering is scored by the normalised Kendall tau between the reference order and the answer's."
+  },
+  {
    "id": "selective",
    "name": "Selective memory",
    "kind": "Our benchmark (for publication)",
@@ -691,6 +748,10 @@
  ],
  "change_log": [
   {
+   "date": "2026-10-23",
+   "text": "BEAM added: the 100K tier for every system, 18 of its 20 conversations (360 questions; conversations 1 and 2 left out for every system, D133), graded as its authors grade, with intervals and tests clustered by conversation; sessions too long for the answer model's context recorded as failed (OpenViking 5, of which one fitted but left no room for the reply; Mem0 3; D141) (D148)."
+  },
+  {
    "date": "2026-10-20",
    "text": "LongMemEval: the fourth draw (110 questions, seed 3) added for every system: 230 questions in all, not balanced by type (30 single-session-preference, 40 of each other type), so the overall share weights each question equally rather than each type. The 17 question–system pairs damaged by the model endpoint's outage on 2026-10-11 were redone in fresh stores; OpenViking's first summary pass is void. The 120-question view stays (D118, D119, D142)."
   },
@@ -856,6 +917,11 @@
     "benchmark": "halumem",
     "state": "complete",
     "text": "3,467 questions, 20 users; 8 systems and 2 variants"
+   },
+   {
+    "benchmark": "beam",
+    "state": "complete",
+    "text": "18 of 20 conversations (360 questions), 8 systems"
    },
    {
     "benchmark": "selective",
@@ -1216,6 +1282,101 @@
      ]
     ],
     "views_intro": "HaluMem scores three stages separately; this page shows each with its own measures and no combined score. Intervals are 95% percentile bootstraps over the 20 users, because a user's items all come from one store."
+   },
+   "beam": {
+    "plain": "Long conversations between a user and an assistant on many topics, from writing help to legal questions, with questions that test ten memory abilities, from recalling a detail to keeping to an earlier instruction.",
+    "example": {
+     "context": [
+      [
+       "Session of 2024-03-15 · user",
+       "… I have a deadline of April 1, 2024, for the first sprint, which covers the basic layout and navigation of my single-page portfolio website …"
+      ],
+      [
+       "Same session, later · user",
+       "… I'm trying to update my project timeline to reflect the new sprint deadline of April 5, 2024 …"
+      ]
+     ],
+     "question": "What is the deadline for completing the first sprint focused on the basic layout and navigation?",
+     "gold": "April 5, 2024"
+    },
+    "facts": [
+     "BEAM, 100K tier: 20 conversations of 3–5 sessions (326,000–901,000 characters here)",
+     "20 questions per conversation, two per ability",
+     "18 conversations here (1 and 2 left out, D133): 360 questions"
+    ],
+    "credit": "Example from BEAM (Tavakoli et al., 2025; CC BY-SA 4.0), conversation 3, a knowledge-update question.",
+    "category_text": {
+     "abstention": {
+      "def": "Withholding an answer when the history does not hold it."
+     },
+     "contradiction_resolution": {
+      "def": "Noticing and reconciling statements that contradict each other far apart in the conversation."
+     },
+     "event_ordering": {
+      "def": "Reconstructing the order in which things happened or changed; scored by how well the order matches (Kendall tau)."
+     },
+     "information_extraction": {
+      "def": "Recalling entities and factual details from a long history."
+     },
+     "instruction_following": {
+      "def": "Keeping to constraints the user set earlier."
+     },
+     "knowledge_update": {
+      "def": "Using the latest value of a fact that changed."
+     },
+     "multi_session_reasoning": {
+      "def": "Combining evidence from separate, non-adjacent parts of the conversation."
+     },
+     "preference_following": {
+      "def": "Adapting the answer to the user's preferences as they change."
+     },
+     "summarization": {
+      "def": "Summarising what the conversation covered."
+     },
+     "temporal_reasoning": {
+      "def": "Reasoning about dates and time relations, stated or implied."
+     }
+    },
+    "settings": [
+     [
+      "questions",
+      "360: 18 of 20 conversations × 20"
+     ],
+     [
+      "overall",
+      "mean of the ten ability scores (the authors report the abilities; this is their usual single figure)"
+     ],
+     [
+      "scoring",
+      "each rubric item 1 · 0.5 · 0 (question hidden from the judge, as the authors' pinned scorer); event ordering: Kendall tau"
+     ],
+     [
+      "store",
+      "one per conversation"
+     ],
+     [
+      "retrieval",
+      "50 items cut to 6,000 characters"
+     ],
+     [
+      "answer · judge",
+      "gpt-oss-120b · nemotron-3-ultra"
+     ],
+     [
+      "interval",
+      "95% cluster-robust t over the 18 conversations"
+     ],
+     [
+      "clustering unit",
+      "conversation"
+     ],
+     [
+      "extraction limit",
+      "32,000 output tokens for Mem0, OpenViking and EverOS (8,000 on the other benchmarks; D115)"
+     ]
+    ],
+    "reference": "rag-rerank",
+    "views_intro": "Mean score per ability, out of 100. Each conversation is one store, so its 20 questions are not independent; intervals and tests work on per-conversation values."
    }
   },
   "runs": {
@@ -1472,6 +1633,35 @@
     "tokens": "-",
     "answered": "2026-10-07 to 2026-10-11 (rag and Mem0 from 2026-10-07; OpenViking, Hindsight, EverOS and FALDA from 2026-10-08; FALDA's science profile from 2026-10-09; rag-rerank and OpenViking's summary rendering from 2026-10-10); rag-plus 2026-10-18 (its re-run)",
     "notice": "Final report: every configuration over all 20 users and 3,467 questions. rag-plus from its re-run after the fix to its turn index (its first run, whose search found nothing for 1,293 questions, is void)."
+   },
+   {
+    "id": "beam100k-2026-10-20",
+    "benchmark": "beam",
+    "date": "2026-10-20",
+    "kind": "100K tier, 18 conversations, 6,000 characters",
+    "headline": true,
+    "report": "reports/beam100k-2026-10-20.json",
+    "format": "beam",
+    "group": "Main",
+    "short": "18 conversations",
+    "title": "BEAM: mean score per ability, 18 conversations, 6,000 characters of retrieved text per system",
+    "expected": [
+     "hindsight",
+     "mem0",
+     "openviking",
+     "everos",
+     "falda",
+     "rag-plus",
+     "rag-rerank",
+     "rag"
+    ],
+    "scope": "18 conversations of the 100K tier, 360 questions; each conversation one store, its sessions ingested in order, then its 20 questions answered from 50 retrieved items cut to 6,000 characters, dated to the question (Hindsight's search also gets the date). Graded as BEAM's authors grade (each rubric item 1, 0.5 or 0; event ordering by Kendall tau), with the question hidden from the judge as in their pinned scorer. Intervals and paired tests are clustered by conversation (18), with the cluster-robust t interval; Holm adjustment over all 28 pairs.",
+    "wall_time": "-",
+    "requests": null,
+    "failed": null,
+    "tokens": "-",
+    "answered": "2026-10-18 to 2026-10-20 (the rag baselines on 2026-10-18; the memory systems through 2026-10-20, paused while the model endpoint was down)",
+    "notice": "Conversations 1 and 2 are left out for every system: Argonne's firewall blocks requests carrying their content (D133). Sessions too long for the answer model's context (65,536 tokens) could not be processed by systems that send a session whole and were recorded as failed: OpenViking 5 of the 84 sessions (4 refused as too long, 1 that fitted but left no room for the reply), Mem0 3 (refused as too long); the systems were scored with what they stored (D141)."
    }
   ],
   "report_notes": {
@@ -1496,10 +1686,11 @@
    "reports/longmemeval-lme60-2026-10-09.json": "replaces longmemeval-lme60-2026-10-07.json: FALDA's re-asked 9ee3ecd6 (29/60 unchanged), OpenViking's summary rendering as a variant, Holm over 45 pairs (D109)",
    "reports/halumem-interim-2026-10-09.json": "rag, Mem0 and OpenViking; superseded by the final report (2026-10-11), which adds the other systems with those three unchanged",
    "reports/longmemeval-lme230-2026-10-20.json": "the 120-question pool with the fourth draw (110 questions) added: 30 single-session-preference and 40 of each other type (D142)",
-   "reports/halumem-final-2026-10-20.json": "replaces halumem-final-2026-10-11.json: rag-plus's re-run added; Holm over 405 tests (D142)"
+   "reports/halumem-final-2026-10-20.json": "replaces halumem-final-2026-10-11.json: rag-plus's re-run added; Holm over 405 tests (D142)",
+   "reports/beam100k-2026-10-20.json": "every system over 18 conversations; failed sessions and the two left-out conversations recorded (D147)"
   },
   "how_it_works": {
-   "intro": "The same five steps for every system on LoCoMo and LongMemEval; HaluMem adds per-session checks (see its section).",
+   "intro": "The same five steps for every system on LoCoMo, LongMemEval and BEAM; HaluMem adds per-session checks (see its section).",
    "steps": [
     [
      "Store",
@@ -1519,7 +1710,7 @@
     ],
     [
      "Grade",
-     "A second model, nemotron-3-ultra, marks each answer correct or wrong against the gold answer (LongMemEval and HaluMem: their authors' grading prompts)."
+     "A second model, nemotron-3-ultra, grades each answer against the gold answer: correct or wrong (LongMemEval and HaluMem: their authors' grading prompts), or on BEAM each item of the question's rubric 1, 0.5 or 0 (its authors' prompt)."
     ]
    ],
    "labels_title": "How memories are shown to the answer model",
@@ -1536,7 +1727,7 @@
    "labels_text": "Two of the memories handed to the answer model for the LoCoMo question “When did Caroline go to the LGBTQ support group?” in the 6,000-character view. said: the date of the session the memory came from. event: when the thing happened, shown only where the system works it out. The labels count toward the character budget, except in the 5,000-character view.",
    "same": "the conversations and their order; the model used inside every system that uses one; the embedding model; the answer model and its prompt; the amount of retrieved text in the main views (6,000 characters); the grader.",
    "differs": "what each system stores (facts, episodes, files, raw turns) and how it searches.",
-   "exceptions": "Hindsight's search receives the question's date on LongMemEval and the session's end on HaluMem (no other system's search takes one), so a LongMemEval run with the date withheld is shown as a variant; FALDA is searched through its own /recall, which returns its own 6,000-character mix and ignores the requested number of items; in the LoCoMo budget views EverOS's stored 20-item lists are cut instead of a fresh 50-item search; full context has no search and runs on LoCoMo only."
+   "exceptions": "Hindsight's search receives the question's date on LongMemEval and BEAM and the session's end on HaluMem (no other system's search takes one), so a LongMemEval run with the date withheld is shown as a variant; FALDA is searched through its own /recall, which returns its own 6,000-character mix and ignores the requested number of items; in the LoCoMo budget views EverOS's stored 20-item lists are cut instead of a fresh 50-item search; full context has no search and runs on LoCoMo only."
   },
   "conditions": [
    {
@@ -1580,7 +1771,7 @@
    {
     "system": "mem0",
     "benchmark": "all",
-    "text": "Open-source mem0ai with its NLP extra (spaCy). Extraction output limit raised from 2,000 to 8,000 tokens (the default cut extractions off on full sessions); memories dated to their session, not the day of the run.",
+    "text": "Open-source mem0ai with its NLP extra (spaCy). Extraction output limit raised from 2,000 to 8,000 tokens (the default cut extractions off on full sessions), and to 32,000 on BEAM (D115); memories dated to their session, not the day of the run.",
     "scope": "every run since 2026-10-04",
     "ref": "D9"
    },
@@ -1729,6 +1920,34 @@
     "text": "What counts as stored, listed after each session: rag and rag-rerank their stored turns; Mem0 every memory its get_all returns; Hindsight every unit not invalidated (facts and consolidated observations); OpenViking each bullet of its memory files with the file's subject in front, an event as its summary, chat logs left out; EverOS its atomic facts, episodes left out; FALDA its active atoms, scenes and core left out. The variants count as their parents do (OpenViking with events as summaries as OpenViking; FALDA's science profile as FALDA). A memory rewritten by an update counts as extracted again in that session: OpenViking extracted 13,372 over the run and held 12,606 at the end; Mem0's 21,499 and rag's 60,146 extracted equal their final stores.",
     "scope": "every system",
     "ref": "D109"
+   },
+   {
+    "system": "hindsight",
+    "benchmark": "beam",
+    "text": "Its search receives the question's date, as on LongMemEval. beam-10: its finalize report records 1 failed background operation of 13.",
+    "scope": "every BEAM question",
+    "ref": ""
+   },
+   {
+    "system": "openviking",
+    "benchmark": "beam",
+    "text": "5 sessions too long for the model's context were recorded as failed: beam-11 s2, beam-12 s3, beam-18 s1 and beam-20 s4 were refused as longer than it, and beam-10 s2's prompts fitted but left no room for the reply; its stores lack those sessions' memories. Extraction output limit 32,000 tokens on BEAM (D115).",
+    "scope": "5 of 84 sessions",
+    "ref": "D141"
+   },
+   {
+    "system": "mem0",
+    "benchmark": "beam",
+    "text": "3 sessions longer than the model's context were refused and recorded as failed (beam-12 s3, beam-18 s1, beam-20 s4); its stores lack those sessions' memories. Extraction output limit 32,000 tokens on BEAM (D115).",
+    "scope": "3 of 84 sessions",
+    "ref": "D141"
+   },
+   {
+    "system": "everos",
+    "benchmark": "beam",
+    "text": "beam-13 session 5's flush was interrupted by an outage and sent again; beam-17 session 3 was sent again after its add timed out (its session-lock timeout raised from 360 s to 3,600 s). Extraction output limit 32,000 tokens on BEAM (D115).",
+    "scope": "2 of 84 sessions",
+    "ref": "D138, D139"
    }
   ],
   "known_issues": [
@@ -1796,6 +2015,21 @@
     "benchmark": "halumem",
     "text": "At the switch to resumable runs (2026-10-09), Hindsight's 3–14 consolidated observations per shard may go uncredited in one session, and default FALDA's partly distilled atoms for 4 users are credited to the next session (see the conditions).",
     "ref": "D106"
+   },
+   {
+    "benchmark": "beam",
+    "text": "Conversations 1 and 2 are left out for every system: from 2026-10-18 Argonne's firewall blocked requests carrying their content (some conversations include text such as script snippets and shell commands), and the plain-retrieval baselines, which had answered them before, are scored on the same 18.",
+    "ref": "D132, D133"
+   },
+   {
+    "benchmark": "beam",
+    "text": "Sessions longer than the answer model's context (65,536 tokens): systems that send a session whole could not process them, and they were recorded as failed sessions (OpenViking: beam-10 s2, beam-11 s2, beam-12 s3, beam-18 s1, beam-20 s4; Mem0: beam-12 s3, beam-18 s1, beam-20 s4). One OpenViking session's prompt fitted but left no room for the reply.",
+    "ref": "D138, D141, D144"
+   },
+   {
+    "benchmark": "beam",
+    "text": "The model endpoint went down twice during the run (2026-10-18 and 2026-10-19); the runs were stopped within minutes and resumed from their last recorded session. EverOS's flush of one session (beam-13 session 5) was interrupted and sent again; one EverOS add (beam-17 session 3) timed out under the endpoint's slow replies and was sent again after its session-lock timeout was raised.",
+    "ref": "D134, D138, D139"
    }
   ],
   "published": {
@@ -1865,11 +2099,19 @@
    ],
    [
     "Paired difference from a reference",
-    "Each system's share graded correct minus a chosen system's, on the same questions, in points, with the interval the report gives for that pair."
+    "Each system's share graded correct (on BEAM, its mean score) minus a chosen system's, on the same questions, in points, with the interval the report gives for that pair."
    ],
    [
     "Variant",
     "A system run with one setting changed: Hindsight with the question date withheld, FALDA's science profile, OpenViking with events shown as summaries. Drawn as a ring in its parent's colour, directly beneath its parent. A condition on the parent applies to its variants too, unless the condition says otherwise."
+   ],
+   [
+    "Sign-flip test",
+    "The conversation-level paired test (LoCoMo, BEAM). For each conversation, take the difference between the two systems' results on it (LoCoMo: questions graded correct; BEAM: mean score); p is the share of all the ways of flipping the signs of those differences whose total is at least as far from zero as the observed total. With few conversations p has a floor: 2/1,024 (0.00195) with LoCoMo's 10, 2/262,144 (0.0000076) with BEAM's 18."
+   ],
+   [
+    "Cluster-robust t interval",
+    "An interval over clusters rather than items: here the conversation, whose questions share one store, on BEAM. It treats each conversation's mean as one observation (G − 1 degrees of freedom), so it does not overstate precision the way an interval over questions would."
    ]
   ],
   "change_log_edits": [
@@ -1892,7 +2134,11 @@
   ],
   "published_note": "Setup columns are read from each source's setup as recorded in the registry. “not stated”: the source does not state it; “not recorded”: the registry does not record it. A cell marked ≠ differs from this page's protocol; = matches it.",
   "protocol_edits": {
-   "Run-to-run variation": "Three LoCoMo stores were built a second time from scratch and asked the same 1,540 questions at 6,000 characters: Hindsight 70.0% then 71.0%, Mem0 72.4% then 69.9%, rag-plus 72.9% then 72.6%. Questions whose label changed between the two: Hindsight 260 (16.9%), Mem0 255 (16.6%), rag-plus 75 (4.9%; its retrieved lists were the same both times). The largest change in one conversation was 10.5 points (Mem0, conv-48: 151 then 131 of 191 graded correct)."
+   "Run-to-run variation": "Three LoCoMo stores were built a second time from scratch and asked the same 1,540 questions at 6,000 characters: Hindsight 70.0% then 71.0%, Mem0 72.4% then 69.9%, rag-plus 72.9% then 72.6%. Questions whose label changed between the two: Hindsight 260 (16.9%), Mem0 255 (16.6%), rag-plus 75 (4.9%; its retrieved lists were the same both times). The largest change in one conversation was 10.5 points (Mem0, conv-48: 151 then 131 of 191 graded correct).",
+   "Grader (judge)": "nemotron-3-ultra (ALCF Minerva). It marks each answer correct or wrong against the gold answer; an unreadable verdict counts as wrong. LongMemEval uses its official grading prompt for each question type. BEAM: each item of the question's rubric graded 1, 0.5 or 0 with BEAM's authors' prompt, the question hidden from the judge as in their pinned scorer; event-ordering answers are also aligned with the reference by the authors' binary classifier and scored by Kendall tau.",
+   "Answer prompt": "One prompt per benchmark, shared by every system (benchmark/src/smbench/locomo/prompts.py, longmemeval/prompts.py, beam/prompts.py).",
+   "Accuracy and intervals": "Accuracy is the share of questions graded correct, with a 95% Wilson interval. Percentages are computed from the number of questions graded correct and the number asked, and rounded once. The Wilson interval treats questions as independent. On LoCoMo the questions of one conversation share a store and an ingest, so its Wilson intervals overstate precision; the conversation-level tests are in the paired tables. On LongMemEval each question has its own store. BEAM: a score, the mean of graded items (0 to 1, shown out of 100), with a 95% cluster-robust t interval over the 18 conversations, since a conversation's 20 questions share a store.",
+   "Paired comparisons": "Every system in a view answers the same questions, so each pair is compared question by question. Question level, for reference: the exact McNemar test on the questions where exactly one of the two was graded correct; it treats questions as independent. LoCoMo, conversation level: the exact sign-flip test over the 10 conversations, Holm-adjusted over the pairs in the view. With 10 conversations a pair's sign-flip p is at least 2/1024 (0.00195), so the smallest Holm-adjusted p a view can show is that times its number of pairs: 0.070 for 36 pairs, 0.041 for 21. Each view's Holm family is the set of pairs in that view, so one pair can show different Holm values in different views. LoCoMo's 95% interval for the difference resamples whole conversations (bootstrap over the 10 conversations); the reports also hold a cluster-robust t interval on 9 degrees of freedom and a ±3-point equivalence test (TOST), not shown here. LongMemEval: each question has its own store, so questions are treated as independent: exact McNemar, Holm-adjusted over all pairs of complete systems in the view, variants included, and a paired bootstrap over questions for the interval (unadjusted). Every interval assumes a single store per system and leaves out the variation from building it again (see Run-to-run variation). BEAM, conversation level: the exact sign-flip test over the 18 conversations, Holm-adjusted over the 28 pairs in the view, and a cluster-robust t interval over conversations for the difference (unadjusted)."
   }
  }
 }

@@ -125,6 +125,8 @@ def normalise(run: dict, benchmark: dict, variants: list[dict] | None = None, or
             ids[key] = sid
         systems = {ids[k]: (v["scores"], v.get("per_conversation") or {}) for k, v in report["systems"].items()}
         raw_paired = report.get("paired")
+    elif run["format"] == "beam":
+        return normalise_beam(report, run, variants, rank)
     elif run["format"] == "pilot":
         ids = {sid: sid for sid in ("hindsight", "mem0") if sid in report}
         systems = {sid: (report[sid]["scores"], {}) for sid in ids}
@@ -142,6 +144,37 @@ def normalise(run: dict, benchmark: dict, variants: list[dict] | None = None, or
                     "abstention": _score(scores["abstention"]) if "abstention" in scores else None}    # LongMemEval: within the types
     n_default = next(iter(out.values()))["overall"]["n"] if out else None
     return {"systems": out, "order": sorted(out, key=lambda s: (rank(s), s)), "paired": pairs(raw_paired, lambda x: ids.get(x) or system_id(x, variants), rank, n_default)}
+
+
+def _beam_cell(v: dict | float | None, n: int | None) -> dict | None:
+    """A BEAM score (a mean of graded items, 0 to 1) in percent with its 95% cluster-robust t interval over
+    conversations; never a count, so no Wilson interval."""
+    if v is None:
+        return None
+    if not isinstance(v, dict):
+        return {"k": None, "n": n, "pct": pct(v), "ci": None, "f1": None}
+    ci = v.get("ci95_cluster_t")
+    return {"k": None, "n": n, "pct": pct(v["score"]), "ci": [pct(ci[0]), pct(ci[1])] if ci else None, "f1": None}
+
+
+def normalise_beam(report: dict, run: dict, variants: list[dict], rank) -> dict:
+    """A BEAM report (`smbench.beam.aggregate`): per system the overall and the ten abilities as the authors score
+    them, with conversation-clustered intervals, and the per-conversation overall; the paired tests with the
+    cluster-robust t interval (the analysis plan's primary for few clusters, O5) and the conversation sign-flip test."""
+    ids = {key: system_id(key, variants) for key in report["systems"]}
+    convs = report.get("conversations") or []
+    per_ability = max(1, report.get("questions", 0) // max(1, len(convs)) // 10) * len(convs)   # 2 a conversation
+    out = {}
+    for key, s in report["systems"].items():
+        out[ids[key]] = {"overall": _beam_cell(s["overall"], s.get("questions")),
+                         "categories": {a: _beam_cell(v, per_ability) for a, v in s["abilities"].items()},
+                         "per_conversation": {cv: _beam_cell(v, 20) for cv, v in (s["overall"].get("per_conversation") or {}).items()},
+                         "abstention": None}
+    raw = [{**e, "diff_ci95": e.get("diff_ci95_cluster_t"), "diff_ci95_method": "cluster-robust t over conversations (G − 1 df)",
+            "convs_first_better": e.get("convs_first_higher"), "convs_second_better": e.get("convs_second_higher"), "n": None}
+           for e in report.get("paired") or []]
+    return {"systems": out, "order": sorted(out, key=lambda x: (rank(x), x)),
+            "paired": pairs(raw, lambda x: ids.get(x) or system_id(x, variants), rank, None)}
 
 
 def axes(registry: dict, results: dict) -> dict[str, list[float]]:
@@ -311,6 +344,18 @@ def normalise_v2(run: dict, benchmark: dict, variants: list[dict], order: dict[s
         return normalise_halumem(run, variants, order)
     res = normalise(run, benchmark, variants, order)
     res["format"], res["meta"] = run["format"], {}
+    if run["format"] == "beam":
+        report = json.loads((ROOT / run["report"]).read_text())
+        for key, v in report["systems"].items():
+            s = res["systems"][system_id(key, variants)]
+            s["chars"], s["runs"], s["missing"] = v.get("retrieved_chars_mean"), report["runs"].get(key, []), v.get("missing") or []
+            s["unjudged"] = v.get("unjudged_items") or 0
+            s["failed_sessions"] = (report.get("failed_sessions") or {}).get("systems", {}).get(key, {})
+        res["meta"] = {k: report[k] for k in ("clustering", "significance", "reference_family", "skipped_conversations",
+                                              "failed_sessions", "budget", "k", "answer_model", "judge", "conversations", "questions")
+                       if k in report}
+        res["meta"]["judge_model"] = report.get("judge")           # the provenance rows read judge_model
+        return res
     if run["format"] != "aggregate":
         return res
     report = json.loads((ROOT / run["report"]).read_text())

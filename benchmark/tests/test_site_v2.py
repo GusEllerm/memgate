@@ -124,7 +124,7 @@ def test_no_claim_words_outside_the_glossary(html):
 
 def aggregate_cells(data):
     for rid, res in data["results"].items():
-        if res["format"] == "halumem":
+        if res["format"] in ("halumem", "beam"):          # BEAM's are scores, not counts (its own test)
             continue
         for s in res["systems"].values():
             yield from [s["overall"], *s["categories"].values(), *s["per_conversation"].values(), *([s["abstention"]] if s.get("abstention") else [])]
@@ -224,7 +224,7 @@ def test_halumem_by_user_values_render_for_each_scored_system(built, data):
 
 def test_halumem_has_no_combined_score_and_no_f1(data):
     template = TEMPLATE_V2.read_text()
-    halumem_js = template[template.index("/* ---------------------------------------------------------------- HaluMem"):template.index("for (const id of [\"locomo\"")]
+    halumem_js = template[template.index("/* ---------------------------------------------------------------- HaluMem"):template.index("for (const id of BENCHES) benchSection(id);")]
     assert not re.search(r"f1|F1|composite|combined score", halumem_js.replace("f1(", ""))
     keys = lambda o: [k for k, v in o.items() for k in [k, *keys(v)]] if isinstance(o, dict) else [k for v in o for k in keys(v)] if isinstance(o, list) else []  # noqa: E731
     assert not [k for k in keys(data["results"][HALUMEM]) if "f1" in k.lower() or "composite" in k.lower()]
@@ -420,7 +420,8 @@ def test_overlay_copy_has_no_report_field_names(data):
 def test_no_report_field_names_in_the_visible_copy(built):
     """The reports' own wording (with names like conv_signflip_p_holm) appears only in the row labelled as raw text."""
     raw_rows = 0
-    for view in ("", "locomo-budgets", "locomo-rep2-2026-10-05", "locomo-labels-2026-10-04", "locomo-pilot-2026-09-28", "longmemeval-lme60-2026-10-07"):
+    for view in ("", "locomo-budgets", "locomo-rep2-2026-10-05", "locomo-labels-2026-10-04", "locomo-pilot-2026-09-28", "longmemeval-lme60-2026-10-07",
+                 "beam100k-2026-10-20"):
         dom = render(built, view)
         assert RAW.findall(visible(dom)) == [], view
         raw_rows += dom.count("The report's own wording (raw text")
@@ -470,3 +471,22 @@ def test_longmemeval_230_leads_and_halumem_has_rag_plus(data):
     assert set(data["results"]["longmemeval-lme230-2026-10-20"]["systems"]) == set(rep["systems"])
     assert any(r["id"] == "longmemeval-lme120-2026-10-08" and not r.get("headline") for r in data["runs"])
     assert "rag-plus" in data["results"][HALUMEM]["systems"]
+
+
+def test_beam_view_is_scores_with_cluster_intervals_not_counts(data):
+    """BEAM (D148): its scores are means of graded items, shown out of 100 with the report's cluster-robust t interval
+    over conversations, never as a count with a Wilson interval; every system complete over the 18 conversations;
+    the paired tests carry the conversation sign-flip p and no McNemar."""
+    rep = report("beam100k-2026-10-20.json")
+    res = data["results"]["beam100k-2026-10-20"]
+    assert res["format"] == "beam" and set(res["systems"]) == set(rep["systems"])
+    for sid, s in rep["systems"].items():
+        o = res["systems"][sid]["overall"]
+        assert o["k"] is None and o["n"] == 360 and o["pct"] == round(100 * s["overall"]["score"], 1)
+        assert o["ci"] == [round(100 * x, 1) for x in s["overall"]["ci95_cluster_t"]]
+        for a, v in s["abilities"].items():
+            assert res["systems"][sid]["categories"][a]["pct"] == round(100 * v["score"], 1)
+    assert len(res["paired"]) == len(rep["paired"]) == 28
+    assert all(p["p"] is None and p["p_cluster"] is not None and p["conversations"] == 18 for p in res["paired"])
+    assert res["meta"]["skipped_conversations"]["ids"] == ["1", "2"]
+    assert next(s for s in data["status"] if s["benchmark"] == "beam")["state"] == "complete"
