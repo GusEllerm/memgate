@@ -1,0 +1,638 @@
+{
+ "date": "2026-10-23",
+ "seed": 1,
+ "machine": {
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.12.11",
+  "memgate": "0.4.0",
+  "asyncpg": "0.31.0"
+ },
+ "k": 50,
+ "ef_search": 200,
+ "max_scan_tuples": 4000,
+ "pool": 8,
+ "shared_bank": "speed-filter-b",
+ "label_sets": 1000,
+ "partitions": {
+  "made": 1000,
+  "seconds_each": {
+   "n": 1000,
+   "median_ms": 16.04,
+   "p95_ms": 28.07,
+   "max_ms": 465.37
+  },
+  "world_units_per_partition": {
+   "pairs": 1000,
+   "mean": 55.91,
+   "median": 26.0,
+   "p90": 91,
+   "p95": 157,
+   "p99": 560,
+   "max": 3708,
+   "zero_share": 0.0
+  }
+ },
+ "vector": [
+  {
+   "label_sets": 1,
+   "queries": 100,
+   "queries_per_recall": {
+    "single": 1,
+    "fanout": 1
+   },
+   "matching_world_units_mean": 47.5,
+   "single_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "fanout_serial_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "fanout_parallel_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "latency": {
+    "exact": {
+     "n": 100,
+     "median_ms": 23.94,
+     "p95_ms": 32.92,
+     "max_ms": 39.76
+    },
+    "single": {
+     "n": 100,
+     "median_ms": 0.84,
+     "p95_ms": 2.66,
+     "max_ms": 11.02
+    },
+    "fanout_serial": {
+     "n": 100,
+     "median_ms": 0.61,
+     "p95_ms": 1.77,
+     "max_ms": 5.86
+    },
+    "fanout_parallel": {
+     "n": 100,
+     "median_ms": 0.62,
+     "p95_ms": 3.07,
+     "max_ms": 4.36
+    }
+   },
+   "plans_first_query": {
+    "single": {
+     "planning_ms": 0.102,
+     "execution_ms": 0.242,
+     "nodes": [
+      "Limit",
+      "Sort",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan (idx_memory_units_tags)"
+     ]
+    },
+    "partition": {
+     "planning_ms": 0.136,
+     "execution_ms": 0.017,
+     "nodes": [
+      "Limit",
+      "Sort",
+      "Seq Scan"
+     ]
+    }
+   },
+   "load_avg_1m": [
+    8.1,
+    8.1
+   ]
+  },
+  {
+   "label_sets": 2,
+   "queries": 100,
+   "queries_per_recall": {
+    "single": 1,
+    "fanout": 2
+   },
+   "matching_world_units_mean": 124.2,
+   "single_recall_at_50": {
+    "mean": 0.9984,
+    "min": 0.84,
+    "full_share": 0.99
+   },
+   "fanout_serial_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "fanout_parallel_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "latency": {
+    "exact": {
+     "n": 100,
+     "median_ms": 22.36,
+     "p95_ms": 25.67,
+     "max_ms": 29.98
+    },
+    "single": {
+     "n": 100,
+     "median_ms": 0.83,
+     "p95_ms": 2.34,
+     "max_ms": 11.77
+    },
+    "fanout_serial": {
+     "n": 100,
+     "median_ms": 1.04,
+     "p95_ms": 2.11,
+     "max_ms": 2.97
+    },
+    "fanout_parallel": {
+     "n": 100,
+     "median_ms": 0.7,
+     "p95_ms": 1.13,
+     "max_ms": 2.96
+    }
+   },
+   "plans_first_query": {
+    "single": {
+     "planning_ms": 0.101,
+     "execution_ms": 0.586,
+     "nodes": [
+      "Limit",
+      "Sort",
+      "Bitmap Heap Scan",
+      "Bitmap Index Scan (idx_memory_units_tags)"
+     ]
+    },
+    "partition": {
+     "planning_ms": 0.082,
+     "execution_ms": 0.089,
+     "nodes": [
+      "Limit",
+      "Sort",
+      "Seq Scan"
+     ]
+    }
+   },
+   "load_avg_1m": [
+    8.1,
+    7.8
+   ]
+  },
+  {
+   "label_sets": 5,
+   "queries": 100,
+   "queries_per_recall": {
+    "single": 1,
+    "fanout": 5
+   },
+   "matching_world_units_mean": 239.9,
+   "single_recall_at_50": {
+    "mean": 0.9982,
+    "min": 0.82,
+    "full_share": 0.99
+   },
+   "fanout_serial_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "fanout_parallel_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "latency": {
+    "exact": {
+     "n": 100,
+     "median_ms": 25.53,
+     "p95_ms": 30.1,
+     "max_ms": 34.22
+    },
+    "single": {
+     "n": 100,
+     "median_ms": 1.95,
+     "p95_ms": 2.79,
+     "max_ms": 13.69
+    },
+    "fanout_serial": {
+     "n": 100,
+     "median_ms": 2.55,
+     "p95_ms": 3.65,
+     "max_ms": 5.27
+    },
+    "fanout_parallel": {
+     "n": 100,
+     "median_ms": 1.15,
+     "p95_ms": 1.85,
+     "max_ms": 2.28
+    }
+   },
+   "plans_first_query": {
+    "single": {
+     "planning_ms": 0.16,
+     "execution_ms": 1.519,
+     "nodes": [
+      "Limit",
+      "Sort",
+      "Bitmap Heap Scan",
+      "BitmapAnd",
+      "Bitmap Index Scan (idx_memory_units_tags)",
+      "Bitmap Index Scan (idx_memory_units_bank_fact_type)"
+     ]
+    },
+    "partition": {
+     "planning_ms": 0.115,
+     "execution_ms": 0.069,
+     "nodes": [
+      "Limit",
+      "Sort",
+      "Seq Scan"
+     ]
+    }
+   },
+   "load_avg_1m": [
+    7.8,
+    7.8
+   ]
+  },
+  {
+   "label_sets": 10,
+   "queries": 100,
+   "queries_per_recall": {
+    "single": 1,
+    "fanout": 10
+   },
+   "matching_world_units_mean": 484.4,
+   "single_recall_at_50": {
+    "mean": 0.9988,
+    "min": 0.88,
+    "full_share": 0.99
+   },
+   "fanout_serial_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "fanout_parallel_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "latency": {
+    "exact": {
+     "n": 100,
+     "median_ms": 27.97,
+     "p95_ms": 31.32,
+     "max_ms": 36.02
+    },
+    "single": {
+     "n": 100,
+     "median_ms": 2.47,
+     "p95_ms": 3.95,
+     "max_ms": 10.01
+    },
+    "fanout_serial": {
+     "n": 100,
+     "median_ms": 4.89,
+     "p95_ms": 6.75,
+     "max_ms": 7.9
+    },
+    "fanout_parallel": {
+     "n": 100,
+     "median_ms": 2.14,
+     "p95_ms": 2.48,
+     "max_ms": 3.03
+    }
+   },
+   "plans_first_query": {
+    "single": {
+     "planning_ms": 0.099,
+     "execution_ms": 2.617,
+     "nodes": [
+      "Limit",
+      "Sort",
+      "Bitmap Heap Scan",
+      "BitmapAnd",
+      "Bitmap Index Scan (idx_memory_units_tags)",
+      "Bitmap Index Scan (idx_memory_units_bank_fact_type)"
+     ]
+    },
+    "partition": {
+     "planning_ms": 0.017,
+     "execution_ms": 0.152,
+     "nodes": [
+      "Limit",
+      "Sort",
+      "Seq Scan"
+     ]
+    }
+   },
+   "load_avg_1m": [
+    7.8,
+    7.8
+   ]
+  },
+  {
+   "label_sets": 20,
+   "queries": 100,
+   "queries_per_recall": {
+    "single": 1,
+    "fanout": 20
+   },
+   "matching_world_units_mean": 1101.7,
+   "single_recall_at_50": {
+    "mean": 0.9886,
+    "min": 0.7,
+    "full_share": 0.93
+   },
+   "fanout_serial_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "fanout_parallel_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "latency": {
+    "exact": {
+     "n": 100,
+     "median_ms": 35.05,
+     "p95_ms": 40.0,
+     "max_ms": 48.26
+    },
+    "single": {
+     "n": 100,
+     "median_ms": 3.9,
+     "p95_ms": 9.13,
+     "max_ms": 23.97
+    },
+    "fanout_serial": {
+     "n": 100,
+     "median_ms": 8.81,
+     "p95_ms": 10.94,
+     "max_ms": 13.59
+    },
+    "fanout_parallel": {
+     "n": 100,
+     "median_ms": 3.35,
+     "p95_ms": 4.3,
+     "max_ms": 7.52
+    }
+   },
+   "plans_first_query": {
+    "single": {
+     "planning_ms": 0.111,
+     "execution_ms": 3.805,
+     "nodes": [
+      "Limit",
+      "Sort",
+      "Bitmap Heap Scan",
+      "BitmapAnd",
+      "Bitmap Index Scan (idx_memory_units_tags)",
+      "Bitmap Index Scan (idx_memory_units_bank_fact_type)"
+     ]
+    },
+    "partition": {
+     "planning_ms": 0.082,
+     "execution_ms": 0.04,
+     "nodes": [
+      "Limit",
+      "Sort",
+      "Seq Scan"
+     ]
+    }
+   },
+   "load_avg_1m": [
+    7.8,
+    7.5
+   ]
+  },
+  {
+   "label_sets": 50,
+   "queries": 100,
+   "queries_per_recall": {
+    "single": 1,
+    "fanout": 50
+   },
+   "matching_world_units_mean": 2914.0,
+   "single_recall_at_50": {
+    "mean": 0.8946,
+    "min": 0.7,
+    "full_share": 0.09
+   },
+   "fanout_serial_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "fanout_parallel_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "latency": {
+    "exact": {
+     "n": 100,
+     "median_ms": 58.68,
+     "p95_ms": 79.68,
+     "max_ms": 120.05
+    },
+    "single": {
+     "n": 100,
+     "median_ms": 8.22,
+     "p95_ms": 14.15,
+     "max_ms": 30.39
+    },
+    "fanout_serial": {
+     "n": 100,
+     "median_ms": 19.96,
+     "p95_ms": 26.22,
+     "max_ms": 42.28
+    },
+    "fanout_parallel": {
+     "n": 100,
+     "median_ms": 6.9,
+     "p95_ms": 9.64,
+     "max_ms": 15.24
+    }
+   },
+   "plans_first_query": {
+    "single": {
+     "planning_ms": 0.137,
+     "execution_ms": 11.374,
+     "nodes": [
+      "Limit",
+      "Index Scan (idx_mu_emb_worl_5356ada6d98e4b2a)"
+     ]
+    },
+    "partition": {
+     "planning_ms": 0.088,
+     "execution_ms": 0.082,
+     "nodes": [
+      "Limit",
+      "Sort",
+      "Seq Scan"
+     ]
+    }
+   },
+   "load_avg_1m": [
+    7.5,
+    7.4
+   ]
+  },
+  {
+   "label_sets": 100,
+   "queries": 100,
+   "queries_per_recall": {
+    "single": 1,
+    "fanout": 100
+   },
+   "matching_world_units_mean": 5756.0,
+   "single_recall_at_50": {
+    "mean": 0.9416,
+    "min": 0.8,
+    "full_share": 0.23
+   },
+   "fanout_serial_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "fanout_parallel_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "latency": {
+    "exact": {
+     "n": 100,
+     "median_ms": 97.0,
+     "p95_ms": 121.09,
+     "max_ms": 148.91
+    },
+    "single": {
+     "n": 100,
+     "median_ms": 8.43,
+     "p95_ms": 14.27,
+     "max_ms": 54.76
+    },
+    "fanout_serial": {
+     "n": 100,
+     "median_ms": 31.5,
+     "p95_ms": 48.07,
+     "max_ms": 80.35
+    },
+    "fanout_parallel": {
+     "n": 100,
+     "median_ms": 10.91,
+     "p95_ms": 15.75,
+     "max_ms": 18.76
+    }
+   },
+   "plans_first_query": {
+    "single": {
+     "planning_ms": 0.168,
+     "execution_ms": 5.66,
+     "nodes": [
+      "Limit",
+      "Index Scan (idx_mu_emb_worl_5356ada6d98e4b2a)"
+     ]
+    },
+    "partition": {
+     "planning_ms": 0.113,
+     "execution_ms": 0.114,
+     "nodes": [
+      "Limit",
+      "Sort",
+      "Seq Scan"
+     ]
+    }
+   },
+   "load_avg_1m": [
+    7.4,
+    7.8
+   ]
+  },
+  {
+   "label_sets": 200,
+   "queries": 100,
+   "queries_per_recall": {
+    "single": 1,
+    "fanout": 200
+   },
+   "matching_world_units_mean": 11090.5,
+   "single_recall_at_50": {
+    "mean": 0.9548,
+    "min": 0.78,
+    "full_share": 0.28
+   },
+   "fanout_serial_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "fanout_parallel_recall_at_50": {
+    "mean": 1.0,
+    "min": 1.0,
+    "full_share": 1.0
+   },
+   "latency": {
+    "exact": {
+     "n": 100,
+     "median_ms": 166.73,
+     "p95_ms": 216.58,
+     "max_ms": 259.7
+    },
+    "single": {
+     "n": 100,
+     "median_ms": 9.05,
+     "p95_ms": 20.93,
+     "max_ms": 31.87
+    },
+    "fanout_serial": {
+     "n": 100,
+     "median_ms": 69.58,
+     "p95_ms": 117.02,
+     "max_ms": 163.17
+    },
+    "fanout_parallel": {
+     "n": 100,
+     "median_ms": 22.51,
+     "p95_ms": 41.1,
+     "max_ms": 58.36
+    }
+   },
+   "plans_first_query": {
+    "single": {
+     "planning_ms": 0.609,
+     "execution_ms": 6.074,
+     "nodes": [
+      "Limit",
+      "Index Scan (idx_mu_emb_worl_5356ada6d98e4b2a)"
+     ]
+    },
+    "partition": {
+     "planning_ms": 0.025,
+     "execution_ms": 0.018,
+     "nodes": [
+      "Limit",
+      "Sort",
+      "Seq Scan"
+     ]
+    }
+   },
+   "load_avg_1m": [
+    7.8,
+    8.0
+   ]
+  }
+ ]
+}

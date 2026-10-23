@@ -28,6 +28,7 @@ import sys
 import time
 from pathlib import Path
 
+import memgate
 from memgate.labels import LabelSet
 from memgate.policy import Policy
 from memgate.registry import Registry
@@ -154,7 +155,7 @@ def main() -> None:
     from importlib.metadata import version
     report = {"date": time.strftime("%Y-%m-%d"), "seed": args.seed, "repeats": REPEATS,
               "machine": {"platform": platform.platform(), "machine": platform.machine(), "python": sys.version.split()[0],
-                          "cedarpy": version("cedarpy"), "memgate": version("memgate")},
+                          "cedarpy": version("cedarpy"), "memgate": memgate.__version__},
               "sizes": []}
     for size in args.sizes:
         if size not in SHAPES:

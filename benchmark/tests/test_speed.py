@@ -33,3 +33,28 @@ def test_stress_variants_compile_match_exact_and_forbids_apply(tmp_path, monkeyp
             if name in ("baseline", "width=wide", "forbids=10")}
     assert all(r["compiled"] and r["compiled_matches_exact"] for r in rows.values())
     assert rows["forbids=10"]["removed_by_forbids"] > 0
+
+
+def test_fanout_merge_recall_and_readable_counts(tmp_path):
+    """The fan-out stand-in (D149): merging partitions' results keeps the k nearest overall, recall counts a tied copy of
+    an exact result as found, and the partition count is memgate's own allowed_ids for each (agent, location)."""
+    pytest.importorskip("asyncpg")
+    from memgate.policy import Policy
+    from memgate.registry import Registry
+    from smbench.speed.fanout import distribution, merge, readable_counts, recall_at_k
+    parts = [[{"id": "a", "d": 0.5}, {"id": "b", "d": 0.9}], [{"id": "c", "d": 0.1}], []]
+    assert [r["id"] for r in merge(parts, k=2)] == ["c", "a"]
+    exact = [{"id": "c", "d": 0.1}, {"id": "a", "d": 0.5}]
+    assert recall_at_k([{"id": "c", "d": 0.1}, {"id": "a-copy", "d": 0.5}], exact) == 1.0
+    assert recall_at_k([{"id": "c", "d": 0.1}, {"id": "b", "d": 0.9}], exact) == 0.5
+    assert recall_at_k([], []) == 1.0
+    rng = random.Random(1)
+    world = build_world(*SHAPES[1000], rng)
+    reg = Registry(tmp_path / "r.sqlite")
+    for ls in label_sets(world, 300, rng):
+        reg.register(ls)
+    counts = readable_counts(world, reg, random.Random(2), sample=None)
+    assert len(counts) == len(world.agents) * len(world.locations)
+    agent, loc = sorted(world.agents)[0], sorted(world.locations)[0]
+    assert counts[0] == len(Policy(world, reg).allowed_ids(agent, loc))
+    assert distribution([0, 1, 2, 3])["zero_share"] == 0.25

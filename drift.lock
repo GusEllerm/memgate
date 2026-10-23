@@ -1567,8 +1567,38 @@ sig = "80d643aa4a33130d"
 
 [[bindings]]
 doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/beam/aggregate.py"
+sig = "ade8808846e42695"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/selective/dialogue.py"
+sig = "0098b07edbe19685"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/selective/leakcheck.py#Checker"
+sig = "34913c9ba7de381a"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/selective/questions.py"
+sig = "39e4bf595b8bfdb7"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/selective/systems.py"
+sig = "4dc4ae0979abd1d9"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/selective/world.py#plan"
+sig = "fc9e4665bb924bb2"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
 target = "benchmark/src/smbench/speed/cedar.py"
-sig = "a768e11a32d73994"
+sig = "b5a18aafb8e6d921"
 
 [[bindings]]
 doc = "docs/vault/Modules/Speed Suite.md"
@@ -1592,13 +1622,153 @@ sig = "92dae8af6c9d2832"
 
 [[bindings]]
 doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/fanout.py"
+sig = "f87415efbe6f4f95"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/fanout.py#KeepSettings"
+sig = "ecaea445a0f4c77f"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/fanout.py#copy_registry"
+sig = "10f5ac1619a44ada"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/fanout.py#describe"
+sig = "e9bb1120ef00ced2"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/fanout.py#distribution"
+sig = "8dafb502f749140e"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/fanout.py#make_partitions"
+sig = "4bda22bd7cbddf2e"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/fanout.py#merge"
+sig = "701078fea5b6ed68"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/fanout.py#partitions"
+sig = "ced3f3d64fa72aa4"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/fanout.py#readable_counts"
+sig = "e7f16f71093d9227"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/fanout.py#recall_at_k"
+sig = "145d304edb284f24"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/fanout.py#search"
+sig = "5b7157a645967398"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/fanout.py#vector_level"
+sig = "b814502c8bec4e89"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/filtered.py"
+sig = "4c7cd93e01ea5267"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/filtered.py#measure"
+sig = "8765acc85ad0e092"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/filtered.py#pg_config"
+sig = "e9022a7f4ed6ec8d"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/filtered.py#plan"
+sig = "e096908314d6a880"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/filtered.py#populate"
+sig = "c98b2de9998e1a63"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/filtered.py#vector_query"
+sig = "1f85b82fbfe2d38e"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/stress.py"
+sig = "59b056c80db4a847"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/stress.py#build_world"
+sig = "6724826f02c5438d"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/stress.py#extra_forbids"
+sig = "b165342391e10138"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/stress.py#measure"
+sig = "0b9a3a08b137ad87"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "benchmark/src/smbench/speed/stress.py#wide_label_sets"
+sig = "ea03cd8414edd8a3"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "memgate/src/memgate/context.py#Gate"
+sig = "702bd5bb4db8ae07"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "memgate/src/memgate/policy.py"
+sig = "a9822e63bac95fef"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
 target = "memgate/src/memgate/policy.py#Policy"
 sig = "19923e112fc28845"
 
 [[bindings]]
 doc = "docs/vault/Modules/Speed Suite.md"
+target = "memgate/src/memgate/provenance.py"
+sig = "1392e4052356c166"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "memgate/src/memgate/provenance.py#ProvenanceLog"
+sig = "c4ffdc8c13a8217b"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
 target = "memgate/src/memgate/registry.py#Registry"
 sig = "caa2ed4cb276b1d9"
+
+[[bindings]]
+doc = "docs/vault/Modules/Speed Suite.md"
+target = "memgate/src/memgate/residual.py#Unsupported"
+sig = "3dece13395a66e15"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Core.md"

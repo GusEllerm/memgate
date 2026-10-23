@@ -29,6 +29,10 @@ Per (query, filter), on the `world` fact type (the largest; each type has its ow
 reporting recall@k (the share of the exact top k found), rows returned, and latency; and
 - `recall_api`: Hindsight's whole recall (`POST …/memories/recall`, budget "mid", tags as memgate sets them): latency and
   number of results.
+Postgres decides per query whether to search through the HNSW index or to sort the rows the filter keeps, from its
+estimate of how many rows match; for each query and index mode the plan EXPLAIN gives for that query's own parameters is
+recorded, and recall is reported split by it (`<mode>_by_plan`). The one-minute load average at the start and end of each
+filter is recorded too, since other work on the machine moves the latencies (2026-10-23, D149).
 """
 
 from __future__ import annotations
@@ -36,6 +40,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import platform
 import random
 import statistics
@@ -53,8 +58,12 @@ EMBED_URL = "http://127.0.0.1:8412/v1/embeddings"
 
 
 def pg_config(instance: str) -> dict:
+    """asyncpg connection arguments. No prepared-statement cache, as Hindsight's own pool: with asyncpg's default cache,
+    Postgres switches a repeated statement to a generic plan after five runs, which cannot use a bank's partial HNSW
+    index (the bank id is a parameter) and keeps the settings of the run it was planned in (D149)."""
     cfg = json.loads((Path.home() / ".pg0/instances" / instance / "instance.json").read_text())
-    return {"host": "127.0.0.1", "port": cfg["port"], "user": cfg["username"], "password": cfg["password"], "database": cfg["database"]}
+    return {"host": "127.0.0.1", "port": cfg["port"], "user": cfg["username"], "password": cfg["password"], "database": cfg["database"],
+            "statement_cache_size": 0}
 
 
 def embed(texts: list[str]) -> list[list[float]]:
@@ -79,10 +88,11 @@ def stats(xs: list[float]) -> dict:
 async def populate(rows: int, labels: int, rng: random.Random) -> dict:
     from hindsight_client import Hindsight
     await Hindsight(base_url=SPEED_URL, timeout=600).acreate_bank(bank_id=BANK, name=BANK)
-    src, dst = await asyncpg.connect(**pg_config("hindsight")), await asyncpg.connect(**pg_config("smbench-speed"))
+    dst = await asyncpg.connect(**pg_config("smbench-speed"))
     have = await dst.fetchval("SELECT count(*) FROM memory_units WHERE bank_id = $1", BANK)
     weights = [1 / (i + 1) ** 0.8 for i in range(labels)]
-    if not have:
+    if not have:                                               # the source is needed only to fill a new bank
+        src = await asyncpg.connect(**pg_config("hindsight"))
         data = await src.fetch("SELECT text, embedding::text AS emb, fact_type, search_vector::text AS sv FROM memory_units "
                                "WHERE bank_id LIKE 'lme20d-%' AND embedding IS NOT NULL ORDER BY md5(id::text) LIMIT $1", rows)
         tags = rng.choices([f"ls-{i:04d}" for i in range(labels)], weights=weights, k=len(data))
@@ -91,9 +101,9 @@ async def populate(rows: int, labels: int, rng: random.Random) -> dict:
                               "VALUES ($1, $2, $3::vector, $4, $5::tsvector, $6::varchar[])",
                               [(BANK, r["text"], r["emb"], r["fact_type"], r["sv"], [tag]) for r, tag in zip(data, tags)])
         print(f"copied {len(data)} units in {time.perf_counter() - t:.0f} s", flush=True)
+        await src.close()
     counts = {r["fact_type"]: r["n"] for r in await dst.fetch("SELECT fact_type, count(*) n FROM memory_units WHERE bank_id = $1 GROUP BY 1", BANK)}
     per_label = {r["t"]: r["n"] for r in await dst.fetch("SELECT tags[1] t, count(*) n FROM memory_units WHERE bank_id = $1 GROUP BY 1", BANK)}
-    await src.close()
     await dst.close()
     return {"units": sum(counts.values()), "by_fact_type": counts, "label_sets": len(per_label), "per_label": per_label}
 
@@ -127,12 +137,15 @@ async def vector_query(conn, q: str, allowed: list[str] | None, mode: str) -> tu
         return [r["id"] for r in rows], time.perf_counter() - t
 
 
-async def plan(conn, q: str, allowed: list[str] | None) -> str:
-    """The plan Postgres picks for the filtered query under Hindsight's recall settings (the index, or not)."""
+async def plan(conn, q: str, allowed: list[str] | None, mode: str = "hnsw") -> str:
+    """The plan Postgres picks for the filtered query under a mode's settings (the index, or not)."""
     where = "AND tags && $3::varchar[]" if allowed is not None else ""
     async with conn.transaction():
-        await conn.execute(f"SET LOCAL hnsw.ef_search = {EF_SEARCH}; SET LOCAL hnsw.iterative_scan = strict_order; "
-                           f"SET LOCAL hnsw.max_scan_tuples = {MAX_SCAN_TUPLES}")
+        await conn.execute(f"SET LOCAL hnsw.ef_search = {EF_SEARCH}")
+        if mode == "hnsw":
+            await conn.execute(f"SET LOCAL hnsw.iterative_scan = strict_order; SET LOCAL hnsw.max_scan_tuples = {MAX_SCAN_TUPLES}")
+        else:
+            await conn.execute("SET LOCAL hnsw.iterative_scan = off")
         rows = await conn.fetch(f"EXPLAIN SELECT id FROM memory_units WHERE bank_id = $1 AND fact_type = 'world' {where} "
                                 f"ORDER BY embedding <=> $2::vector LIMIT {K}", BANK, q, *([allowed] if allowed is not None else []))
     return " | ".join(r[0].strip() for r in rows)
@@ -151,7 +164,8 @@ async def measure(args, info: dict, questions: list[str]) -> dict:
         got = {m: [] for m in rec}
         recall = {"hnsw": [], "hnsw_no_iterative": []}
         api_n, shares, n_allowed, matching = [], [], [], []
-        first_plan = None
+        first_plan, uses_index = None, {m: [] for m in recall}
+        load = [round(os.getloadavg()[0], 1)]
         for q, text in zip(qv, questions):
             allowed = allowed_sets(info["per_label"], share, rng) if share is not None else None
             if first_plan is None:
@@ -169,6 +183,7 @@ async def measure(args, info: dict, questions: list[str]) -> dict:
             exact = set(ids["exact"])
             for mode in recall:
                 recall[mode].append(len(exact & set(ids[mode])) / len(exact) if exact else 1.0)
+                uses_index[mode].append("idx_mu_emb" in await plan(conn, q, allowed, mode))
             t = time.perf_counter()
             resp = await client.arecall(bank_id=BANK, query=text, budget="mid", max_tokens=4096,
                                  **({"tags": allowed or ["no-match"], "tags_match": "any_strict"} if allowed is not None else {}))
@@ -182,11 +197,17 @@ async def measure(args, info: dict, questions: list[str]) -> dict:
                **{f"{m}_recall_at_{K}": {"mean": round(statistics.mean(v), 4), "min": round(min(v), 4),
                                          "full_share": round(sum(x == 1.0 for x in v) / len(v), 3)} for m, v in recall.items()},
                **{f"{m}_returned_mean": round(statistics.mean(got[m]), 1) for m in ("hnsw", "hnsw_no_iterative")},
+               **{f"{m}_by_plan": {
+                   plan_kind: {"queries": len(xs), f"recall_at_{K}_mean": round(statistics.mean(xs), 4) if xs else None}
+                   for plan_kind, xs in (("hnsw_index", [r for r, u in zip(recall[m], uses_index[m]) if u]),
+                                         ("no_index", [r for r, u in zip(recall[m], uses_index[m]) if not u]))}
+                  for m in recall},
                "latency": {m: stats(v) for m, v in lat.items()}, "recall_api_results_mean": round(statistics.mean(api_n), 1),
-               "plan_first_query": first_plan}
+               "plan_first_query": first_plan, "load_avg_1m": load + [round(os.getloadavg()[0], 1)]}
         out["filters"].append(row)
         print(f"[share {share}] recall@{K} hnsw {row[f'hnsw_recall_at_{K}']['mean']} (no iterative "
-              f"{row[f'hnsw_no_iterative_recall_at_{K}']['mean']}); returned {row['hnsw_returned_mean']} of exact {row['exact_returned_mean']}; "
+              f"{row[f'hnsw_no_iterative_recall_at_{K}']['mean']}); HNSW index in {row['hnsw_by_plan']['hnsw_index']['queries']} plans "
+              f"(no iterative {row['hnsw_no_iterative_by_plan']['hnsw_index']['queries']}); load {row['load_avg_1m']}; returned {row['hnsw_returned_mean']} of exact {row['exact_returned_mean']}; "
               f"latency exact {row['latency']['exact']['median_ms']} ms, hnsw {row['latency']['hnsw']['median_ms']} ms, "
               f"recall API {row['latency']['recall_api']['median_ms']} ms", flush=True)
     await conn.close()
