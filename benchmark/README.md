@@ -60,4 +60,4 @@ Datasets are downloaded by script, never committed. Raw results live in `results
 
 ## Licence
 
-To be decided before publication. `src/smbench/alcf/auth.py` is vendored from [argonne-lcf/inference-endpoints](https://github.com/argonne-lcf/inference-endpoints) (MIT).
+MIT, copyright 2026 Gus Ellerm: see [LICENSE](LICENSE). `src/smbench/alcf/auth.py` is vendored from [argonne-lcf/inference-endpoints](https://github.com/argonne-lcf/inference-endpoints), also MIT, copyright 2025 Argonne Leadership Computing Facility; its upstream copyright and permission notice are kept in that file.

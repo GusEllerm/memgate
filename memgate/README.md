@@ -39,3 +39,7 @@ cd proofs && CVC5=/path/to/cvc5 cargo run --release            # formal proofs o
 
 The validator spec tests (`tests/test_validator.py`) need Hindsight installed. Design and evidence
 are in the repo's vault (`docs/vault/`), starting from `Modules/memgate Core.md`.
+
+## Licence
+
+MIT, copyright 2026 Gus Ellerm: see [LICENSE](LICENSE). Use, change and share it freely, keeping the copyright notice.

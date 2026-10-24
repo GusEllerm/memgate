@@ -2,6 +2,8 @@
 name = "smbench"
 version = "0.1.0"
 description = "Benchmarks for selective (context-locked) agent memory: leakage, retelling, permitted recall, efficacy and speed."
+license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -17,7 +19,7 @@ smbench-alcf-auth = "smbench.alcf.auth:main"
 dev = ["pytest>=8"]
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]

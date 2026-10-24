@@ -4,6 +4,7 @@ This repo is memgate. To integrate memgate into another project, read `memgate/I
 (or use the `integrate-memgate` skill from this repo's plugin); the rest of this file is for working on memgate itself.
 
 After editing `memgate/INTEGRATION.md`, copy it to `plugins/memgate/skills/integrate-memgate/` (a test checks they match).
+The licence (MIT) is one text in three places: `LICENSE`, `memgate/LICENSE` and `benchmark/LICENSE`, so each package carries it (a test checks they match).
 
 ## Live documentation (livedocs)
 

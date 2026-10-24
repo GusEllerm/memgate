@@ -2,6 +2,8 @@
 name = "memgate"
 version = "0.8.2"
 description = "Permission layer for agent memory: context-scoped labels, Cedar policies, and adapters for memory systems."
+license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["cedarpy==4.12.1"]
@@ -26,7 +28,7 @@ memgate = "memgate.cli:main"
 dev = ["pytest>=8"]
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]

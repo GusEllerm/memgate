@@ -18,3 +18,16 @@ def test_the_package_version_matches_pyproject():
     import memgate
     pyproject = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text())
     assert memgate.__version__ == pyproject["project"]["version"]
+
+
+def test_the_licence_is_one_text_in_three_places():
+    """MIT at the repo root, and the same file in each package so its sdist and wheel carry it (memgate/ and
+    benchmark/ are built on their own; benchmark/ is split out at publication)."""
+    root = Path(__file__).resolve().parents[2]
+    text = (root / "LICENSE").read_text()
+    assert text.startswith("MIT License") and "Copyright (c) 2026 Gus Ellerm" in text
+    for copy in (root / "memgate" / "LICENSE", root / "benchmark" / "LICENSE"):
+        assert copy.read_text() == text, f"copy LICENSE to {copy.parent.name}/"
+    import tomllib
+    pyproject = tomllib.loads((root / "memgate" / "pyproject.toml").read_text())
+    assert pyproject["project"]["license"] == "MIT"
