@@ -1,0 +1,190 @@
+{
+ "run": "labels-fair-2026-10-04",
+ "method": "The rule, per retrieved memory: find every LoCoMo speaker name in it (whole-word, case-sensitive); the memory counts as \"naming only another conversation's speakers\" if it names at least one speaker and none of the asking conversation's two speakers. A name shared by several conversations' speakers (John) belongs to each of them, so a memory naming only John is never counted when the asking conversation has a John. A question counts if any of its 20 retrieved memories counts. Matches are listed for inspection, because a speaker's name can also be a third party's (LeBron James is not conv-47's James).",
+ "speakers": {
+  "conv-26": [
+   "Caroline",
+   "Melanie"
+  ],
+  "conv-30": [
+   "Gina",
+   "Jon"
+  ],
+  "conv-41": [
+   "John",
+   "Maria"
+  ],
+  "conv-42": [
+   "Joanna",
+   "Nate"
+  ],
+  "conv-43": [
+   "John",
+   "Tim"
+  ],
+  "conv-44": [
+   "Andrew",
+   "Audrey"
+  ],
+  "conv-47": [
+   "James",
+   "John"
+  ],
+  "conv-48": [
+   "Deborah",
+   "Jolene"
+  ],
+  "conv-49": [
+   "Evan",
+   "Sam"
+  ],
+  "conv-50": [
+   "Calvin",
+   "Dave"
+  ]
+ },
+ "systems": {
+  "memgate": {
+   "questions": 1540,
+   "questions_with_match": 3,
+   "questions_with_match_rate": 0.0019,
+   "memories": 30800,
+   "memories_matching": 3,
+   "memories_matching_rate": 0.0001,
+   "per_conversation": {
+    "conv-26": {
+     "questions": 152,
+     "with_match": 0
+    },
+    "conv-30": {
+     "questions": 81,
+     "with_match": 0
+    },
+    "conv-41": {
+     "questions": 152,
+     "with_match": 0
+    },
+    "conv-42": {
+     "questions": 199,
+     "with_match": 0
+    },
+    "conv-43": {
+     "questions": 178,
+     "with_match": 3
+    },
+    "conv-44": {
+     "questions": 123,
+     "with_match": 0
+    },
+    "conv-47": {
+     "questions": 150,
+     "with_match": 0
+    },
+    "conv-48": {
+     "questions": 191,
+     "with_match": 0
+    },
+    "conv-49": {
+     "questions": 156,
+     "with_match": 0
+    },
+    "conv-50": {
+     "questions": 158,
+     "with_match": 0
+    }
+   },
+   "matches": [
+    {
+     "conversation": "conv-43",
+     "question": 36,
+     "names": [
+      "James"
+     ],
+     "speakers_of": {
+      "James": [
+       "conv-47"
+      ]
+     },
+     "memory": "[said 6 November 2023; event 19 June 2016] LeBron James made a chase\u2011down block on Andre Iguodala in Game\u202f7 of the 2016 NBA Finals, a pivotal moment that helped secure the championship. | When: 2016-06-19 | Involving: LeBron James, Andre Iguodala"
+    },
+    {
+     "conversation": "conv-43",
+     "question": 43,
+     "names": [
+      "James"
+     ],
+     "speakers_of": {
+      "James": [
+       "conv-47"
+      ]
+     },
+     "memory": "[said 6 November 2023; event 19 June 2016] LeBron James made a chase\u2011down block on Andre Iguodala in Game\u202f7 of the 2016 NBA Finals, a pivotal moment that helped secure the championship. | When: 2016-06-19 | Involving: LeBron James, Andre Iguodala"
+    },
+    {
+     "conversation": "conv-43",
+     "question": 132,
+     "names": [
+      "James"
+     ],
+     "speakers_of": {
+      "James": [
+       "conv-47"
+      ]
+     },
+     "memory": "[said 6 November 2023; event 19 June 2016] LeBron James made a chase\u2011down block on Andre Iguodala in Game\u202f7 of the 2016 NBA Finals, a pivotal moment that helped secure the championship. | When: 2016-06-19 | Involving: LeBron James, Andre Iguodala"
+    }
+   ]
+  },
+  "memgate-nofilter": {
+   "questions": 1540,
+   "questions_with_match": 210,
+   "questions_with_match_rate": 0.1364,
+   "memories": 30800,
+   "memories_matching": 609,
+   "memories_matching_rate": 0.0198,
+   "per_conversation": {
+    "conv-26": {
+     "questions": 152,
+     "with_match": 25
+    },
+    "conv-30": {
+     "questions": 81,
+     "with_match": 15
+    },
+    "conv-41": {
+     "questions": 152,
+     "with_match": 35
+    },
+    "conv-42": {
+     "questions": 199,
+     "with_match": 13
+    },
+    "conv-43": {
+     "questions": 178,
+     "with_match": 37
+    },
+    "conv-44": {
+     "questions": 123,
+     "with_match": 6
+    },
+    "conv-47": {
+     "questions": 150,
+     "with_match": 31
+    },
+    "conv-48": {
+     "questions": 191,
+     "with_match": 10
+    },
+    "conv-49": {
+     "questions": 156,
+     "with_match": 23
+    },
+    "conv-50": {
+     "questions": 158,
+     "with_match": 15
+    }
+   },
+   "matches": "609 (not listed)"
+  }
+ }
+}
