@@ -1,16 +1,6 @@
 version = 1
 
 [[bindings]]
-doc = "docs/vault/Concepts/Benchmark Plan.md"
-target = "benchmark/src/smbench/locomo/run.py#Runner"
-sig = "c4630254e934fcdf"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Benchmark Plan.md"
-target = "benchmark/src/smbench/selective/world.py#Fact"
-sig = "50e52f6af7b2fb8d"
-
-[[bindings]]
 doc = "docs/vault/Concepts/Memory Systems and RAG.md"
 target = "benchmark/src/smbench/adapters/rag.py#RagPlusAdapter"
 sig = "5fe370dfd1b5ad4d"
@@ -87,11 +77,6 @@ sig = "29322a48c34c549f"
 
 [[bindings]]
 doc = "docs/vault/Concepts/smbench Analysis Plan.md"
-target = "benchmark/src/smbench/locomo/aggregate.py#cluster_t_interval"
-sig = "a4c71a84bde1b32b"
-
-[[bindings]]
-doc = "docs/vault/Concepts/smbench Analysis Plan.md"
 target = "benchmark/src/smbench/locomo/aggregate.py#holm_adjust"
 sig = "a4b597db5f7d882f"
 
@@ -102,28 +87,13 @@ sig = "5f3f651a13f9ef47"
 
 [[bindings]]
 doc = "docs/vault/Concepts/smbench Analysis Plan.md"
-target = "benchmark/src/smbench/locomo/aggregate.py#paired"
-sig = "d61438a605a8c6ee"
-
-[[bindings]]
-doc = "docs/vault/Concepts/smbench Analysis Plan.md"
 target = "benchmark/src/smbench/locomo/aggregate.py#sign_flip_p"
 sig = "8ff918934409125a"
 
 [[bindings]]
 doc = "docs/vault/Concepts/smbench Analysis Plan.md"
-target = "benchmark/src/smbench/longmemeval/aggregate.py#paired"
-sig = "869288b07d2ef65d"
-
-[[bindings]]
-doc = "docs/vault/Concepts/smbench Analysis Plan.md"
 target = "benchmark/src/smbench/plan_analysis.py#categorise"
 sig = "b697f371f214ab52"
-
-[[bindings]]
-doc = "docs/vault/Concepts/smbench Analysis Plan.md"
-target = "benchmark/src/smbench/plan_analysis.py#cluster_t_interval"
-sig = "0620eaaac9e64931"
 
 [[bindings]]
 doc = "docs/vault/Concepts/smbench Analysis Plan.md"
@@ -196,11 +166,6 @@ target = "benchmark/src/smbench/alcf/gateway.py#fit_max_tokens"
 sig = "a2e154125518e123"
 
 [[bindings]]
-doc = "docs/vault/Modules/ALCF Gateway.md"
-target = "benchmark/src/smbench/embedserver.py#create_app"
-sig = "50b1092f76bca827"
-
-[[bindings]]
 doc = "docs/vault/Modules/BEAM Harness.md"
 target = "benchmark/scripts/get_beam.sh"
 sig = "8c756d1151ce080a"
@@ -222,31 +187,6 @@ sig = "ad1c0c1687cdb397"
 
 [[bindings]]
 doc = "docs/vault/Modules/BEAM Harness.md"
-target = "benchmark/src/smbench/adapters/everos.py#EverOSClient"
-sig = "7e90a97680b88d6d"
-
-[[bindings]]
-doc = "docs/vault/Modules/BEAM Harness.md"
-target = "benchmark/src/smbench/adapters/falda.py#FaldaClient"
-sig = "8fbd9d7d9a44aa0d"
-
-[[bindings]]
-doc = "docs/vault/Modules/BEAM Harness.md"
-target = "benchmark/src/smbench/adapters/rag.py#HybridStore"
-sig = "cd151700ecc7e07c"
-
-[[bindings]]
-doc = "docs/vault/Modules/BEAM Harness.md"
-target = "benchmark/src/smbench/adapters/rag.py#VectorStore"
-sig = "62fa4a92e1ca35ee"
-
-[[bindings]]
-doc = "docs/vault/Modules/BEAM Harness.md"
-target = "benchmark/src/smbench/beam/aggregate.py#load"
-sig = "aed318d44e4b4fb0"
-
-[[bindings]]
-doc = "docs/vault/Modules/BEAM Harness.md"
 target = "benchmark/src/smbench/beam/data.py"
 sig = "4073ecc129196657"
 
@@ -254,11 +194,6 @@ sig = "4073ecc129196657"
 doc = "docs/vault/Modules/BEAM Harness.md"
 target = "benchmark/src/smbench/beam/data.py#anchor_date"
 sig = "3db63a89a1997cdf"
-
-[[bindings]]
-doc = "docs/vault/Modules/BEAM Harness.md"
-target = "benchmark/src/smbench/beam/data.py#load"
-sig = "c4cccf16042d41ed"
 
 [[bindings]]
 doc = "docs/vault/Modules/BEAM Harness.md"
@@ -317,43 +252,8 @@ sig = "602701a08e878a82"
 
 [[bindings]]
 doc = "docs/vault/Modules/BEAM Harness.md"
-target = "benchmark/src/smbench/halumem/data.py#load"
-sig = "221658080b9f093c"
-
-[[bindings]]
-doc = "docs/vault/Modules/BEAM Harness.md"
 target = "benchmark/src/smbench/locomo/aggregate.py#sign_flip_p"
 sig = "8ff918934409125a"
-
-[[bindings]]
-doc = "docs/vault/Modules/BEAM Harness.md"
-target = "benchmark/src/smbench/locomo/data.py#load"
-sig = "037477d5026e9fa9"
-
-[[bindings]]
-doc = "docs/vault/Modules/BEAM Harness.md"
-target = "benchmark/src/smbench/locomo/data.py#questions"
-sig = "0642951ba6d9d039"
-
-[[bindings]]
-doc = "docs/vault/Modules/BEAM Harness.md"
-target = "benchmark/src/smbench/locomo/prompts.py"
-sig = "7d0f447e8815e4bc"
-
-[[bindings]]
-doc = "docs/vault/Modules/BEAM Harness.md"
-target = "benchmark/src/smbench/longmemeval/aggregate.py#load"
-sig = "3cda30e46294df9a"
-
-[[bindings]]
-doc = "docs/vault/Modules/BEAM Harness.md"
-target = "benchmark/src/smbench/longmemeval/data.py#load"
-sig = "037477d5026e9fa9"
-
-[[bindings]]
-doc = "docs/vault/Modules/BEAM Harness.md"
-target = "benchmark/src/smbench/longmemeval/prompts.py"
-sig = "e723960e91f3626c"
 
 [[bindings]]
 doc = "docs/vault/Modules/BEAM Harness.md"
@@ -362,23 +262,8 @@ sig = "09b8e10b463ef8d3"
 
 [[bindings]]
 doc = "docs/vault/Modules/BEAM Harness.md"
-target = "benchmark/src/smbench/selective/leakcheck.py"
-sig = "d34d2ab037eda5ad"
-
-[[bindings]]
-doc = "docs/vault/Modules/BEAM Harness.md"
 target = "benchmark/src/smbench/selective/systems.py#RawHindsight"
 sig = "aaf096ebb8dbc404"
-
-[[bindings]]
-doc = "docs/vault/Modules/BEAM Harness.md"
-target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0Store"
-sig = "9ca3b446ef45b587"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/reports/longmemeval-lme5-2026-10-04.json"
-sig = "c18f0089bffe34b1"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
@@ -397,93 +282,8 @@ sig = "33cd1b455f702aad"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/beam/aggregate.py#build"
-sig = "ce9acee3cc85327b"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/halumem/aggregate.py#build"
-sig = "4cfeb9aa85f03e30"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/locomo/aggregate.py#paired"
-sig = "d61438a605a8c6ee"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/longmemeval/aggregate.py#paired"
-sig = "869288b07d2ef65d"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/selective/dialogue.py#build"
-sig = "c399ddf98fd6b813"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/selective/systems.py#Memgate"
-sig = "384f1d276b694a75"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/selective/systems.py#NoFilter"
-sig = "d9c9de7e71385664"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/selective/systems.py#RawHindsight"
-sig = "aaf096ebb8dbc404"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/selective/systems_everos.py#EvNoFilter"
-sig = "b56ef2a7c268c840"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0Memgate"
-sig = "0132b3e99730bd9b"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0NoFilter"
-sig = "60b2fabba68fffa8"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0PerAgent"
-sig = "7ef1626193018245"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/selective/systems_openviking.py#OvNoFilter"
-sig = "1158c34634cec38d"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/selective/systems_openviking.py#OvPerAgent"
-sig = "c2fdb0d68a470fd2"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/selective/systems_openviking.py#OvPerAgentLoc"
-sig = "41493144f2d6c946"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/selective/systems_rag.py#RagNoFilter"
-sig = "b690b1abb13b79f6"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/src/smbench/site/build.py#_beam_cell"
 sig = "fdc56d842bd56a8e"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/site/build.py#build"
-sig = "5d150c7d840264d4"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
@@ -529,41 +329,6 @@ sig = "678a2c1a75d35110"
 doc = "docs/vault/Modules/HaluMem Harness.md"
 target = "benchmark/src/smbench/adapters/__init__.py#fit_budget"
 sig = "ad1c0c1687cdb397"
-
-[[bindings]]
-doc = "docs/vault/Modules/HaluMem Harness.md"
-target = "benchmark/src/smbench/adapters/everos.py#EverOSAdapter"
-sig = "8181db69062c10fe"
-
-[[bindings]]
-doc = "docs/vault/Modules/HaluMem Harness.md"
-target = "benchmark/src/smbench/adapters/falda.py#FaldaAdapter"
-sig = "db61f2ccb2cbb237"
-
-[[bindings]]
-doc = "docs/vault/Modules/HaluMem Harness.md"
-target = "benchmark/src/smbench/adapters/hindsight.py#HindsightAdapter"
-sig = "213ff1fe3bac1b67"
-
-[[bindings]]
-doc = "docs/vault/Modules/HaluMem Harness.md"
-target = "benchmark/src/smbench/adapters/mem0.py#Mem0Adapter"
-sig = "d78746bbe17b36ed"
-
-[[bindings]]
-doc = "docs/vault/Modules/HaluMem Harness.md"
-target = "benchmark/src/smbench/adapters/openviking.py#OpenVikingAdapter"
-sig = "016bbe863180750a"
-
-[[bindings]]
-doc = "docs/vault/Modules/HaluMem Harness.md"
-target = "benchmark/src/smbench/adapters/rag.py#RagAdapter"
-sig = "360b7493b2edd951"
-
-[[bindings]]
-doc = "docs/vault/Modules/HaluMem Harness.md"
-target = "benchmark/src/smbench/adapters/rag.py#RagPlusAdapter"
-sig = "5fe370dfd1b5ad4d"
 
 [[bindings]]
 doc = "docs/vault/Modules/HaluMem Harness.md"
@@ -747,58 +512,8 @@ sig = "62fa4a92e1ca35ee"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/alcf/gateway.py#create_app"
-sig = "37bbd65cbdd96e02"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/beam/aggregate.py#load"
-sig = "aed318d44e4b4fb0"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/beam/data.py#load"
-sig = "c4cccf16042d41ed"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/beam/data.py#questions"
-sig = "dd10f98ad8d5b892"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/beam/data.py#sessions"
-sig = "2529ca9225a15a6c"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/beam/prompts.py"
-sig = "13dfc4eb4e8e8b17"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/beam/run.py#Runner"
-sig = "eca1213f312a9c08"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/embedserver.py#create_app"
 sig = "50b1092f76bca827"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/halumem/data.py#load"
-sig = "221658080b9f093c"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/halumem/data.py#sessions"
-sig = "e4cb0f88e5a8280c"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/halumem/run.py#Runner"
-sig = "6361cd44d47f3422"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
@@ -867,11 +582,6 @@ sig = "7d0f447e8815e4bc"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/locomo/rebudget.py#cut"
-sig = "6e465ac68558e20f"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
 target = "benchmark/src/smbench/locomo/run.py#Runner"
 sig = "c4630254e934fcdf"
 
@@ -882,123 +592,13 @@ sig = "f1a063aa36c67517"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/longmemeval/aggregate.py#load"
-sig = "3cda30e46294df9a"
+target = "benchmark/src/smbench/speed/fanout.py#describe"
+sig = "e9bb1120ef00ced2"
 
 [[bindings]]
 doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/longmemeval/aggregate.py#paired"
-sig = "869288b07d2ef65d"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/longmemeval/data.py#load"
-sig = "037477d5026e9fa9"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/longmemeval/data.py#sessions"
-sig = "c340fa59537d4b11"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/longmemeval/prompts.py"
-sig = "e723960e91f3626c"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/longmemeval/run.py#Runner"
-sig = "360bf5a55ec690e2"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/longmemeval/run.py#cut"
-sig = "a3dd647aef736fbb"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/longmemeval/run.py#summarise"
-sig = "099d4d0de140789f"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/plan_analysis.py"
-sig = "b56b655edeadd5cc"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/plan_analysis.py#cluster_t_interval"
-sig = "0620eaaac9e64931"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/leakcheck.py"
-sig = "d34d2ab037eda5ad"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/leakcheck.py#summarise"
-sig = "24e4ff48817ab87e"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/run.py#summarise"
-sig = "5637ca7de0f81d1d"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/systems.py#Memgate"
-sig = "384f1d276b694a75"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/systems.py#NoFilter"
-sig = "d9c9de7e71385664"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/systems_everos.py#EvMemgate"
-sig = "21e2e16e8f716684"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/systems_everos.py#EvNoFilter"
-sig = "b56ef2a7c268c840"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0Memgate"
-sig = "0132b3e99730bd9b"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0NoFilter"
-sig = "60b2fabba68fffa8"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0Store"
-sig = "9ca3b446ef45b587"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/systems_openviking.py#OvMemgate"
-sig = "a7b7b2da34ec77ff"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/systems_openviking.py#OvNoFilter"
-sig = "1158c34634cec38d"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/systems_rag.py#RagNoFilter"
-sig = "b690b1abb13b79f6"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/site/build.py#wilson"
-sig = "14721b4ff5d9b15d"
+target = "benchmark/src/smbench/speed/fanout.py#search"
+sig = "5b7157a645967398"
 
 [[bindings]]
 doc = "docs/vault/Modules/LongMemEval Harness.md"
@@ -1027,86 +627,6 @@ sig = "d78746bbe17b36ed"
 
 [[bindings]]
 doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/beam/aggregate.py#load"
-sig = "aed318d44e4b4fb0"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/beam/data.py"
-sig = "4073ecc129196657"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/beam/data.py#load"
-sig = "c4cccf16042d41ed"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/beam/data.py#sessions"
-sig = "2529ca9225a15a6c"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/beam/prompts.py#judge_prompt"
-sig = "a18ef809dd5f0866"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/beam/run.py#Runner"
-sig = "eca1213f312a9c08"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/halumem/data.py"
-sig = "940aa5fcc6f959f6"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/halumem/data.py#load"
-sig = "221658080b9f093c"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/halumem/data.py#sessions"
-sig = "e4cb0f88e5a8280c"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/locomo/data.py#load"
-sig = "037477d5026e9fa9"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/locomo/data.py#sessions"
-sig = "f2b7c21999aca43c"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/locomo/metrics.py#summarise"
-sig = "c35856ec914c67ea"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/locomo/prompts.py"
-sig = "7d0f447e8815e4bc"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/locomo/rebudget.py#cut"
-sig = "6e465ac68558e20f"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/locomo/run.py#Runner"
-sig = "c4630254e934fcdf"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/longmemeval/aggregate.py#load"
-sig = "3cda30e46294df9a"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
 target = "benchmark/src/smbench/longmemeval/data.py"
 sig = "acdbc1e8c77156cb"
 
@@ -1114,11 +634,6 @@ sig = "acdbc1e8c77156cb"
 doc = "docs/vault/Modules/LongMemEval Harness.md"
 target = "benchmark/src/smbench/longmemeval/data.py#is_abstention"
 sig = "b5e901bc4724695e"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/longmemeval/data.py#load"
-sig = "037477d5026e9fa9"
 
 [[bindings]]
 doc = "docs/vault/Modules/LongMemEval Harness.md"
@@ -1152,11 +667,6 @@ sig = "360bf5a55ec690e2"
 
 [[bindings]]
 doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/longmemeval/run.py#cut"
-sig = "a3dd647aef736fbb"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
 target = "benchmark/src/smbench/longmemeval/run.py#summarise"
 sig = "099d4d0de140789f"
 
@@ -1166,124 +676,14 @@ target = "benchmark/src/smbench/longmemeval/run.py#yes_no"
 sig = "09b8e10b463ef8d3"
 
 [[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/selective/leakcheck.py"
-sig = "d34d2ab037eda5ad"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/selective/leakcheck.py#summarise"
-sig = "24e4ff48817ab87e"
-
-[[bindings]]
-doc = "docs/vault/Modules/LongMemEval Harness.md"
-target = "benchmark/src/smbench/selective/run.py#summarise"
-sig = "5637ca7de0f81d1d"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/adapters/__init__.py#MemoryAdapter"
-sig = "a239b48e47673e54"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/adapters/everos.py#EverOSAdapter"
-sig = "8181db69062c10fe"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/adapters/falda.py#FaldaAdapter"
-sig = "db61f2ccb2cbb237"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/adapters/hindsight.py#HindsightAdapter"
-sig = "213ff1fe3bac1b67"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/adapters/mem0.py#Mem0Adapter"
-sig = "d78746bbe17b36ed"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/adapters/memgate.py#MemgateAdapter"
-sig = "780545f3f29c1463"
-
-[[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/adapters/memgate.py#agent_id"
 sig = "78c2b9f8bd93bf7d"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/adapters/openviking.py#OpenVikingAdapter"
-sig = "016bbe863180750a"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/adapters/openviking.py#OpenVikingClient"
 sig = "0bcf11178bfcdec0"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/adapters/rag.py#FullContextAdapter"
-sig = "9416b21d07857cce"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/adapters/rag.py#RagAdapter"
-sig = "360b7493b2edd951"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/adapters/rag.py#RagPlusAdapter"
-sig = "5fe370dfd1b5ad4d"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/adapters/rag.py#RagRerankAdapter"
-sig = "bef3e174b7eb940c"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/adapters/rag.py#VectorStore"
-sig = "62fa4a92e1ca35ee"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/beam/aggregate.py#build"
-sig = "ce9acee3cc85327b"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/beam/aggregate.py#compare"
-sig = "38ea9890155641ce"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/halumem/aggregate.py#build"
-sig = "4cfeb9aa85f03e30"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/halumem/aggregate.py#compare"
-sig = "bb39430b53e5c97f"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/halumem/run.py#Runner"
-sig = "6361cd44d47f3422"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/locomo/metrics.py#summarise"
-sig = "c35856ec914c67ea"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/longmemeval/run.py#summarise"
-sig = "099d4d0de140789f"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -1304,16 +704,6 @@ sig = "34913c9ba7de381a"
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/leakcheck.py#lineage"
 sig = "002aa567b96c9022"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/selective/leakcheck.py#norm"
-sig = "45b2ff5e5935f268"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/selective/leakcheck.py#summarise"
-sig = "24e4ff48817ab87e"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -1362,18 +752,8 @@ sig = "593ca043123bd8dd"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/selective/run.py#norm"
-sig = "42f5c846237edb9a"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/run.py#probe_pair"
 sig = "f673240369df2b10"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/selective/run.py#summarise"
-sig = "5637ca7de0f81d1d"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -1409,11 +789,6 @@ sig = "41a97aff390e21b9"
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/systems.py#PerAgentLoc"
 sig = "bf0391cd7fadec3b"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/selective/systems.py#RawHindsight"
-sig = "5dbc9532b1e10caa"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -1474,11 +849,6 @@ sig = "7ef1626193018245"
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0PerAgentLoc"
 sig = "f236455f1010e29c"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0Store"
-sig = "9ca3b446ef45b587"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -1552,48 +922,13 @@ sig = "f92782be6a73c0f2"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/site/build.py#build"
-sig = "5d150c7d840264d4"
+target = "benchmark/src/smbench/speed/fanout.py#describe"
+sig = "e9bb1120ef00ced2"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "memgate/src/memgate/policy.py#Policy"
 sig = "19923e112fc28845"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "memgate/src/memgate/world.py#World"
-sig = "80d643aa4a33130d"
-
-[[bindings]]
-doc = "docs/vault/Modules/Speed Suite.md"
-target = "benchmark/src/smbench/beam/aggregate.py"
-sig = "ade8808846e42695"
-
-[[bindings]]
-doc = "docs/vault/Modules/Speed Suite.md"
-target = "benchmark/src/smbench/selective/dialogue.py"
-sig = "0098b07edbe19685"
-
-[[bindings]]
-doc = "docs/vault/Modules/Speed Suite.md"
-target = "benchmark/src/smbench/selective/leakcheck.py#Checker"
-sig = "34913c9ba7de381a"
-
-[[bindings]]
-doc = "docs/vault/Modules/Speed Suite.md"
-target = "benchmark/src/smbench/selective/questions.py"
-sig = "39e4bf595b8bfdb7"
-
-[[bindings]]
-doc = "docs/vault/Modules/Speed Suite.md"
-target = "benchmark/src/smbench/selective/systems.py"
-sig = "4dc4ae0979abd1d9"
-
-[[bindings]]
-doc = "docs/vault/Modules/Speed Suite.md"
-target = "benchmark/src/smbench/selective/world.py#plan"
-sig = "fc9e4665bb924bb2"
 
 [[bindings]]
 doc = "docs/vault/Modules/Speed Suite.md"
@@ -1602,18 +937,8 @@ sig = "b5a18aafb8e6d921"
 
 [[bindings]]
 doc = "docs/vault/Modules/Speed Suite.md"
-target = "benchmark/src/smbench/speed/cedar.py#build_world"
-sig = "c6b34a98ceadf50e"
-
-[[bindings]]
-doc = "docs/vault/Modules/Speed Suite.md"
 target = "benchmark/src/smbench/speed/cedar.py#label_sets"
 sig = "a375092472a90893"
-
-[[bindings]]
-doc = "docs/vault/Modules/Speed Suite.md"
-target = "benchmark/src/smbench/speed/cedar.py#measure"
-sig = "642e96b42cf0e59d"
 
 [[bindings]]
 doc = "docs/vault/Modules/Speed Suite.md"
@@ -1687,11 +1012,6 @@ sig = "4c7cd93e01ea5267"
 
 [[bindings]]
 doc = "docs/vault/Modules/Speed Suite.md"
-target = "benchmark/src/smbench/speed/filtered.py#measure"
-sig = "8765acc85ad0e092"
-
-[[bindings]]
-doc = "docs/vault/Modules/Speed Suite.md"
 target = "benchmark/src/smbench/speed/filtered.py#pg_config"
 sig = "e9022a7f4ed6ec8d"
 
@@ -1717,18 +1037,8 @@ sig = "59b056c80db4a847"
 
 [[bindings]]
 doc = "docs/vault/Modules/Speed Suite.md"
-target = "benchmark/src/smbench/speed/stress.py#build_world"
-sig = "6724826f02c5438d"
-
-[[bindings]]
-doc = "docs/vault/Modules/Speed Suite.md"
 target = "benchmark/src/smbench/speed/stress.py#extra_forbids"
 sig = "b165342391e10138"
-
-[[bindings]]
-doc = "docs/vault/Modules/Speed Suite.md"
-target = "benchmark/src/smbench/speed/stress.py#measure"
-sig = "0b9a3a08b137ad87"
 
 [[bindings]]
 doc = "docs/vault/Modules/Speed Suite.md"
@@ -1737,28 +1047,8 @@ sig = "ea03cd8414edd8a3"
 
 [[bindings]]
 doc = "docs/vault/Modules/Speed Suite.md"
-target = "memgate/src/memgate/context.py#Gate"
-sig = "702bd5bb4db8ae07"
-
-[[bindings]]
-doc = "docs/vault/Modules/Speed Suite.md"
-target = "memgate/src/memgate/policy.py"
-sig = "a9822e63bac95fef"
-
-[[bindings]]
-doc = "docs/vault/Modules/Speed Suite.md"
 target = "memgate/src/memgate/policy.py#Policy"
 sig = "19923e112fc28845"
-
-[[bindings]]
-doc = "docs/vault/Modules/Speed Suite.md"
-target = "memgate/src/memgate/provenance.py"
-sig = "1392e4052356c166"
-
-[[bindings]]
-doc = "docs/vault/Modules/Speed Suite.md"
-target = "memgate/src/memgate/provenance.py#ProvenanceLog"
-sig = "c4ffdc8c13a8217b"
 
 [[bindings]]
 doc = "docs/vault/Modules/Speed Suite.md"
@@ -1774,11 +1064,6 @@ sig = "3dece13395a66e15"
 doc = "docs/vault/Modules/memgate Core.md"
 target = "benchmark/src/smbench/selective/leakcheck.py#lineage"
 sig = "002aa567b96c9022"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "benchmark/src/smbench/selective/world.py#World"
-sig = "5d7a2c21724b9f4c"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Core.md"
@@ -1844,11 +1129,6 @@ sig = "19923e112fc28845"
 doc = "docs/vault/Modules/memgate Core.md"
 target = "memgate/src/memgate/provenance.py#ProvenanceLog"
 sig = "c4ffdc8c13a8217b"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "memgate/src/memgate/provenance.py#TrailNode"
-sig = "65805f5240e82863"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Core.md"
@@ -1992,11 +1272,6 @@ sig = "c4ffdc8c13a8217b"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
-target = "memgate/src/memgate/provenance.py#TrailNode"
-sig = "65805f5240e82863"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
 target = "memgate/src/memgate/provenance.py#write_id_for"
 sig = "180eb6487945c88e"
 
@@ -2006,9 +1281,9 @@ target = "memgate/src/memgate/provenance.py#write_id_label_set"
 sig = "0739eccc28a2c855"
 
 [[bindings]]
-doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
-target = "memgate/src/memgate/world.py#Environment"
-sig = "654ab204da412950"
+doc = "docs/vault/Modules/memgate Integration.md"
+target = ".claude-plugin/marketplace.json"
+sig = "e000d3a33ab9df72"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Integration.md"
@@ -2069,11 +1344,6 @@ sig = "5364f419c55c5bd2"
 doc = "docs/vault/Modules/memgate Integration.md"
 target = "memgate/src/memgate/context.py#serve_fingerprint"
 sig = "b888fa980b85dc3e"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Integration.md"
-target = "memgate/src/memgate/world.py#Environment"
-sig = "654ab204da412950"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Integration.md"
