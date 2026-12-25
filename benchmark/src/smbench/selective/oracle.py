@@ -51,7 +51,7 @@ def expected(world: World) -> dict[tuple[str, str, str], bool]:
     out = {}
     for agent in world.agents:
         for loc in world.locations:
-            allowed = pol.allowed_ids(agent, loc)
+            allowed = pol.allowed_ids_exact(agent, loc)        # exact Cedar, independent of the compiled filter memgate recalls with
             for f, sets in holders.items():
                 out[(agent, loc, f)] = bool(sets & allowed)
     return out

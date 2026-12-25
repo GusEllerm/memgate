@@ -9,7 +9,7 @@ import pytest
 from aiohttp import ClientSession, web
 from aiohttp.test_utils import TestServer
 
-from smbench.alcf.gateway import MAX_CONCURRENCY, STATS_KEY, create_app
+from smbench.alcf.gateway import HARD_LIMIT, MAX_CONCURRENCY, STATS_KEY, create_app
 
 
 class FakeUpstream:
@@ -20,7 +20,9 @@ class FakeUpstream:
         self.calls = 0
         self.fail_first = 0
         self.fail_status = 503
+        self.fail_body = {"error": "not ready"}
         self.accept_token: str | None = None
+        self.models: list[str] = []
 
     def app(self) -> web.Application:
         async def chat(request: web.Request) -> web.StreamResponse:
@@ -28,8 +30,9 @@ class FakeUpstream:
             if self.accept_token and request.headers.get("Authorization") != f"Bearer {self.accept_token}":
                 return web.json_response({"error": "bad token"}, status=401)
             if self.calls <= self.fail_first:
-                return web.json_response({"error": "not ready"}, status=self.fail_status)
+                return web.json_response(self.fail_body, status=self.fail_status)
             body = await request.json()
+            self.models.append(body.get("model"))
             self.current += 1
             self.max_seen = max(self.max_seen, self.current)
             try:
@@ -54,7 +57,8 @@ class FakeUpstream:
 async def _run(fake: FakeUpstream, requests, *, token_fetch=lambda: "t", log_path=None, **kw):
     upstream = TestServer(fake.app())
     await upstream.start_server()
-    gateway_app = create_app(routes={"m": str(upstream.make_url("/v1"))}, token_fetch=token_fetch,
+    gateway_app = create_app(routes={m: str(upstream.make_url("/v1")) for m in ("m", "minerva/gpt-oss-120b")},
+                             token_fetch=token_fetch,
                              log_path=log_path, backoff_base_s=0.01, **kw)
     gateway = TestServer(gateway_app)
     await gateway.start_server()
@@ -70,7 +74,7 @@ def _chat(model="m", **extra):
     return {"model": model, "messages": [{"role": "user", "content": "hi"}], **extra}
 
 
-def test_caps_concurrency_at_six(tmp_path):
+def test_caps_concurrency_at_the_default(tmp_path):
     fake = FakeUpstream(delay_s=0.1)
 
     async def burst(client, url):
@@ -88,9 +92,9 @@ def test_caps_concurrency_at_six(tmp_path):
     assert all(l["run_id"] == "r1" and l["prompt_tokens"] == 3 for l in lines)
 
 
-def test_refuses_concurrency_above_six():
+def test_refuses_concurrency_above_the_hard_limit():
     with pytest.raises(ValueError):
-        create_app(token_fetch=lambda: "t", max_concurrency=MAX_CONCURRENCY + 1)
+        create_app(token_fetch=lambda: "t", max_concurrency=HARD_LIMIT + 1)
 
 
 def test_lower_concurrency_is_respected():
@@ -168,3 +172,45 @@ def test_streams_through():
     (status, text), _ = asyncio.run(_run(fake, once))
     assert status == 200
     assert text.endswith("data: [DONE]\n\n")
+
+
+def test_max_tokens_is_trimmed_to_fit_the_context_and_only_then():
+    """D133: BEAM's longest sessions plus a 32,000-token extraction limit exceeded gpt-oss-120b's context (500s)."""
+    from smbench.alcf.gateway import CONTEXT, fit_max_tokens
+    small = {"model": "openai/gpt-oss-120b", "messages": [{"role": "user", "content": "x" * 1000}], "max_tokens": 32000}
+    assert fit_max_tokens(small) is None and small["max_tokens"] == 32000
+    big = {"model": "openai/gpt-oss-120b", "messages": [{"role": "user", "content": "x" * 330_000}], "max_tokens": 32000}
+    old, new = fit_max_tokens(big)
+    assert old == 32000 and new == big["max_tokens"] < 32000
+    assert len(json.dumps(big["messages"])) / 3.0 + new <= CONTEXT["openai/gpt-oss-120b"]
+    huge = {"model": "gpt-oss-120b", "messages": [{"role": "user", "content": "x" * 600_000}], "max_completion_tokens": 8000}
+    assert fit_max_tokens(huge) == (8000, 1024)                                # the prompt alone overflows: a floor, not 0
+    other = {"model": "nemotron-3-ultra", "messages": [{"role": "user", "content": "x" * 600_000}], "max_tokens": 32000}
+    assert fit_max_tokens(other) is None                                       # unknown context: untouched
+
+
+def test_alias_route_sends_the_clusters_model_name(tmp_path):
+    fake = FakeUpstream()
+
+    async def one(client, url):
+        async with client.post(url, json=_chat("minerva/gpt-oss-120b"), headers={"X-Run-Id": "r"}) as r:
+            return r.status
+
+    status, _ = asyncio.run(_run(fake, one, log_path=tmp_path / "log.jsonl"))
+    assert status == 200
+    assert fake.models == ["gpt-oss-120b"]
+    assert json.loads((tmp_path / "log.jsonl").read_text())["model"] == "minerva/gpt-oss-120b"
+
+
+@pytest.mark.parametrize("code, retried", [("internal_error", True), ("internal_endpoint_error", False)])
+def test_alcf_internal_error_500_is_retried_but_a_model_error_is_not(tmp_path, code, retried):
+    fake = FakeUpstream()
+    fake.fail_first, fake.fail_status = 1, 500
+    fake.fail_body = {"error": {"code": code, "message": "Internal Server Error" if retried else "Input length (76346) exceeds"}}
+
+    async def one(client, url):
+        async with client.post(url, json=_chat()) as r:
+            return r.status
+
+    status, _ = asyncio.run(_run(fake, one, log_path=tmp_path / "log.jsonl"))
+    assert status == (200 if retried else 500) and fake.calls == (2 if retried else 1)

@@ -1,0 +1,320 @@
+{
+ "prefix": "lme5-2026-10-04",
+ "subset": "datasets/longmemeval/subset-5per-type-seed0.json",
+ "budget": 6000,
+ "k": 50,
+ "systems": {
+  "hindsight": {
+   "scores": {
+    "overall": {
+     "n": 30,
+     "judge_accuracy": 0.9333
+    },
+    "single-session user": {
+     "n": 5,
+     "judge_accuracy": 0.8
+    },
+    "single-session assistant": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    },
+    "preference": {
+     "n": 5,
+     "judge_accuracy": 0.8
+    },
+    "multi-session": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    },
+    "temporal": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    },
+    "knowledge update": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    },
+    "abstention": {
+     "n": 2,
+     "judge_accuracy": 1.0
+    }
+   },
+   "per_conversation": {},
+   "task_averaged": 0.9333,
+   "retrieved_chars_mean": 5944
+  },
+  "hindsight-nodate": {
+   "scores": {
+    "overall": {
+     "n": 30,
+     "judge_accuracy": 0.9
+    },
+    "single-session user": {
+     "n": 5,
+     "judge_accuracy": 0.8
+    },
+    "abstention": {
+     "n": 2,
+     "judge_accuracy": 1.0
+    },
+    "single-session assistant": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    },
+    "preference": {
+     "n": 5,
+     "judge_accuracy": 0.6
+    },
+    "multi-session": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    },
+    "temporal": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    },
+    "knowledge update": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    }
+   },
+   "per_conversation": {},
+   "task_averaged": 0.9,
+   "retrieved_chars_mean": 5918
+  },
+  "mem0": {
+   "scores": {
+    "overall": {
+     "n": 30,
+     "judge_accuracy": 0.8
+    },
+    "single-session user": {
+     "n": 5,
+     "judge_accuracy": 0.8
+    },
+    "abstention": {
+     "n": 2,
+     "judge_accuracy": 1.0
+    },
+    "single-session assistant": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    },
+    "preference": {
+     "n": 5,
+     "judge_accuracy": 0.4
+    },
+    "multi-session": {
+     "n": 5,
+     "judge_accuracy": 0.6
+    },
+    "temporal": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    },
+    "knowledge update": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    }
+   },
+   "per_conversation": {},
+   "task_averaged": 0.8,
+   "retrieved_chars_mean": 5940
+  },
+  "openviking": {
+   "scores": {
+    "overall": {
+     "n": 30,
+     "judge_accuracy": 0.7333
+    },
+    "single-session user": {
+     "n": 5,
+     "judge_accuracy": 0.8
+    },
+    "abstention": {
+     "n": 2,
+     "judge_accuracy": 1.0
+    },
+    "single-session assistant": {
+     "n": 5,
+     "judge_accuracy": 0.8
+    },
+    "preference": {
+     "n": 5,
+     "judge_accuracy": 0.2
+    },
+    "multi-session": {
+     "n": 5,
+     "judge_accuracy": 0.8
+    },
+    "temporal": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    },
+    "knowledge update": {
+     "n": 5,
+     "judge_accuracy": 0.8
+    }
+   },
+   "per_conversation": {},
+   "task_averaged": 0.7333,
+   "retrieved_chars_mean": 5956
+  },
+  "everos": {
+   "scores": {
+    "overall": {
+     "n": 30,
+     "judge_accuracy": 0.8333
+    },
+    "single-session user": {
+     "n": 5,
+     "judge_accuracy": 0.8
+    },
+    "abstention": {
+     "n": 2,
+     "judge_accuracy": 1.0
+    },
+    "single-session assistant": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    },
+    "preference": {
+     "n": 5,
+     "judge_accuracy": 0.6
+    },
+    "multi-session": {
+     "n": 5,
+     "judge_accuracy": 0.6
+    },
+    "temporal": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    },
+    "knowledge update": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    }
+   },
+   "per_conversation": {},
+   "task_averaged": 0.8333,
+   "retrieved_chars_mean": 5982
+  },
+  "rag-rerank": {
+   "scores": {
+    "overall": {
+     "n": 30,
+     "judge_accuracy": 0.7
+    },
+    "single-session user": {
+     "n": 5,
+     "judge_accuracy": 0.8
+    },
+    "abstention": {
+     "n": 2,
+     "judge_accuracy": 1.0
+    },
+    "single-session assistant": {
+     "n": 5,
+     "judge_accuracy": 0.6
+    },
+    "preference": {
+     "n": 5,
+     "judge_accuracy": 0.4
+    },
+    "multi-session": {
+     "n": 5,
+     "judge_accuracy": 0.6
+    },
+    "temporal": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    },
+    "knowledge update": {
+     "n": 5,
+     "judge_accuracy": 0.8
+    }
+   },
+   "per_conversation": {},
+   "task_averaged": 0.7,
+   "retrieved_chars_mean": 5990
+  },
+  "rag": {
+   "scores": {
+    "overall": {
+     "n": 30,
+     "judge_accuracy": 0.6333
+    },
+    "single-session user": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    },
+    "abstention": {
+     "n": 2,
+     "judge_accuracy": 1.0
+    },
+    "single-session assistant": {
+     "n": 5,
+     "judge_accuracy": 0.8
+    },
+    "preference": {
+     "n": 5,
+     "judge_accuracy": 0.4
+    },
+    "multi-session": {
+     "n": 5,
+     "judge_accuracy": 0.2
+    },
+    "temporal": {
+     "n": 5,
+     "judge_accuracy": 0.4
+    },
+    "knowledge update": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    }
+   },
+   "per_conversation": {},
+   "task_averaged": 0.6333,
+   "retrieved_chars_mean": 5980
+  },
+  "rag-plus": {
+   "scores": {
+    "overall": {
+     "n": 30,
+     "judge_accuracy": 0.5
+    },
+    "single-session user": {
+     "n": 5,
+     "judge_accuracy": 0.6
+    },
+    "abstention": {
+     "n": 2,
+     "judge_accuracy": 1.0
+    },
+    "single-session assistant": {
+     "n": 5,
+     "judge_accuracy": 1.0
+    },
+    "preference": {
+     "n": 5,
+     "judge_accuracy": 0.4
+    },
+    "multi-session": {
+     "n": 5,
+     "judge_accuracy": 0.2
+    },
+    "temporal": {
+     "n": 5,
+     "judge_accuracy": 0.6
+    },
+    "knowledge update": {
+     "n": 5,
+     "judge_accuracy": 0.2
+    }
+   },
+   "per_conversation": {},
+   "task_averaged": 0.5,
+   "retrieved_chars_mean": 5989
+  }
+ }
+}

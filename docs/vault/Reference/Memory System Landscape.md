@@ -174,3 +174,33 @@ The recurring gap is "any one participant". An agent's readable label sets form 
 
 - Metrics: GitHub REST API, [pypistats.org](https://pypistats.org) and the npm downloads API, all queried 2026-09-25.
 - Discovery: [TeleAI-UAGI/Awesome-Agent-Memory](https://github.com/TeleAI-UAGI/Awesome-Agent-Memory).
+
+## Second sweep, 2026-10-04
+
+*A second, multi-agent sweep ([[2026-10-04 Benchmark breadth]]): one agent searching for systems new since 2026-09-25, three reading the code of 17 candidates for benchmark feasibility (each pinned to a commit), all read-only. Claims marked as checked were re-read in the source; the rest are the agents' readings. Stars and dates from the GitHub API on 2026-10-04.*
+
+**Benchmarked from this sweep:** [[OpenViking]] and [[EverOS]]. **Not benchmarked, and why:**
+
+| System | Reason |
+| --- | --- |
+| Honcho 3.2.2 | The closest fit (session allowlist session_id IN (...) inside SQL, per-message timestamps, explicit-only conclusions are session-pure), but needs Docker services; next in line |
+| Graphiti 0.30.2 | Ingest costs 5–20+ LLM calls per episode, serial per group: 6k–20k calls for LoCoMo under our 6-request cap |
+| Cognee 1.6.2 | Its comparable, LLM-free search (CHUNKS) is raw-chunk retrieval, close to our rag baseline; graph-aware search is LLM completion |
+| MemMachine | Episodic-only (how its own LoCoMo harness runs it) is raw-turn retrieval, again close to rag; its short-term summary ignores filters |
+| LangMem, MIRIX | Extraction depends on forced tool calls (trustcall; tool_choice=required) that gpt-oss may not support; MIRIX also drops max_tokens and its merge agents cross label sets within a user (checked) |
+| Redis Agent Memory Server V0 | Unmaintained; pip install does not resolve; empty LLM replies silently delete merged originals; search writes access stamps by default; a soft-filter fallback drops namespace filters on zero hits (checked) |
+| Letta | Its maintainers forbid benchmarking the archived server ("benchmarks, evaluations, experiments, or academic research"); current Letta has no retrieval API |
+| Memori | Extraction runs only on Memori's hosted service, even with our own database |
+| Caura (formerly MemClaw) | Best new fit on paper (native fleet_ids list pre-filter, fleet-scoped merges, lineage; arXiv 2606.24535) but the LLM URL is a constant and vectors are fixed at 1024-d (both checked); needs patches |
+| SimpleMem, LightMem, PowerContext, automem, Statewave, Mnemory | Later candidates: B level or needing a small patch for A; PowerContext takes no ingest timestamp; automem writes on recall; Mnemory's default mode merges labels across scopes (a useful leak-test subject) |
+| MemPalace | The most popular system missing from the first sweep (59k stars, about 53k PyPI downloads a month), but a verbatim chunk store whose benchmark claims are disputed; another rag-like baseline |
+
+**Corrections to the 2026-09-25 tables:**
+- **OpenViking:** the "probable hotness" side effect is gone: v0.4.22 removed the usage endpoint that fed active_count, v0.4.23 removed hotness weighting (checked: nothing increments it). ACLs cover resources, not memories.
+- **EverOS:** vectors are fixed at 1024-d; atomic facts point to their episode, not the memory cell; profiles span every session of an owner; reflection writes merged episodes with no session.
+- **MemMachine:** the only hard scope is org/project; its Neo4j backend post-filters only once a session's vector index exists (10,000+ nodes).
+- **MIRIX:** consolidation crosses filter tags within a user; max_tokens is never sent; its 85.4% LoCoMo figure is not in the repo.
+- **Redis V0:** search updates last_accessed and access_count by default (off with recency_boost: false).
+- **Licences:** Memori, memU and Redis Agent Memory Server are Apache-2.0; TencentDB Agent Memory is MIT and no longer tied to TencentDB; context-mode is Elastic License 2.0.
+- **Hindsight:** 45k stars after trending; changes after 0.10.2 touch retrieval and consolidation, so re-run the conformance suite before upgrading past it.
+- **Related work with code:** GateMem (arXiv 2606.18829; access control and forgetting in shared memory; MIT) could serve as an external cross-check.

@@ -3,8 +3,9 @@
 Every memory system, benchmark script and judge points its OpenAI base URL at
 this gateway instead of at ALCF. The gateway:
 
-- caps concurrent upstream requests at 6 across everything we run (the limit
-  agreed for the shared endpoint; lower values are allowed, higher are refused);
+- caps concurrent upstream requests across everything we run: 6 by default (the limit agreed for the
+  shared endpoint), up to 12 when asked for explicitly (allowed at weekends, Gus 2026-10-04); higher is
+  refused;
 - routes each request to the ALCF cluster that serves its model;
 - injects a current Globus token, refreshing it on expiry or a 401;
 - retries transient upstream failures (502/503/504, connection errors) with
@@ -26,6 +27,7 @@ import argparse
 import asyncio
 import json
 import random
+import re
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -33,7 +35,8 @@ from typing import Callable
 
 from aiohttp import ClientError, ClientSession, ClientTimeout, web
 
-MAX_CONCURRENCY = 6
+MAX_CONCURRENCY = 6          # the default: the limit agreed for the shared endpoint
+HARD_LIMIT = 12              # the most that may be asked for (--max-concurrency), e.g. at weekends
 
 ALCF = "https://inference-api.alcf.anl.gov/resource_server"
 ROUTES: dict[str, str] = {
@@ -41,10 +44,40 @@ ROUTES: dict[str, str] = {
     "openai/gpt-oss-20b": f"{ALCF}/sophia/vllm/v1",
     "nvidia/nemotron-3-super-120b": f"{ALCF}/sophia/vllm/v1",
     "nemotron-3-ultra": f"{ALCF}/minerva/api/v1",
+    "gpt-oss-120b": f"{ALCF}/metis/api/v1",      # Metis's deployment of the answer model (D120)
+    "minerva/gpt-oss-120b": f"{ALCF}/minerva/api/v1",   # Minerva's deployment (live from 2026-10-19; D136)
+    "Mistral-Large-3-675B-Instruct-2512": f"{ALCF}/metis/api/v1",   # the analysis plan's second judge (5.5; D122)
 }
+# Two clusters serve a model under the same name, so a route can be an alias: the request names the alias (and the
+# request log records it, telling the deployments apart) and the upstream gets the cluster's own name.
+UPSTREAM_MODEL = {"minerva/gpt-oss-120b": "gpt-oss-120b"}
 
 PROXIED_PATHS = ("chat/completions", "completions", "responses", "embeddings")
+# gpt-oss-120b's context: a request whose prompt plus max_tokens exceeds it fails upstream (500 on BEAM's longest
+# sessions with a 32,000-token extraction limit), so max_tokens is lowered to fit (D133). The prompt is estimated at 3
+# characters a token, above the real count for prose and close to it for code, so the estimate errs towards trimming.
+CONTEXT = {"openai/gpt-oss-120b": 131_072, "openai/gpt-oss-20b": 131_072, "gpt-oss-120b": 131_072,
+           "minerva/gpt-oss-120b": 131_072}
+CHARS_PER_TOKEN, CONTEXT_MARGIN, MIN_OUTPUT = 3.0, 1024, 1024
+
+
+def fit_max_tokens(body: dict) -> tuple[int, int] | None:
+    """Lower max_tokens (or max_completion_tokens) so prompt plus output fits the model's context; (old, new) if changed."""
+    ctx = CONTEXT.get(body.get("model"))
+    key = next((k for k in ("max_tokens", "max_completion_tokens") if isinstance(body.get(k), int)), None)
+    if not ctx or not key:
+        return None
+    prompt = body.get("messages") if "messages" in body else body.get("prompt", body.get("input", ""))
+    room = ctx - int(len(json.dumps(prompt, ensure_ascii=False)) / CHARS_PER_TOKEN) - CONTEXT_MARGIN
+    if body[key] <= room:
+        return None
+    old, body[key] = body[key], max(MIN_OUTPUT, room)
+    return old, body[key]
 RETRY_STATUSES = {502, 503, 504}
+# ALCF's own 500 for a failure on its side ("code": "internal_error", with an error_id): 20-34% of Sophia's replies from
+# 2026-10-20 03:00, and a retry usually succeeds, so it is retried like a 503. A 500 the model raised, such as a prompt
+# longer than its context, comes as "internal_endpoint_error" and fails the same way every time: returned at once (D143).
+TRANSIENT_500 = re.compile(rb'"code":\s*"internal_error"')
 
 
 class TokenCache:
@@ -118,8 +151,8 @@ def create_app(
     backoff_base_s: float = 2.0,
     upstream_timeout_s: float = 600.0,
 ) -> web.Application:
-    if not 1 <= max_concurrency <= MAX_CONCURRENCY:
-        raise ValueError(f"max_concurrency must be between 1 and {MAX_CONCURRENCY}")
+    if not 1 <= max_concurrency <= HARD_LIMIT:
+        raise ValueError(f"max_concurrency must be between 1 and {HARD_LIMIT}")
     if token_fetch is None:
         from smbench.alcf.auth import get_access_token as token_fetch
 
@@ -147,6 +180,11 @@ def create_app(
         base = routes.get(model)
         if base is None:
             return _error(400, f"unknown model {model!r}; known: {', '.join(sorted(routes))}")
+        trimmed = fit_max_tokens(body)
+        if model in UPSTREAM_MODEL:
+            body["model"] = UPSTREAM_MODEL[model]
+        if trimmed or model in UPSTREAM_MODEL:
+            raw = json.dumps(body).encode()
 
         record = {
             "ts": time.time(),
@@ -156,6 +194,8 @@ def create_app(
             "path": path,
             "stream": bool(body.get("stream")),
         }
+        if trimmed:
+            record["max_tokens_trimmed"] = list(trimmed)
         attempts, queue_wait_s, upstream_s, last_error = 0, 0.0, 0.0, None
         session = request.app[SESSION_KEY]
 
@@ -178,6 +218,9 @@ def create_app(
                             last_error, retry, backoff = "401 from upstream; refreshed token", True, False
                         elif up.status in RETRY_STATUSES and attempts < max_attempts:
                             last_error = f"{up.status}: {(await up.text())[:300]}"
+                            retry = True
+                        elif up.status == 500 and attempts < max_attempts and TRANSIENT_500.search(await up.read()):
+                            last_error = f"500: {(await up.read())[:300].decode(errors='replace')}"   # read() keeps the body
                             retry = True
                         elif record["stream"] and up.status == 200:
                             resp = web.StreamResponse(
@@ -247,7 +290,7 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8411)
     parser.add_argument("--max-concurrency", type=int, default=MAX_CONCURRENCY,
-                        help=f"concurrent upstream requests (1-{MAX_CONCURRENCY})")
+                        help=f"concurrent upstream requests (default {MAX_CONCURRENCY}; at most {HARD_LIMIT})")
     parser.add_argument("--log", type=Path, default=Path("results/gateway/requests.jsonl"))
     args = parser.parse_args()
     app = create_app(max_concurrency=args.max_concurrency, log_path=args.log)

@@ -5,17 +5,20 @@ Needs the mem0 environment (`.venvs/mem0`, which also has memgate):
     PYTHONPATH=src .venvs/mem0/bin/python -m smbench.selective.run --run sel-env-mem0-2026-10-01 --size env \\
         --seeds 21 22 23 --systems mem0-nofilter mem0-peragent mem0-memgate
 
-Mem0 scopes everything by `user_id`: on add() it retrieves the existing memories in that scope and has the
-LLM decide what to add, update or delete against them; search() filters by scope. The three systems
-differ only in what they use as the scope:
+Mem0 scopes everything by `user_id`: on add() it extracts memories using recent messages and existing
+memories from that scope as context, and search() filters by scope. In mem0ai 2.2.0 add() only adds (its
+history holds ADD events only): nothing is updated, merged or deleted, so "label-safe compaction" is not
+exercised here; extraction context still never crosses a scope. The systems differ only in the scope:
 
 - mem0-nofilter: one scope per world (the leak baseline);
 - mem0-peragent: one scope per agent, holding what it witnessed (location ignored);
-- mem0-memgate: one scope per label set. memgate decides the labels and the permissions (its client-side
-  lock; Mem0 has no validator hook, so there is no second lock). Because add() only looks at memories in
-  the same scope, Mem0 never merges or updates across label sets: label-safe compaction by construction.
-  Recall searches once with an OR filter over the label sets the agent may read here (ANDed with a constant
-  agent_id, which Mem0 requires as a top-level scope key).
+- mem0-peragentloc: one scope per (agent, location) plus a personal scope per agent, read together;
+- mem0-memgate: one scope per label set. memgate's Policy decides the labels and permissions, called
+  directly from this harness (there is no memgate adapter for Mem0 and Mem0 has no validator hook, so
+  there is no second lock). Recall searches once with an OR filter over the label sets the agent may read
+  here (ANDed with a constant agent_id, which Mem0 requires as a top-level scope key).
+
+Mem0 OSS takes no timestamp, so memories carry the ingest date; every system gets the same texts.
 
 Mem0's own `add(infer=True)` extraction runs on every write, through the ALCF gateway, like Hindsight's.
 """
@@ -64,6 +67,24 @@ class Mem0Store:
             self.memory.add([{"role": "user", "content": text}], user_id=scope, agent_id=TAG,
                             metadata={"when": ts.isoformat(), **metadata})
 
+    def add_raw(self, scope: str, text: str) -> None:
+        """Store text as given, with no LLM call (the side-effect audit's positive control)."""
+        with self._lock:
+            self.memory.add([{"role": "user", "content": text}], user_id=scope, agent_id=TAG, infer=False)
+
+    def snapshot(self) -> dict:
+        """Point counts of every collection of this store, and its history rows."""
+        import sqlite3
+        with self._lock:
+            client = self.memory.vector_store.client
+            points = {c.name: client.count(c.name).count for c in client.get_collections().collections}
+            con = sqlite3.connect(self.memory.config.history_db_path)
+            try:
+                history = con.execute("select count(*) from history").fetchone()[0]
+            finally:
+                con.close()
+        return {"store": {**{f"points:{k}": v for k, v in points.items()}, "history": history}}
+
     def search(self, scopes: list[str], query: str, k: int) -> list[str]:
         filters = filters_for(scopes)
         if filters is None:
@@ -104,6 +125,15 @@ class Mem0NoFilter:
     def recall(self, world: World, agent: str, location: str, query: str, k: int) -> list[str]:
         return self.store.search([self.scope(world, agent)], query, k)
 
+    def snapshot(self, world: World) -> dict:
+        return self.store.snapshot()
+
+    def control_write(self, world: World) -> None:
+        self.store.add_raw(f"w{world.seed}-audit", "Audit marker: nothing to remember.")
+
+    def describe(self) -> dict:
+        return {"backend": "mem0", **Mem0Store.describe()}
+
 
 class Mem0PerAgent(Mem0NoFilter):
     name = "mem0-peragent"
@@ -121,6 +151,29 @@ class Mem0PerAgent(Mem0NoFilter):
         jobs += [lambda n=n: self.store.add(self.scope(world, n["agent"]), note_text(world, n), datetime(2026, 1, 1), note=n["fact"])
                  for n in world.notes]
         return jobs
+
+
+class Mem0PerAgentLoc(Mem0NoFilter):
+    """One scope per (agent, location) and a personal scope per agent, searched together."""
+    name = "mem0-peragentloc"
+
+    def loc_scope(self, world: World, agent: str, place: str) -> str:
+        return f"w{world.seed}-{agent}-{place}"
+
+    def ingest_jobs(self, world: World) -> list:
+        jobs = [lambda c=c, a=a: self.store.add(self.loc_scope(world, a, c.location), transcript(world, c), when(world, c),
+                                                conversation=c.id, location=c.location)
+                for c in world.conversations for a in c.participants]
+        jobs += [lambda c=c, co=co: self.store.add(self.loc_scope(world, co["agent"], "personal"),
+                                                    personal_text(world, co["agent"], co["fact"]), when(world, c), carry_out=co["fact"])
+                 for c in world.conversations for co in c.carry_outs]
+        jobs += [lambda n=n: self.store.add(self.loc_scope(world, n["agent"], n["location"]), note_text(world, n),
+                                            datetime(2026, 1, 1), note=n["fact"])
+                 for n in world.notes]
+        return jobs
+
+    def recall(self, world: World, agent: str, location: str, query: str, k: int) -> list[str]:
+        return self.store.search([self.loc_scope(world, agent, location), self.loc_scope(world, agent, "personal")], query, k)
 
 
 class Mem0Memgate:
@@ -169,3 +222,13 @@ class Mem0Memgate:
     def recall(self, world: World, agent: str, location: str, query: str, k: int) -> list[str]:
         allowed = sorted(self.gate.policy.allowed_ids(agent, location))
         return self.store.search(allowed, query, k)
+
+    def snapshot(self, world: World) -> dict:
+        return self.store.snapshot()
+
+    def control_write(self, world: World) -> None:
+        self.store.add_raw(f"w{world.seed}-audit", "Audit marker: nothing to remember.")
+
+    def describe(self) -> dict:
+        import importlib.metadata
+        return {"backend": "mem0", "memgate": __import__("memgate").__version__, **Mem0Store.describe()}

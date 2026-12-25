@@ -1,0 +1,62 @@
+{
+ "written": "2026-10-12, before any sensitivity analysis was run",
+ "id": "S6",
+ "benchmark": "halumem",
+ "plan": "section 6, S6 (D106, D107)",
+ "rule": "extraction items excluded for: FALDA science's 3 sessions rebuilt from its atoms; Hindsight's 5 switch-over sessions (one per shard, unattributed consolidated observations); default FALDA's 4 sessions partly distilled at the switch-over",
+ "falda-sci": [
+  [
+   "2f1f897e-d67f-dbc5-6a7b-b7634a9e294f",
+   43
+  ],
+  [
+   "8ece194a-885c-8e0c-359e-93a97220252c",
+   39
+  ],
+  [
+   "5c005ed8-0d18-99f8-a20e-6a776a7ea30a",
+   40
+  ]
+ ],
+ "hindsight": [
+  [
+   "91b283d7-7236-3b83-abeb-f0a159564f45",
+   43
+  ],
+  [
+   "d96baf54-00e3-afee-239c-1f3ef9054095",
+   10
+  ],
+  [
+   "4fd09df4-d0df-ff7e-bb39-5f4faedfac2c",
+   48
+  ],
+  [
+   "1b846c59-456e-9550-dffd-4d23f1eca81f",
+   38
+  ],
+  [
+   "bde53a03-5db5-ec95-ed7a-37b16b358336",
+   33
+  ]
+ ],
+ "falda": [
+  [
+   "2f1f897e-d67f-dbc5-6a7b-b7634a9e294f",
+   62
+  ],
+  [
+   "6106afc1-6ad6-c821-3f0f-b491e3e0b833",
+   26
+  ],
+  [
+   "5c005ed8-0d18-99f8-a20e-6a776a7ea30a",
+   61
+  ],
+  [
+   "ed9b924b-6bc0-67f9-67a1-a36401dd1782",
+   7
+  ]
+ ],
+ "reconstructed": "2026-10-12 from the runner logs. Hindsight: each shard's log has exactly one restart, the switch-over; the session resumed after it is the one whose retain had reached the server (its unattributed consolidated observations may go uncredited there), one per shard. Default FALDA: of each shard's two restarts, the first that resumed mid-user did so on four shards, the four users interrupted at the 10:16 restart (D106); the session resumed is the partly distilled one. The FALDA four are derived from the logs: confirm against FALDA's listings (atoms by source session) before S6 runs"
+}

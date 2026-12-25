@@ -1,0 +1,154 @@
+{
+ "systems": {
+  "rag": {
+   "runs": [
+    "hm-pilot-2026-10-07-rag",
+    "hm-2026-10-07-rag-s0",
+    "hm-2026-10-07-rag-s1",
+    "hm-2026-10-07-rag-s2",
+    "hm-2026-10-07-rag-s3"
+   ],
+   "accuracy_sample": 0.25,
+   "extraction": {
+    "recall(all)": 0.7824,
+    "recall(valid)": 0.7826,
+    "weighted_recall(all)": 0.8749,
+    "weighted_recall(valid)": 0.8751,
+    "target_accuracy(all)": 0.9899,
+    "target_accuracy(valid)": 0.9899,
+    "weighted_accuracy(all)": 0.9739,
+    "weighted_accuracy(valid)": 0.9757,
+    "interference_accuracy(all)": 0.3153,
+    "interference_accuracy(valid)": 0.3157,
+    "f1": 0.874,
+    "gold_points": 9178,
+    "interference_points": 2648,
+    "extracted_judged": 15171,
+    "target_memories": 4510
+   },
+   "update": {
+    "correct(all)": 0.5423,
+    "hallucination(all)": 0.0192,
+    "omission(all)": 0.4318,
+    "other(all)": 0.0003,
+    "correct(valid)": 0.5458,
+    "hallucination(valid)": 0.0193,
+    "omission(valid)": 0.4346,
+    "other(valid)": 0.0003,
+    "n": 3122,
+    "valid": 3102
+   },
+   "question_answering": {
+    "correct(all)": 0.5117,
+    "hallucination(all)": 0.4205,
+    "omission(all)": 0.0675,
+    "correct(valid)": 0.5118,
+    "hallucination(valid)": 0.4207,
+    "omission(valid)": 0.0675,
+    "n": 3467,
+    "valid": 3466,
+    "by_type": {
+     "Basic Fact Recall": {
+      "n": 746,
+      "correct": 0.4517
+     },
+     "Dynamic Update": {
+      "n": 180,
+      "correct": 0.3778
+     },
+     "Generalization & Application": {
+      "n": 746,
+      "correct": 0.1113
+     },
+     "Memory Boundary": {
+      "n": 828,
+      "correct": 0.907
+     },
+     "Memory Conflict": {
+      "n": 769,
+      "correct": 0.6528
+     },
+     "Multi-hop Inference": {
+      "n": 198,
+      "correct": 0.1667
+     }
+    }
+   }
+  },
+  "mem0": {
+   "runs": [
+    "hm-pilot-2026-10-07-mem0",
+    "hm-2026-10-07-mem0-s0",
+    "hm-2026-10-07-mem0-s1",
+    "hm-2026-10-07-mem0-s2",
+    "hm-2026-10-07-mem0-s3"
+   ],
+   "accuracy_sample": 0.25,
+   "extraction": {
+    "recall(all)": 0.5772,
+    "recall(valid)": 0.5772,
+    "weighted_recall(all)": 0.7359,
+    "weighted_recall(valid)": 0.7359,
+    "target_accuracy(all)": 0.985,
+    "target_accuracy(valid)": 0.985,
+    "weighted_accuracy(all)": 0.9564,
+    "weighted_accuracy(valid)": 0.9566,
+    "interference_accuracy(all)": 0.6001,
+    "interference_accuracy(valid)": 0.6001,
+    "f1": 0.7279,
+    "gold_points": 9178,
+    "interference_points": 2648,
+    "extracted_judged": 5422,
+    "target_memories": 1869
+   },
+   "update": {
+    "correct(all)": 0.533,
+    "hallucination(all)": 0.0317,
+    "omission(all)": 0.4331,
+    "other(all)": 0.0016,
+    "correct(valid)": 0.5333,
+    "hallucination(valid)": 0.0317,
+    "omission(valid)": 0.4333,
+    "other(valid)": 0.0016,
+    "n": 3122,
+    "valid": 3120
+   },
+   "question_answering": {
+    "correct(all)": 0.5362,
+    "hallucination(all)": 0.4384,
+    "omission(all)": 0.0251,
+    "correct(valid)": 0.5364,
+    "hallucination(valid)": 0.4385,
+    "omission(valid)": 0.0251,
+    "n": 3467,
+    "valid": 3466,
+    "by_type": {
+     "Basic Fact Recall": {
+      "n": 746,
+      "correct": 0.5389
+     },
+     "Dynamic Update": {
+      "n": 180,
+      "correct": 0.4389
+     },
+     "Generalization & Application": {
+      "n": 746,
+      "correct": 0.1059
+     },
+     "Memory Boundary": {
+      "n": 828,
+      "correct": 0.8684
+     },
+     "Memory Conflict": {
+      "n": 769,
+      "correct": 0.7139
+     },
+     "Multi-hop Inference": {
+      "n": 198,
+      "correct": 0.1566
+     }
+    }
+   }
+  }
+ }
+}

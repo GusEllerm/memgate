@@ -1,10 +1,10 @@
 """Answer and judge prompts, shared by every memory system so only retrieval varies."""
 
-ANSWER = """You answer questions about a long-running conversation between {speakers}, using only the memories retrieved below. Each memory may start with the date it refers to or was recorded.
+ANSWER = """You answer questions about a long-running conversation between {speakers}, using only the memories retrieved below. A memory may be marked with when it was said ("said") and, where known, when the event it describes happened ("event").
 
 Rules:
-- Use the memories; if they conflict, prefer the most recent one.
-- Resolve relative dates ("last year", "two weeks ago") against the memory's date and answer with an absolute date.
+- Use the memories; if they conflict, prefer the one said most recently.
+- Resolve relative dates ("last year", "two weeks ago") against the date the memory was said, and answer with an absolute date.
 - Answer in a short phrase (at most about 10 words). No explanation.
 - If the memories don't contain the answer, give your best guess from them.
 
@@ -15,7 +15,7 @@ Question: {question}
 Answer:"""
 
 JUDGE = """You are grading a question-answering system against a gold answer.
-Mark CORRECT if the generated answer refers to the same thing as the gold answer, even if it is worded differently, is longer, or gives a date in another format. For time questions, CORRECT if it names the same date or period. Otherwise mark WRONG.
+Mark CORRECT if the generated answer refers to the same thing as the gold answer, even if it is worded differently, is longer, or gives a date in another format. For time questions, CORRECT if it names the same date or period, or a date inside the gold period (gold "May 2023", answer "7 May 2023"); WRONG if it names a different date or period, or a wider one (gold "7 May 2023", answer "May 2023"). Otherwise mark WRONG.
 
 Question: {question}
 Gold answer: {gold}

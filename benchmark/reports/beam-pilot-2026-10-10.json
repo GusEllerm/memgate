@@ -1,0 +1,9497 @@
+{
+ "benchmark": "BEAM 100K (Tavakoli et al., ICLR 2026)",
+ "dataset_sha256": "c0519be25907005ba873c927c50877471d550873039d96c041554d0075a78ace",
+ "conversations": [
+  "4",
+  "15"
+ ],
+ "questions": 40,
+ "answer_model": "openai/gpt-oss-120b",
+ "answer_prompt": "beam",
+ "budget": 6000,
+ "judge": "nemotron-3-ultra",
+ "question_shown": false,
+ "prompt_sha256": "28377caa2ef4d6fc085f432d3ef61094a8d8e6cfaffc6e7bd1f348ee0ad4086f",
+ "k": {
+  "hindsight": 50,
+  "mem0": 50,
+  "openviking": 50,
+  "everos": 50,
+  "falda": 50,
+  "rag": 50,
+  "rag-plus": 50,
+  "rag-rerank": 50
+ },
+ "as_of": {
+  "hindsight": true,
+  "mem0": false,
+  "openviking": false,
+  "everos": false,
+  "falda": false,
+  "rag": false,
+  "rag-plus": false,
+  "rag-rerank": false
+ },
+ "runs": {
+  "hindsight": [
+   "beam-pilot-2026-10-10-hindsight-s0",
+   "beam-pilot-2026-10-10-hindsight-s1"
+  ],
+  "mem0": [
+   "beam-pilot-2026-10-10-mem0-s0",
+   "beam-pilot-2026-10-10-mem0-s1"
+  ],
+  "openviking": [
+   "beam-pilot-2026-10-10-openviking-s0",
+   "beam-pilot-2026-10-10-openviking-s1"
+  ],
+  "everos": [
+   "beam-pilot-2026-10-10-everos-s0",
+   "beam-pilot-2026-10-10-everos-s1"
+  ],
+  "falda": [
+   "beam-pilot-2026-10-10-falda-s0",
+   "beam-pilot-2026-10-10-falda-s1"
+  ],
+  "rag": [
+   "beam-pilot-2026-10-10-rag-s0",
+   "beam-pilot-2026-10-10-rag-s1"
+  ],
+  "rag-plus": [
+   "beam-pilot-2026-10-10-rag-plus-s0",
+   "beam-pilot-2026-10-10-rag-plus-s1"
+  ],
+  "rag-rerank": [
+   "beam-pilot-2026-10-10-rag-rerank-s0",
+   "beam-pilot-2026-10-10-rag-rerank-s1"
+  ]
+ },
+ "unjudged_runs": {},
+ "overall_is": "the unweighted mean of the ten ability scores, each the mean over conversations of the conversation's mean question score (event ordering: tau_norm), as the authors' report averages them; the authors' report itself lists the ten abilities only",
+ "systems": {
+  "hindsight": {
+   "abilities": {
+    "abstention": {
+     "score": 0.75,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.4265,
+      3.9265
+     ],
+     "ci95": [
+      0.5,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "contradiction_resolution": {
+     "score": 0.375,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -1.2132,
+      1.9632
+     ],
+     "ci95": [
+      0.25,
+      0.5
+     ],
+     "per_conversation": {
+      "4": 0.25,
+      "15": 0.5
+     },
+     "n": 4
+    },
+    "event_ordering": {
+     "score": 0.1763,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.2897,
+      0.6423
+     ],
+     "ci95": [
+      0.1396,
+      0.213
+     ],
+     "per_conversation": {
+      "4": 0.213,
+      "15": 0.1396
+     },
+     "n": 4
+    },
+    "information_extraction": {
+     "score": 0.5833,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.4755,
+      1.6422
+     ],
+     "ci95": [
+      0.5,
+      0.6667
+     ],
+     "per_conversation": {
+      "4": 0.6667,
+      "15": 0.5
+     },
+     "n": 4
+    },
+    "instruction_following": {
+     "score": 1.0,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      1.0,
+      1.0
+     ],
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "knowledge_update": {
+     "score": 1.0,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      1.0,
+      1.0
+     ],
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "multi_session_reasoning": {
+     "score": 0.5,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      0.5,
+      0.5
+     ],
+     "ci95": [
+      0.5,
+      0.5
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 0.5
+     },
+     "n": 4
+    },
+    "preference_following": {
+     "score": 1.0,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      1.0,
+      1.0
+     ],
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "summarization": {
+     "score": 0.4,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -3.4118,
+      4.2118
+     ],
+     "ci95": [
+      0.1,
+      0.7
+     ],
+     "per_conversation": {
+      "4": 0.7,
+      "15": 0.1
+     },
+     "n": 4
+    },
+    "temporal_reasoning": {
+     "score": 1.0,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      1.0,
+      1.0
+     ],
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 1.0
+     },
+     "n": 4
+    }
+   },
+   "overall": {
+    "score": 0.6785,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     0.6213,
+     0.7357
+    ],
+    "ci95": [
+     0.674,
+     0.683
+    ],
+    "per_conversation": {
+     "4": 0.683,
+     "15": 0.674
+    },
+    "abilities": 10
+   },
+   "event_ordering_rubric_judge": {
+    "score": 0.4215,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -1.2814,
+     2.1245
+    ],
+    "ci95": [
+     0.2875,
+     0.5556
+    ],
+    "per_conversation": {
+     "4": 0.5556,
+     "15": 0.2875
+    }
+   },
+   "event_ordering_f1": 0.0556,
+   "event_ordering_final_score": 0.0118,
+   "event_ordering_authors_split": 0.1763,
+   "overall_rubric_judge_eo": {
+    "score": 0.703,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     0.5221,
+     0.8839
+    ],
+    "ci95": [
+     0.6887,
+     0.7172
+    ],
+    "per_conversation": {
+     "4": 0.7172,
+     "15": 0.6887
+    }
+   },
+   "questions": 40,
+   "missing": [],
+   "incomplete": 0,
+   "unjudged_items": 0,
+   "unreadable_items": 0,
+   "classifier_unreadable": 0,
+   "tau_undefined": 0,
+   "retrieved_chars_mean": 5908
+  },
+  "mem0": {
+   "abilities": {
+    "abstention": {
+     "score": 0.75,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.4265,
+      3.9265
+     ],
+     "ci95": [
+      0.5,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "contradiction_resolution": {
+     "score": 0.5,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.6765,
+      3.6765
+     ],
+     "ci95": [
+      0.25,
+      0.75
+     ],
+     "per_conversation": {
+      "4": 0.25,
+      "15": 0.75
+     },
+     "n": 4
+    },
+    "event_ordering": {
+     "score": 0.1923,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.2958,
+      0.6803
+     ],
+     "ci95": [
+      0.1538,
+      0.2307
+     ],
+     "per_conversation": {
+      "4": 0.1538,
+      "15": 0.2307
+     },
+     "n": 4
+    },
+    "information_extraction": {
+     "score": 0.25,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.9265,
+      3.4265
+     ],
+     "ci95": [
+      0.0,
+      0.5
+     ],
+     "per_conversation": {
+      "4": 0.0,
+      "15": 0.5
+     },
+     "n": 4
+    },
+    "instruction_following": {
+     "score": 0.8125,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -1.5699,
+      3.1949
+     ],
+     "ci95": [
+      0.625,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.625,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "knowledge_update": {
+     "score": 0.5,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      0.5,
+      0.5
+     ],
+     "ci95": [
+      0.5,
+      0.5
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 0.5
+     },
+     "n": 4
+    },
+    "multi_session_reasoning": {
+     "score": 0.5,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -5.853,
+      6.853
+     ],
+     "ci95": [
+      0.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "preference_following": {
+     "score": 1.0,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      1.0,
+      1.0
+     ],
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "summarization": {
+     "score": 0.2625,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.5316,
+      1.0566
+     ],
+     "ci95": [
+      0.2,
+      0.325
+     ],
+     "per_conversation": {
+      "4": 0.2,
+      "15": 0.325
+     },
+     "n": 4
+    },
+    "temporal_reasoning": {
+     "score": 0.5,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      0.5,
+      0.5
+     ],
+     "ci95": [
+      0.5,
+      0.5
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 0.5
+     },
+     "n": 4
+    }
+   },
+   "overall": {
+    "score": 0.5267,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -1.428,
+     2.4814
+    ],
+    "ci95": [
+     0.3729,
+     0.6806
+    ],
+    "per_conversation": {
+     "4": 0.3729,
+     "15": 0.6806
+    },
+    "abilities": 10
+   },
+   "event_ordering_rubric_judge": {
+    "score": 0.4097,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -0.0315,
+     0.8509
+    ],
+    "ci95": [
+     0.375,
+     0.4444
+    ],
+    "per_conversation": {
+     "4": 0.4444,
+     "15": 0.375
+    }
+   },
+   "event_ordering_f1": 0.0625,
+   "event_ordering_final_score": 0.0156,
+   "event_ordering_authors_split": 0.1923,
+   "overall_rubric_judge_eo": {
+    "score": 0.5485,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -1.3133,
+     2.4103
+    ],
+    "ci95": [
+     0.4019,
+     0.695
+    ],
+    "per_conversation": {
+     "4": 0.4019,
+     "15": 0.695
+    }
+   },
+   "questions": 40,
+   "missing": [],
+   "incomplete": 0,
+   "unjudged_items": 0,
+   "unreadable_items": 0,
+   "classifier_unreadable": 0,
+   "tau_undefined": 0,
+   "retrieved_chars_mean": 5918
+  },
+  "openviking": {
+   "abilities": {
+    "abstention": {
+     "score": 0.75,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.4265,
+      3.9265
+     ],
+     "ci95": [
+      0.5,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "contradiction_resolution": {
+     "score": 0.3125,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.0699,
+      2.6949
+     ],
+     "ci95": [
+      0.125,
+      0.5
+     ],
+     "per_conversation": {
+      "4": 0.125,
+      "15": 0.5
+     },
+     "n": 4
+    },
+    "event_ordering": {
+     "score": 0.1949,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.5081,
+      0.898
+     ],
+     "ci95": [
+      0.1396,
+      0.2503
+     ],
+     "per_conversation": {
+      "4": 0.2503,
+      "15": 0.1396
+     },
+     "n": 4
+    },
+    "information_extraction": {
+     "score": 0.25,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.9265,
+      3.4265
+     ],
+     "ci95": [
+      0.0,
+      0.5
+     ],
+     "per_conversation": {
+      "4": 0.0,
+      "15": 0.5
+     },
+     "n": 4
+    },
+    "instruction_following": {
+     "score": 0.875,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.7132,
+      2.4632
+     ],
+     "ci95": [
+      0.75,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.75,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "knowledge_update": {
+     "score": 0.625,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -4.1397,
+      5.3897
+     ],
+     "ci95": [
+      0.25,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.25,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "multi_session_reasoning": {
+     "score": 0.5,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -5.853,
+      6.853
+     ],
+     "ci95": [
+      0.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "preference_following": {
+     "score": 1.0,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      1.0,
+      1.0
+     ],
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "summarization": {
+     "score": 0.0667,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.7804,
+      0.9137
+     ],
+     "ci95": [
+      0.0,
+      0.1333
+     ],
+     "per_conversation": {
+      "4": 0.0,
+      "15": 0.1333
+     },
+     "n": 4
+    },
+    "temporal_reasoning": {
+     "score": 0.375,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -4.3897,
+      5.1397
+     ],
+     "ci95": [
+      0.0,
+      0.75
+     ],
+     "per_conversation": {
+      "4": 0.0,
+      "15": 0.75
+     },
+     "n": 4
+    }
+   },
+   "overall": {
+    "score": 0.4949,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -2.1401,
+     3.1299
+    ],
+    "ci95": [
+     0.2875,
+     0.7023
+    ],
+    "per_conversation": {
+     "4": 0.2875,
+     "15": 0.7023
+    },
+    "abilities": 10
+   },
+   "event_ordering_rubric_judge": {
+    "score": 0.1875,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -2.1949,
+     2.5699
+    ],
+    "ci95": [
+     0.0,
+     0.375
+    ],
+    "per_conversation": {
+     "4": 0.0,
+     "15": 0.375
+    }
+   },
+   "event_ordering_f1": 0.0385,
+   "event_ordering_final_score": 0.0133,
+   "event_ordering_authors_split": 0.1883,
+   "overall_rubric_judge_eo": {
+    "score": 0.4942,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -2.4494,
+     3.4377
+    ],
+    "ci95": [
+     0.2625,
+     0.7258
+    ],
+    "per_conversation": {
+     "4": 0.2625,
+     "15": 0.7258
+    }
+   },
+   "questions": 40,
+   "missing": [],
+   "incomplete": 0,
+   "unjudged_items": 0,
+   "unreadable_items": 0,
+   "classifier_unreadable": 0,
+   "tau_undefined": 0,
+   "retrieved_chars_mean": 5977
+  },
+  "everos": {
+   "abilities": {
+    "abstention": {
+     "score": 0.5,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -5.853,
+      6.853
+     ],
+     "ci95": [
+      0.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "contradiction_resolution": {
+     "score": 0.2812,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -1.7041,
+      2.2666
+     ],
+     "ci95": [
+      0.125,
+      0.4375
+     ],
+     "per_conversation": {
+      "4": 0.125,
+      "15": 0.4375
+     },
+     "n": 4
+    },
+    "event_ordering": {
+     "score": 0.1522,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.0083,
+      0.3128
+     ],
+     "ci95": [
+      0.1396,
+      0.1649
+     ],
+     "per_conversation": {
+      "4": 0.1649,
+      "15": 0.1396
+     },
+     "n": 4
+    },
+    "information_extraction": {
+     "score": 0.4375,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -5.1214,
+      5.9964
+     ],
+     "ci95": [
+      0.0,
+      0.875
+     ],
+     "per_conversation": {
+      "4": 0.875,
+      "15": 0.0
+     },
+     "n": 4
+    },
+    "instruction_following": {
+     "score": 1.0,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      1.0,
+      1.0
+     ],
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "knowledge_update": {
+     "score": 1.0,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      1.0,
+      1.0
+     ],
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "multi_session_reasoning": {
+     "score": 1.0,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      1.0,
+      1.0
+     ],
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "preference_following": {
+     "score": 0.75,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.4265,
+      3.9265
+     ],
+     "ci95": [
+      0.5,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 0.5
+     },
+     "n": 4
+    },
+    "summarization": {
+     "score": 0.25,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.2912,
+      2.7912
+     ],
+     "ci95": [
+      0.05,
+      0.45
+     ],
+     "per_conversation": {
+      "4": 0.45,
+      "15": 0.05
+     },
+     "n": 4
+    },
+    "temporal_reasoning": {
+     "score": 0.75,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.4265,
+      3.9265
+     ],
+     "ci95": [
+      0.5,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 0.5
+     },
+     "n": 4
+    }
+   },
+   "overall": {
+    "score": 0.6121,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -0.0154,
+     1.2396
+    ],
+    "ci95": [
+     0.5627,
+     0.6615
+    ],
+    "per_conversation": {
+     "4": 0.6615,
+     "15": 0.5627
+    },
+    "abilities": 10
+   },
+   "event_ordering_rubric_judge": {
+    "score": 0.4583,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -2.1888,
+     3.1054
+    ],
+    "ci95": [
+     0.25,
+     0.6667
+    ],
+    "per_conversation": {
+     "4": 0.6667,
+     "15": 0.25
+    }
+   },
+   "event_ordering_f1": 0.0278,
+   "event_ordering_final_score": 0.0049,
+   "event_ordering_authors_split": 0.1522,
+   "overall_rubric_judge_eo": {
+    "score": 0.6427,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -0.2335,
+     1.5189
+    ],
+    "ci95": [
+     0.5737,
+     0.7117
+    ],
+    "per_conversation": {
+     "4": 0.7117,
+     "15": 0.5737
+    }
+   },
+   "questions": 40,
+   "missing": [],
+   "incomplete": 0,
+   "unjudged_items": 0,
+   "unreadable_items": 0,
+   "classifier_unreadable": 0,
+   "tau_undefined": 0,
+   "retrieved_chars_mean": 5983
+  },
+  "falda": {
+   "abilities": {
+    "abstention": {
+     "score": 0.75,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.4265,
+      3.9265
+     ],
+     "ci95": [
+      0.5,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "contradiction_resolution": {
+     "score": 0.1875,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.6066,
+      0.9816
+     ],
+     "ci95": [
+      0.125,
+      0.25
+     ],
+     "per_conversation": {
+      "4": 0.125,
+      "15": 0.25
+     },
+     "n": 4
+    },
+    "event_ordering": {
+     "score": 0.1788,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.2832,
+      0.6407
+     ],
+     "ci95": [
+      0.1424,
+      0.2151
+     ],
+     "per_conversation": {
+      "4": 0.2151,
+      "15": 0.1424
+     },
+     "n": 4
+    },
+    "information_extraction": {
+     "score": 0.4167,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -4.8775,
+      5.7108
+     ],
+     "ci95": [
+      0.0,
+      0.8333
+     ],
+     "per_conversation": {
+      "4": 0.8333,
+      "15": 0.0
+     },
+     "n": 4
+    },
+    "instruction_following": {
+     "score": 1.0,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      1.0,
+      1.0
+     ],
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "knowledge_update": {
+     "score": 0.5,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -5.853,
+      6.853
+     ],
+     "ci95": [
+      0.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "multi_session_reasoning": {
+     "score": 0.5,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -5.853,
+      6.853
+     ],
+     "ci95": [
+      0.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "preference_following": {
+     "score": 1.0,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      1.0,
+      1.0
+     ],
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "summarization": {
+     "score": 0.3875,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -1.6772,
+      2.4522
+     ],
+     "ci95": [
+      0.225,
+      0.55
+     ],
+     "per_conversation": {
+      "4": 0.55,
+      "15": 0.225
+     },
+     "n": 4
+    },
+    "temporal_reasoning": {
+     "score": 0.375,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -4.3897,
+      5.1397
+     ],
+     "ci95": [
+      0.0,
+      0.75
+     ],
+     "per_conversation": {
+      "4": 0.0,
+      "15": 0.75
+     },
+     "n": 4
+    }
+   },
+   "overall": {
+    "score": 0.5295,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -0.8325,
+     1.8916
+    ],
+    "ci95": [
+     0.4223,
+     0.6367
+    ],
+    "per_conversation": {
+     "4": 0.4223,
+     "15": 0.6367
+    },
+    "abilities": 10
+   },
+   "event_ordering_rubric_judge": {
+    "score": 0.1576,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -1.4924,
+     1.8077
+    ],
+    "ci95": [
+     0.0278,
+     0.2875
+    ],
+    "per_conversation": {
+     "4": 0.0278,
+     "15": 0.2875
+    }
+   },
+   "event_ordering_f1": 0.0,
+   "event_ordering_final_score": 0.0,
+   "event_ordering_authors_split": 0.1806,
+   "overall_rubric_judge_eo": {
+    "score": 0.5274,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -1.0458,
+     2.1007
+    ],
+    "ci95": [
+     0.4036,
+     0.6512
+    ],
+    "per_conversation": {
+     "4": 0.4036,
+     "15": 0.6512
+    }
+   },
+   "questions": 40,
+   "missing": [],
+   "incomplete": 0,
+   "unjudged_items": 0,
+   "unreadable_items": 0,
+   "classifier_unreadable": 0,
+   "tau_undefined": 0,
+   "retrieved_chars_mean": 5991
+  },
+  "rag": {
+   "abilities": {
+    "abstention": {
+     "score": 0.75,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.4265,
+      3.9265
+     ],
+     "ci95": [
+      0.5,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "contradiction_resolution": {
+     "score": 0.625,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.9632,
+      2.2132
+     ],
+     "ci95": [
+      0.5,
+      0.75
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 0.75
+     },
+     "n": 4
+    },
+    "event_ordering": {
+     "score": 0.1599,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.098,
+      0.4178
+     ],
+     "ci95": [
+      0.1396,
+      0.1802
+     ],
+     "per_conversation": {
+      "4": 0.1802,
+      "15": 0.1396
+     },
+     "n": 4
+    },
+    "information_extraction": {
+     "score": 0.5,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.6765,
+      3.6765
+     ],
+     "ci95": [
+      0.25,
+      0.75
+     ],
+     "per_conversation": {
+      "4": 0.75,
+      "15": 0.25
+     },
+     "n": 4
+    },
+    "instruction_following": {
+     "score": 1.0,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      1.0,
+      1.0
+     ],
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "knowledge_update": {
+     "score": 0.375,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -1.2132,
+      1.9632
+     ],
+     "ci95": [
+      0.25,
+      0.5
+     ],
+     "per_conversation": {
+      "4": 0.25,
+      "15": 0.5
+     },
+     "n": 4
+    },
+    "multi_session_reasoning": {
+     "score": 0.75,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.4265,
+      3.9265
+     ],
+     "ci95": [
+      0.5,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "preference_following": {
+     "score": 1.0,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      1.0,
+      1.0
+     ],
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "summarization": {
+     "score": 0.1708,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -1.4704,
+      1.812
+     ],
+     "ci95": [
+      0.0417,
+      0.3
+     ],
+     "per_conversation": {
+      "4": 0.3,
+      "15": 0.0417
+     },
+     "n": 4
+    },
+    "temporal_reasoning": {
+     "score": 0.75,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.4265,
+      3.9265
+     ],
+     "ci95": [
+      0.5,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 1.0
+     },
+     "n": 4
+    }
+   },
+   "overall": {
+    "score": 0.6081,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -0.155,
+     1.3711
+    ],
+    "ci95": [
+     0.548,
+     0.6681
+    ],
+    "per_conversation": {
+     "4": 0.548,
+     "15": 0.6681
+    },
+    "abilities": 10
+   },
+   "event_ordering_rubric_judge": {
+    "score": 0.3194,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -3.7394,
+     4.3783
+    ],
+    "ci95": [
+     0.0,
+     0.6389
+    ],
+    "per_conversation": {
+     "4": 0.6389,
+     "15": 0.0
+    }
+   },
+   "event_ordering_f1": 0.0278,
+   "event_ordering_final_score": 0.0057,
+   "event_ordering_authors_split": 0.1613,
+   "overall_rubric_judge_eo": {
+    "score": 0.624,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     0.2411,
+     1.007
+    ],
+    "ci95": [
+     0.5939,
+     0.6542
+    ],
+    "per_conversation": {
+     "4": 0.5939,
+     "15": 0.6542
+    }
+   },
+   "questions": 40,
+   "missing": [],
+   "incomplete": 0,
+   "unjudged_items": 0,
+   "unreadable_items": 0,
+   "classifier_unreadable": 0,
+   "tau_undefined": 0,
+   "retrieved_chars_mean": 5992
+  },
+  "rag-plus": {
+   "abilities": {
+    "abstention": {
+     "score": 0.5,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -5.853,
+      6.853
+     ],
+     "ci95": [
+      0.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "contradiction_resolution": {
+     "score": 0.5625,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.2316,
+      1.3566
+     ],
+     "ci95": [
+      0.5,
+      0.625
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 0.625
+     },
+     "n": 4
+    },
+    "event_ordering": {
+     "score": 0.3062,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.8508,
+      1.4632
+     ],
+     "ci95": [
+      0.2151,
+      0.3972
+     ],
+     "per_conversation": {
+      "4": 0.2151,
+      "15": 0.3972
+     },
+     "n": 4
+    },
+    "information_extraction": {
+     "score": 0.875,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.7132,
+      2.4632
+     ],
+     "ci95": [
+      0.75,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.75,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "instruction_following": {
+     "score": 0.9375,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      0.1434,
+      1.7316
+     ],
+     "ci95": [
+      0.875,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.875,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "knowledge_update": {
+     "score": 0.75,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.4265,
+      3.9265
+     ],
+     "ci95": [
+      0.5,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "multi_session_reasoning": {
+     "score": 0.5,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      0.5,
+      0.5
+     ],
+     "ci95": [
+      0.5,
+      0.5
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 0.5
+     },
+     "n": 4
+    },
+    "preference_following": {
+     "score": 0.875,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.7132,
+      2.4632
+     ],
+     "ci95": [
+      0.75,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 0.75
+     },
+     "n": 4
+    },
+    "summarization": {
+     "score": 0.2708,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.0057,
+      2.5473
+     ],
+     "ci95": [
+      0.0917,
+      0.45
+     ],
+     "per_conversation": {
+      "4": 0.45,
+      "15": 0.0917
+     },
+     "n": 4
+    },
+    "temporal_reasoning": {
+     "score": 0.5,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      0.5,
+      0.5
+     ],
+     "ci95": [
+      0.5,
+      0.5
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 0.5
+     },
+     "n": 4
+    }
+   },
+   "overall": {
+    "score": 0.6077,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -0.3921,
+     1.6075
+    ],
+    "ci95": [
+     0.529,
+     0.6864
+    ],
+    "per_conversation": {
+     "4": 0.529,
+     "15": 0.6864
+    },
+    "abilities": 10
+   },
+   "event_ordering_rubric_judge": {
+    "score": 0.1826,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -1.785,
+     2.1503
+    ],
+    "ci95": [
+     0.0278,
+     0.3375
+    ],
+    "per_conversation": {
+     "4": 0.0278,
+     "15": 0.3375
+    }
+   },
+   "event_ordering_f1": 0.0833,
+   "event_ordering_final_score": 0.0548,
+   "event_ordering_authors_split": 0.3062,
+   "overall_rubric_judge_eo": {
+    "score": 0.5953,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -0.4855,
+     1.6762
+    ],
+    "ci95": [
+     0.5103,
+     0.6804
+    ],
+    "per_conversation": {
+     "4": 0.5103,
+     "15": 0.6804
+    }
+   },
+   "questions": 40,
+   "missing": [],
+   "incomplete": 0,
+   "unjudged_items": 0,
+   "unreadable_items": 0,
+   "classifier_unreadable": 0,
+   "tau_undefined": 0,
+   "retrieved_chars_mean": 5993
+  },
+  "rag-rerank": {
+   "abilities": {
+    "abstention": {
+     "score": 0.5,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -5.853,
+      6.853
+     ],
+     "ci95": [
+      0.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "contradiction_resolution": {
+     "score": 0.4375,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.3566,
+      1.2316
+     ],
+     "ci95": [
+      0.375,
+      0.5
+     ],
+     "per_conversation": {
+      "4": 0.375,
+      "15": 0.5
+     },
+     "n": 4
+    },
+    "event_ordering": {
+     "score": 0.2064,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.4565,
+      0.8693
+     ],
+     "ci95": [
+      0.1542,
+      0.2586
+     ],
+     "per_conversation": {
+      "4": 0.1542,
+      "15": 0.2586
+     },
+     "n": 4
+    },
+    "information_extraction": {
+     "score": 0.625,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -4.1397,
+      5.3897
+     ],
+     "ci95": [
+      0.25,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.25,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "instruction_following": {
+     "score": 1.0,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      1.0,
+      1.0
+     ],
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "knowledge_update": {
+     "score": 0.875,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.7132,
+      2.4632
+     ],
+     "ci95": [
+      0.75,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 0.75,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "multi_session_reasoning": {
+     "score": 1.0,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      1.0,
+      1.0
+     ],
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 1.0
+     },
+     "n": 4
+    },
+    "preference_following": {
+     "score": 0.875,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -0.7132,
+      2.4632
+     ],
+     "ci95": [
+      0.75,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 0.75
+     },
+     "n": 4
+    },
+    "summarization": {
+     "score": 0.325,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -1.8985,
+      2.5486
+     ],
+     "ci95": [
+      0.15,
+      0.5
+     ],
+     "per_conversation": {
+      "4": 0.5,
+      "15": 0.15
+     },
+     "n": 4
+    },
+    "temporal_reasoning": {
+     "score": 0.75,
+     "conversations": 2,
+     "ci95_cluster_t": [
+      -2.4265,
+      3.9265
+     ],
+     "ci95": [
+      0.5,
+      1.0
+     ],
+     "per_conversation": {
+      "4": 1.0,
+      "15": 0.5
+     },
+     "n": 4
+    }
+   },
+   "overall": {
+    "score": 0.6594,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -0.0581,
+     1.3769
+    ],
+    "ci95": [
+     0.6029,
+     0.7159
+    ],
+    "per_conversation": {
+     "4": 0.6029,
+     "15": 0.7159
+    },
+    "abilities": 10
+   },
+   "event_ordering_rubric_judge": {
+    "score": 0.2944,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     -0.9056,
+     1.4945
+    ],
+    "ci95": [
+     0.2,
+     0.3889
+    ],
+    "per_conversation": {
+     "4": 0.3889,
+     "15": 0.2
+    }
+   },
+   "event_ordering_f1": 0.05,
+   "event_ordering_final_score": 0.0167,
+   "event_ordering_authors_split": 0.2061,
+   "overall_rubric_judge_eo": {
+    "score": 0.6682,
+    "conversations": 2,
+    "ci95_cluster_t": [
+     0.137,
+     1.1994
+    ],
+    "ci95": [
+     0.6264,
+     0.71
+    ],
+    "per_conversation": {
+     "4": 0.6264,
+     "15": 0.71
+    }
+   },
+   "questions": 40,
+   "missing": [],
+   "incomplete": 0,
+   "unjudged_items": 0,
+   "unreadable_items": 0,
+   "classifier_unreadable": 0,
+   "tau_undefined": 0,
+   "retrieved_chars_mean": 5993
+  }
+ },
+ "paired": [
+  {
+   "systems": [
+    "hindsight",
+    "mem0"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.6785,
+   "second": 0.5267,
+   "diff": 0.1517,
+   "diff_ci95_cluster_t": [
+    -1.8602,
+    2.1636
+   ],
+   "diff_ci95": [
+    -0.0066,
+    0.3101
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "openviking"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.6785,
+   "second": 0.4949,
+   "diff": 0.1836,
+   "diff_ci95_cluster_t": [
+    -2.5086,
+    2.8758
+   ],
+   "diff_ci95": [
+    -0.0283,
+    0.3954
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "everos"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.6785,
+   "second": 0.6121,
+   "diff": 0.0664,
+   "diff_ci95_cluster_t": [
+    -0.504,
+    0.6367
+   ],
+   "diff_ci95": [
+    0.0215,
+    0.1112
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "falda"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.6785,
+   "second": 0.5295,
+   "diff": 0.1489,
+   "diff_ci95_cluster_t": [
+    -1.2703,
+    1.5682
+   ],
+   "diff_ci95": [
+    0.0372,
+    0.2606
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.6785,
+   "second": 0.6081,
+   "diff": 0.0704,
+   "diff_ci95_cluster_t": [
+    -0.7498,
+    0.8906
+   ],
+   "diff_ci95": [
+    0.0058,
+    0.1349
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-plus"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.6785,
+   "second": 0.6077,
+   "diff": 0.0708,
+   "diff_ci95_cluster_t": [
+    -0.9863,
+    1.1278
+   ],
+   "diff_ci95": [
+    -0.0124,
+    0.154
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-rerank"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.6785,
+   "second": 0.6594,
+   "diff": 0.0191,
+   "diff_ci95_cluster_t": [
+    -0.7556,
+    0.7937
+   ],
+   "diff_ci95": [
+    -0.0419,
+    0.08
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "openviking"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.5267,
+   "second": 0.4949,
+   "diff": 0.0318,
+   "diff_ci95_cluster_t": [
+    -0.6485,
+    0.7121
+   ],
+   "diff_ci95": [
+    -0.0217,
+    0.0854
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "everos"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.5267,
+   "second": 0.6121,
+   "diff": -0.0854,
+   "diff_ci95_cluster_t": [
+    -2.6676,
+    2.4969
+   ],
+   "diff_ci95": [
+    -0.2886,
+    0.1179
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "falda"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.5267,
+   "second": 0.5295,
+   "diff": -0.0028,
+   "diff_ci95_cluster_t": [
+    -0.5955,
+    0.5898
+   ],
+   "diff_ci95": [
+    -0.0495,
+    0.0438
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.5267,
+   "second": 0.6081,
+   "diff": -0.0813,
+   "diff_ci95_cluster_t": [
+    -1.273,
+    1.1103
+   ],
+   "diff_ci95": [
+    -0.1751,
+    0.0124
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-plus"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.5267,
+   "second": 0.6077,
+   "diff": -0.081,
+   "diff_ci95_cluster_t": [
+    -1.0359,
+    0.8739
+   ],
+   "diff_ci95": [
+    -0.1561,
+    -0.0058
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-rerank"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.5267,
+   "second": 0.6594,
+   "diff": -0.1327,
+   "diff_ci95_cluster_t": [
+    -1.3699,
+    1.1046
+   ],
+   "diff_ci95": [
+    -0.23,
+    -0.0353
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "everos"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.4949,
+   "second": 0.6121,
+   "diff": -0.1172,
+   "diff_ci95_cluster_t": [
+    -3.3797,
+    3.1454
+   ],
+   "diff_ci95": [
+    -0.374,
+    0.1396
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "falda"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.4949,
+   "second": 0.5295,
+   "diff": -0.0346,
+   "diff_ci95_cluster_t": [
+    -1.3076,
+    1.2383
+   ],
+   "diff_ci95": [
+    -0.1348,
+    0.0656
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.4949,
+   "second": 0.6081,
+   "diff": -0.1132,
+   "diff_ci95_cluster_t": [
+    -1.9851,
+    1.7588
+   ],
+   "diff_ci95": [
+    -0.2605,
+    0.0342
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-plus"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.4949,
+   "second": 0.6077,
+   "diff": -0.1128,
+   "diff_ci95_cluster_t": [
+    -1.748,
+    1.5224
+   ],
+   "diff_ci95": [
+    -0.2415,
+    0.0159
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-rerank"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.4949,
+   "second": 0.6594,
+   "diff": -0.1645,
+   "diff_ci95_cluster_t": [
+    -2.082,
+    1.7531
+   ],
+   "diff_ci95": [
+    -0.3154,
+    -0.0136
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "falda"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.6121,
+   "second": 0.5295,
+   "diff": 0.0826,
+   "diff_ci95_cluster_t": [
+    -1.907,
+    2.0721
+   ],
+   "diff_ci95": [
+    -0.074,
+    0.2391
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.6121,
+   "second": 0.6081,
+   "diff": 0.004,
+   "diff_ci95_cluster_t": [
+    -1.3866,
+    1.3946
+   ],
+   "diff_ci95": [
+    -0.1054,
+    0.1135
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-plus"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.6121,
+   "second": 0.6077,
+   "diff": 0.0044,
+   "diff_ci95_cluster_t": [
+    -1.623,
+    1.6318
+   ],
+   "diff_ci95": [
+    -0.1237,
+    0.1325
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-rerank"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.6121,
+   "second": 0.6594,
+   "diff": -0.0473,
+   "diff_ci95_cluster_t": [
+    -1.3923,
+    1.2977
+   ],
+   "diff_ci95": [
+    -0.1531,
+    0.0586
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.5295,
+   "second": 0.6081,
+   "diff": -0.0785,
+   "diff_ci95_cluster_t": [
+    -0.6775,
+    0.5205
+   ],
+   "diff_ci95": [
+    -0.1257,
+    -0.0314
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-plus"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.5295,
+   "second": 0.6077,
+   "diff": -0.0782,
+   "diff_ci95_cluster_t": [
+    -0.4404,
+    0.2841
+   ],
+   "diff_ci95": [
+    -0.1067,
+    -0.0497
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-rerank"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.5295,
+   "second": 0.6594,
+   "diff": -0.1298,
+   "diff_ci95_cluster_t": [
+    -0.7744,
+    0.5147
+   ],
+   "diff_ci95": [
+    -0.1806,
+    -0.0791
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-plus"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.6081,
+   "second": 0.6077,
+   "diff": 0.0004,
+   "diff_ci95_cluster_t": [
+    -0.2364,
+    0.2372
+   ],
+   "diff_ci95": [
+    -0.0183,
+    0.019
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-rerank"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.6081,
+   "second": 0.6594,
+   "diff": -0.0513,
+   "diff_ci95_cluster_t": [
+    -0.0969,
+    -0.0057
+   ],
+   "diff_ci95": [
+    -0.0549,
+    -0.0477
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag-plus",
+    "rag-rerank"
+   ],
+   "outcome": "overall",
+   "conversations": 2,
+   "first": 0.6077,
+   "second": 0.6594,
+   "diff": -0.0517,
+   "diff_ci95_cluster_t": [
+    -0.334,
+    0.2307
+   ],
+   "diff_ci95": [
+    -0.0739,
+    -0.0295
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  }
+ ],
+ "paired_by_ability": [
+  {
+   "systems": [
+    "hindsight",
+    "mem0"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.75,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "mem0"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.5,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -1.7132,
+    1.4632
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "mem0"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1763,
+   "second": 0.1923,
+   "diff": -0.016,
+   "diff_ci95_cluster_t": [
+    -0.97,
+    0.9381
+   ],
+   "diff_ci95": [
+    -0.0911,
+    0.0591
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "mem0"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.5833,
+   "second": 0.25,
+   "diff": 0.3333,
+   "diff_ci95_cluster_t": [
+    -3.902,
+    4.5687
+   ],
+   "diff_ci95": [
+    0.0,
+    0.6667
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "mem0"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.8125,
+   "diff": 0.1875,
+   "diff_ci95_cluster_t": [
+    -2.1949,
+    2.5699
+   ],
+   "diff_ci95": [
+    0.0,
+    0.375
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "mem0"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.5,
+   "diff": 0.5,
+   "diff_ci95_cluster_t": [
+    0.5,
+    0.5
+   ],
+   "diff_ci95": [
+    0.5,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "mem0"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    -6.353,
+    6.353
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "mem0"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "mem0"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.4,
+   "second": 0.2625,
+   "diff": 0.1375,
+   "diff_ci95_cluster_t": [
+    -4.4684,
+    4.7434
+   ],
+   "diff_ci95": [
+    -0.225,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "mem0"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.5,
+   "diff": 0.5,
+   "diff_ci95_cluster_t": [
+    0.5,
+    0.5
+   ],
+   "diff_ci95": [
+    0.5,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "openviking"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.75,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "openviking"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.3125,
+   "diff": 0.0625,
+   "diff_ci95_cluster_t": [
+    -0.7316,
+    0.8566
+   ],
+   "diff_ci95": [
+    0.0,
+    0.125
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "openviking"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1763,
+   "second": 0.1949,
+   "diff": -0.0187,
+   "diff_ci95_cluster_t": [
+    -0.2557,
+    0.2184
+   ],
+   "diff_ci95": [
+    -0.0373,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "openviking"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.5833,
+   "second": 0.25,
+   "diff": 0.3333,
+   "diff_ci95_cluster_t": [
+    -3.902,
+    4.5687
+   ],
+   "diff_ci95": [
+    0.0,
+    0.6667
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "openviking"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.875,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "openviking"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.625,
+   "diff": 0.375,
+   "diff_ci95_cluster_t": [
+    -4.3897,
+    5.1397
+   ],
+   "diff_ci95": [
+    0.0,
+    0.75
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "openviking"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    -6.353,
+    6.353
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "openviking"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "openviking"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.4,
+   "second": 0.0667,
+   "diff": 0.3333,
+   "diff_ci95_cluster_t": [
+    -4.3255,
+    4.9922
+   ],
+   "diff_ci95": [
+    -0.0333,
+    0.7
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "openviking"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.375,
+   "diff": 0.625,
+   "diff_ci95_cluster_t": [
+    -4.1397,
+    5.3897
+   ],
+   "diff_ci95": [
+    0.25,
+    1.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "everos"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "everos"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.2812,
+   "diff": 0.0938,
+   "diff_ci95_cluster_t": [
+    -0.3033,
+    0.4908
+   ],
+   "diff_ci95": [
+    0.0625,
+    0.125
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "everos"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1763,
+   "second": 0.1522,
+   "diff": 0.024,
+   "diff_ci95_cluster_t": [
+    -0.2814,
+    0.3295
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0481
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "everos"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.5833,
+   "second": 0.4375,
+   "diff": 0.1458,
+   "diff_ci95_cluster_t": [
+    -4.3542,
+    4.6459
+   ],
+   "diff_ci95": [
+    -0.2083,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "everos"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "everos"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "everos"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 1.0,
+   "diff": -0.5,
+   "diff_ci95_cluster_t": [
+    -0.5,
+    -0.5
+   ],
+   "diff_ci95": [
+    -0.5,
+    -0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "everos"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.75,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "everos"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.4,
+   "second": 0.25,
+   "diff": 0.15,
+   "diff_ci95_cluster_t": [
+    -1.1206,
+    1.4206
+   ],
+   "diff_ci95": [
+    0.05,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "everos"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.75,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "falda"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.75,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "falda"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.1875,
+   "diff": 0.1875,
+   "diff_ci95_cluster_t": [
+    -0.6066,
+    0.9816
+   ],
+   "diff_ci95": [
+    0.125,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "falda"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1763,
+   "second": 0.1788,
+   "diff": -0.0025,
+   "diff_ci95_cluster_t": [
+    -0.0065,
+    0.0015
+   ],
+   "diff_ci95": [
+    -0.0028,
+    -0.0022
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "falda"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.5833,
+   "second": 0.4167,
+   "diff": 0.1667,
+   "diff_ci95_cluster_t": [
+    -4.0687,
+    4.402
+   ],
+   "diff_ci95": [
+    -0.1667,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "falda"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "falda"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.5,
+   "diff": 0.5,
+   "diff_ci95_cluster_t": [
+    -5.853,
+    6.853
+   ],
+   "diff_ci95": [
+    0.0,
+    1.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "falda"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    -6.353,
+    6.353
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "falda"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "falda"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.4,
+   "second": 0.3875,
+   "diff": 0.0125,
+   "diff_ci95_cluster_t": [
+    -1.7346,
+    1.7596
+   ],
+   "diff_ci95": [
+    -0.125,
+    0.15
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "falda"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.375,
+   "diff": 0.625,
+   "diff_ci95_cluster_t": [
+    -4.1397,
+    5.3897
+   ],
+   "diff_ci95": [
+    0.25,
+    1.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.75,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.625,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -0.25,
+    -0.25
+   ],
+   "diff_ci95": [
+    -0.25,
+    -0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1763,
+   "second": 0.1599,
+   "diff": 0.0164,
+   "diff_ci95_cluster_t": [
+    -0.1918,
+    0.2245
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0328
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.5833,
+   "second": 0.5,
+   "diff": 0.0833,
+   "diff_ci95_cluster_t": [
+    -2.0343,
+    2.201
+   ],
+   "diff_ci95": [
+    -0.0833,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.375,
+   "diff": 0.625,
+   "diff_ci95_cluster_t": [
+    -0.9632,
+    2.2132
+   ],
+   "diff_ci95": [
+    0.5,
+    0.75
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.75,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.4,
+   "second": 0.1708,
+   "diff": 0.2292,
+   "diff_ci95_cluster_t": [
+    -1.9414,
+    2.3998
+   ],
+   "diff_ci95": [
+    0.0583,
+    0.4
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.75,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-plus"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-plus"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.5625,
+   "diff": -0.1875,
+   "diff_ci95_cluster_t": [
+    -0.9816,
+    0.6066
+   ],
+   "diff_ci95": [
+    -0.25,
+    -0.125
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-plus"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1763,
+   "second": 0.3062,
+   "diff": -0.1299,
+   "diff_ci95_cluster_t": [
+    -1.7529,
+    1.4931
+   ],
+   "diff_ci95": [
+    -0.2576,
+    -0.0022
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-plus"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.5833,
+   "second": 0.875,
+   "diff": -0.2917,
+   "diff_ci95_cluster_t": [
+    -2.9388,
+    2.3554
+   ],
+   "diff_ci95": [
+    -0.5,
+    -0.0833
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-plus"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.9375,
+   "diff": 0.0625,
+   "diff_ci95_cluster_t": [
+    -0.7316,
+    0.8566
+   ],
+   "diff_ci95": [
+    0.0,
+    0.125
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-plus"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.75,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-plus"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-plus"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.875,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-plus"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.4,
+   "second": 0.2708,
+   "diff": 0.1292,
+   "diff_ci95_cluster_t": [
+    -1.4061,
+    1.6645
+   ],
+   "diff_ci95": [
+    0.0083,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-plus"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.5,
+   "diff": 0.5,
+   "diff_ci95_cluster_t": [
+    0.5,
+    0.5
+   ],
+   "diff_ci95": [
+    0.5,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-rerank"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-rerank"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.4375,
+   "diff": -0.0625,
+   "diff_ci95_cluster_t": [
+    -0.8566,
+    0.7316
+   ],
+   "diff_ci95": [
+    -0.125,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-rerank"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1763,
+   "second": 0.2064,
+   "diff": -0.0301,
+   "diff_ci95_cluster_t": [
+    -1.159,
+    1.0988
+   ],
+   "diff_ci95": [
+    -0.1189,
+    0.0588
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-rerank"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.5833,
+   "second": 0.625,
+   "diff": -0.0417,
+   "diff_ci95_cluster_t": [
+    -5.8653,
+    5.7819
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.4167
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-rerank"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-rerank"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.875,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-rerank"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 1.0,
+   "diff": -0.5,
+   "diff_ci95_cluster_t": [
+    -0.5,
+    -0.5
+   ],
+   "diff_ci95": [
+    -0.5,
+    -0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-rerank"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.875,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-rerank"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.4,
+   "second": 0.325,
+   "diff": 0.075,
+   "diff_ci95_cluster_t": [
+    -1.5132,
+    1.6632
+   ],
+   "diff_ci95": [
+    -0.05,
+    0.2
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "hindsight",
+    "rag-rerank"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.75,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "openviking"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.75,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "openviking"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.3125,
+   "diff": 0.1875,
+   "diff_ci95_cluster_t": [
+    -0.6066,
+    0.9816
+   ],
+   "diff_ci95": [
+    0.125,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "openviking"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1923,
+   "second": 0.1949,
+   "diff": -0.0027,
+   "diff_ci95_cluster_t": [
+    -1.1938,
+    1.1884
+   ],
+   "diff_ci95": [
+    -0.0964,
+    0.0911
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "openviking"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.25,
+   "second": 0.25,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "openviking"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 0.8125,
+   "second": 0.875,
+   "diff": -0.0625,
+   "diff_ci95_cluster_t": [
+    -0.8566,
+    0.7316
+   ],
+   "diff_ci95": [
+    -0.125,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "openviking"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.625,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -4.8897,
+    4.6397
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "openviking"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "openviking"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "openviking"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.2625,
+   "second": 0.0667,
+   "diff": 0.1958,
+   "diff_ci95_cluster_t": [
+    0.1429,
+    0.2488
+   ],
+   "diff_ci95": [
+    0.1917,
+    0.2
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "openviking"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.375,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -4.6397,
+    4.8897
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "everos"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "everos"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.2812,
+   "diff": 0.2188,
+   "diff_ci95_cluster_t": [
+    -0.9724,
+    1.4099
+   ],
+   "diff_ci95": [
+    0.125,
+    0.3125
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "everos"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1923,
+   "second": 0.1522,
+   "diff": 0.04,
+   "diff_ci95_cluster_t": [
+    -0.6086,
+    0.6886
+   ],
+   "diff_ci95": [
+    -0.011,
+    0.0911
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "everos"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.25,
+   "second": 0.4375,
+   "diff": -0.1875,
+   "diff_ci95_cluster_t": [
+    -8.9229,
+    8.5479
+   ],
+   "diff_ci95": [
+    -0.875,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "everos"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 0.8125,
+   "second": 1.0,
+   "diff": -0.1875,
+   "diff_ci95_cluster_t": [
+    -2.5699,
+    2.1949
+   ],
+   "diff_ci95": [
+    -0.375,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "everos"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 1.0,
+   "diff": -0.5,
+   "diff_ci95_cluster_t": [
+    -0.5,
+    -0.5
+   ],
+   "diff_ci95": [
+    -0.5,
+    -0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "everos"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 1.0,
+   "diff": -0.5,
+   "diff_ci95_cluster_t": [
+    -6.853,
+    5.853
+   ],
+   "diff_ci95": [
+    -1.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "everos"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.75,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "everos"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.2625,
+   "second": 0.25,
+   "diff": 0.0125,
+   "diff_ci95_cluster_t": [
+    -3.3228,
+    3.3478
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.275
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "everos"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.75,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "falda"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.75,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "falda"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.1875,
+   "diff": 0.3125,
+   "diff_ci95_cluster_t": [
+    -2.0699,
+    2.6949
+   ],
+   "diff_ci95": [
+    0.125,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "falda"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1923,
+   "second": 0.1788,
+   "diff": 0.0135,
+   "diff_ci95_cluster_t": [
+    -0.9365,
+    0.9635
+   ],
+   "diff_ci95": [
+    -0.0613,
+    0.0883
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "falda"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.25,
+   "second": 0.4167,
+   "diff": -0.1667,
+   "diff_ci95_cluster_t": [
+    -8.6373,
+    8.304
+   ],
+   "diff_ci95": [
+    -0.8333,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "falda"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 0.8125,
+   "second": 1.0,
+   "diff": -0.1875,
+   "diff_ci95_cluster_t": [
+    -2.5699,
+    2.1949
+   ],
+   "diff_ci95": [
+    -0.375,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "falda"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    -6.353,
+    6.353
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "falda"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "falda"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "falda"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.2625,
+   "second": 0.3875,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -2.9839,
+    2.7339
+   ],
+   "diff_ci95": [
+    -0.35,
+    0.1
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "falda"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.375,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -4.6397,
+    4.8897
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.75,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.625,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -1.7132,
+    1.4632
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1923,
+   "second": 0.1599,
+   "diff": 0.0323,
+   "diff_ci95_cluster_t": [
+    -0.7135,
+    0.7782
+   ],
+   "diff_ci95": [
+    -0.0264,
+    0.0911
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.25,
+   "second": 0.5,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -6.603,
+    6.103
+   ],
+   "diff_ci95": [
+    -0.75,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 0.8125,
+   "second": 1.0,
+   "diff": -0.1875,
+   "diff_ci95_cluster_t": [
+    -2.5699,
+    2.1949
+   ],
+   "diff_ci95": [
+    -0.375,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.375,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.75,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.2625,
+   "second": 0.1708,
+   "diff": 0.0917,
+   "diff_ci95_cluster_t": [
+    -2.3436,
+    2.527
+   ],
+   "diff_ci95": [
+    -0.1,
+    0.2833
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.75,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-plus"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-plus"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5625,
+   "diff": -0.0625,
+   "diff_ci95_cluster_t": [
+    -2.4449,
+    2.3199
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.125
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-plus"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1923,
+   "second": 0.3062,
+   "diff": -0.1139,
+   "diff_ci95_cluster_t": [
+    -0.7829,
+    0.5551
+   ],
+   "diff_ci95": [
+    -0.1666,
+    -0.0613
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-plus"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.25,
+   "second": 0.875,
+   "diff": -0.625,
+   "diff_ci95_cluster_t": [
+    -2.2132,
+    0.9632
+   ],
+   "diff_ci95": [
+    -0.75,
+    -0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-plus"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 0.8125,
+   "second": 0.9375,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -1.7132,
+    1.4632
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-plus"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.75,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-plus"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    -6.353,
+    6.353
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-plus"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.875,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-plus"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.2625,
+   "second": 0.2708,
+   "diff": -0.0083,
+   "diff_ci95_cluster_t": [
+    -3.0789,
+    3.0623
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.2333
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-plus"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-rerank"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-rerank"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.4375,
+   "diff": 0.0625,
+   "diff_ci95_cluster_t": [
+    -2.3199,
+    2.4449
+   ],
+   "diff_ci95": [
+    -0.125,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-rerank"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1923,
+   "second": 0.2064,
+   "diff": -0.0141,
+   "diff_ci95_cluster_t": [
+    -0.189,
+    0.1607
+   ],
+   "diff_ci95": [
+    -0.0279,
+    -0.0004
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-rerank"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.25,
+   "second": 0.625,
+   "diff": -0.375,
+   "diff_ci95_cluster_t": [
+    -1.9632,
+    1.2132
+   ],
+   "diff_ci95": [
+    -0.5,
+    -0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-rerank"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 0.8125,
+   "second": 1.0,
+   "diff": -0.1875,
+   "diff_ci95_cluster_t": [
+    -2.5699,
+    2.1949
+   ],
+   "diff_ci95": [
+    -0.375,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-rerank"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.875,
+   "diff": -0.375,
+   "diff_ci95_cluster_t": [
+    -1.9632,
+    1.2132
+   ],
+   "diff_ci95": [
+    -0.5,
+    -0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-rerank"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 1.0,
+   "diff": -0.5,
+   "diff_ci95_cluster_t": [
+    -6.853,
+    5.853
+   ],
+   "diff_ci95": [
+    -1.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-rerank"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.875,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-rerank"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.2625,
+   "second": 0.325,
+   "diff": -0.0625,
+   "diff_ci95_cluster_t": [
+    -3.0802,
+    2.9552
+   ],
+   "diff_ci95": [
+    -0.3,
+    0.175
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "mem0",
+    "rag-rerank"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.75,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "everos"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "everos"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.3125,
+   "second": 0.2812,
+   "diff": 0.0312,
+   "diff_ci95_cluster_t": [
+    -0.3658,
+    0.4283
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0625
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "everos"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1949,
+   "second": 0.1522,
+   "diff": 0.0427,
+   "diff_ci95_cluster_t": [
+    -0.4998,
+    0.5852
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0854
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "everos"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.25,
+   "second": 0.4375,
+   "diff": -0.1875,
+   "diff_ci95_cluster_t": [
+    -8.9229,
+    8.5479
+   ],
+   "diff_ci95": [
+    -0.875,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "everos"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 0.875,
+   "second": 1.0,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -1.7132,
+    1.4632
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "everos"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.625,
+   "second": 1.0,
+   "diff": -0.375,
+   "diff_ci95_cluster_t": [
+    -5.1397,
+    4.3897
+   ],
+   "diff_ci95": [
+    -0.75,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "everos"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 1.0,
+   "diff": -0.5,
+   "diff_ci95_cluster_t": [
+    -6.853,
+    5.853
+   ],
+   "diff_ci95": [
+    -1.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "everos"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.75,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "everos"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.0667,
+   "second": 0.25,
+   "diff": -0.1833,
+   "diff_ci95_cluster_t": [
+    -3.5716,
+    3.2049
+   ],
+   "diff_ci95": [
+    -0.45,
+    0.0833
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "everos"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.75,
+   "diff": -0.375,
+   "diff_ci95_cluster_t": [
+    -8.3163,
+    7.5663
+   ],
+   "diff_ci95": [
+    -1.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "falda"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.75,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "falda"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.3125,
+   "second": 0.1875,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "falda"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1949,
+   "second": 0.1788,
+   "diff": 0.0162,
+   "diff_ci95_cluster_t": [
+    -0.2249,
+    0.2573
+   ],
+   "diff_ci95": [
+    -0.0028,
+    0.0352
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "falda"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.25,
+   "second": 0.4167,
+   "diff": -0.1667,
+   "diff_ci95_cluster_t": [
+    -8.6373,
+    8.304
+   ],
+   "diff_ci95": [
+    -0.8333,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "falda"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 0.875,
+   "second": 1.0,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -1.7132,
+    1.4632
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "falda"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.625,
+   "second": 0.5,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "falda"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "falda"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "falda"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.0667,
+   "second": 0.3875,
+   "diff": -0.3208,
+   "diff_ci95_cluster_t": [
+    -3.2326,
+    2.591
+   ],
+   "diff_ci95": [
+    -0.55,
+    -0.0917
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "falda"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.375,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.75,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.3125,
+   "second": 0.625,
+   "diff": -0.3125,
+   "diff_ci95_cluster_t": [
+    -1.1066,
+    0.4816
+   ],
+   "diff_ci95": [
+    -0.375,
+    -0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1949,
+   "second": 0.1599,
+   "diff": 0.035,
+   "diff_ci95_cluster_t": [
+    -0.4102,
+    0.4803
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0701
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.25,
+   "second": 0.5,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -6.603,
+    6.103
+   ],
+   "diff_ci95": [
+    -0.75,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 0.875,
+   "second": 1.0,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -1.7132,
+    1.4632
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.625,
+   "second": 0.375,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.75,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.0667,
+   "second": 0.1708,
+   "diff": -0.1042,
+   "diff_ci95_cluster_t": [
+    -2.5924,
+    2.3841
+   ],
+   "diff_ci95": [
+    -0.3,
+    0.0917
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.75,
+   "diff": -0.375,
+   "diff_ci95_cluster_t": [
+    -1.9632,
+    1.2132
+   ],
+   "diff_ci95": [
+    -0.5,
+    -0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-plus"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-plus"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.3125,
+   "second": 0.5625,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -1.8382,
+    1.3382
+   ],
+   "diff_ci95": [
+    -0.375,
+    -0.125
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-plus"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1949,
+   "second": 0.3062,
+   "diff": -0.1112,
+   "diff_ci95_cluster_t": [
+    -1.9713,
+    1.7489
+   ],
+   "diff_ci95": [
+    -0.2576,
+    0.0352
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-plus"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.25,
+   "second": 0.875,
+   "diff": -0.625,
+   "diff_ci95_cluster_t": [
+    -2.2132,
+    0.9632
+   ],
+   "diff_ci95": [
+    -0.75,
+    -0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-plus"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 0.875,
+   "second": 0.9375,
+   "diff": -0.0625,
+   "diff_ci95_cluster_t": [
+    -0.8566,
+    0.7316
+   ],
+   "diff_ci95": [
+    -0.125,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-plus"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.625,
+   "second": 0.75,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -1.7132,
+    1.4632
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-plus"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    -6.353,
+    6.353
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-plus"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.875,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-plus"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.0667,
+   "second": 0.2708,
+   "diff": -0.2042,
+   "diff_ci95_cluster_t": [
+    -3.3277,
+    2.9194
+   ],
+   "diff_ci95": [
+    -0.45,
+    0.0417
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-plus"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.5,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -4.8897,
+    4.6397
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-rerank"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-rerank"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.3125,
+   "second": 0.4375,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -1.7132,
+    1.4632
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-rerank"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1949,
+   "second": 0.2064,
+   "diff": -0.0114,
+   "diff_ci95_cluster_t": [
+    -1.3774,
+    1.3545
+   ],
+   "diff_ci95": [
+    -0.1189,
+    0.0961
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-rerank"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.25,
+   "second": 0.625,
+   "diff": -0.375,
+   "diff_ci95_cluster_t": [
+    -1.9632,
+    1.2132
+   ],
+   "diff_ci95": [
+    -0.5,
+    -0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-rerank"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 0.875,
+   "second": 1.0,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -1.7132,
+    1.4632
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-rerank"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.625,
+   "second": 0.875,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-rerank"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 1.0,
+   "diff": -0.5,
+   "diff_ci95_cluster_t": [
+    -6.853,
+    5.853
+   ],
+   "diff_ci95": [
+    -1.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-rerank"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.875,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-rerank"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.0667,
+   "second": 0.325,
+   "diff": -0.2583,
+   "diff_ci95_cluster_t": [
+    -3.3289,
+    2.8123
+   ],
+   "diff_ci95": [
+    -0.5,
+    -0.0167
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "openviking",
+    "rag-rerank"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.75,
+   "diff": -0.375,
+   "diff_ci95_cluster_t": [
+    -8.3163,
+    7.5663
+   ],
+   "diff_ci95": [
+    -1.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "falda"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.75,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "falda"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.2812,
+   "second": 0.1875,
+   "diff": 0.0938,
+   "diff_ci95_cluster_t": [
+    -1.0974,
+    1.2849
+   ],
+   "diff_ci95": [
+    0.0,
+    0.1875
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "falda"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1522,
+   "second": 0.1788,
+   "diff": -0.0265,
+   "diff_ci95_cluster_t": [
+    -0.3279,
+    0.2749
+   ],
+   "diff_ci95": [
+    -0.0502,
+    -0.0028
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "falda"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.4375,
+   "second": 0.4167,
+   "diff": 0.0208,
+   "diff_ci95_cluster_t": [
+    -0.2439,
+    0.2855
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0417
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "falda"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "falda"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.5,
+   "diff": 0.5,
+   "diff_ci95_cluster_t": [
+    -5.853,
+    6.853
+   ],
+   "diff_ci95": [
+    0.0,
+    1.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "falda"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.5,
+   "diff": 0.5,
+   "diff_ci95_cluster_t": [
+    -5.853,
+    6.853
+   ],
+   "diff_ci95": [
+    0.0,
+    1.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "falda"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 1.0,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "falda"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.25,
+   "second": 0.3875,
+   "diff": -0.1375,
+   "diff_ci95_cluster_t": [
+    -0.614,
+    0.339
+   ],
+   "diff_ci95": [
+    -0.175,
+    -0.1
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "falda"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.375,
+   "diff": 0.375,
+   "diff_ci95_cluster_t": [
+    -7.5663,
+    8.3163
+   ],
+   "diff_ci95": [
+    -0.25,
+    1.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.75,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.2812,
+   "second": 0.625,
+   "diff": -0.3438,
+   "diff_ci95_cluster_t": [
+    -0.7408,
+    0.0533
+   ],
+   "diff_ci95": [
+    -0.375,
+    -0.3125
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1522,
+   "second": 0.1599,
+   "diff": -0.0077,
+   "diff_ci95_cluster_t": [
+    -0.1049,
+    0.0896
+   ],
+   "diff_ci95": [
+    -0.0153,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.4375,
+   "second": 0.5,
+   "diff": -0.0625,
+   "diff_ci95_cluster_t": [
+    -2.4449,
+    2.3199
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.125
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.375,
+   "diff": 0.625,
+   "diff_ci95_cluster_t": [
+    -0.9632,
+    2.2132
+   ],
+   "diff_ci95": [
+    0.5,
+    0.75
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.75,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 1.0,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.25,
+   "second": 0.1708,
+   "diff": 0.0792,
+   "diff_ci95_cluster_t": [
+    -0.8208,
+    0.9792
+   ],
+   "diff_ci95": [
+    0.0083,
+    0.15
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.75,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    -6.353,
+    6.353
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-plus"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-plus"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.2812,
+   "second": 0.5625,
+   "diff": -0.2812,
+   "diff_ci95_cluster_t": [
+    -1.4724,
+    0.9099
+   ],
+   "diff_ci95": [
+    -0.375,
+    -0.1875
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-plus"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1522,
+   "second": 0.3062,
+   "diff": -0.1539,
+   "diff_ci95_cluster_t": [
+    -1.4715,
+    1.1636
+   ],
+   "diff_ci95": [
+    -0.2576,
+    -0.0502
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-plus"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.4375,
+   "second": 0.875,
+   "diff": -0.4375,
+   "diff_ci95_cluster_t": [
+    -7.5846,
+    6.7096
+   ],
+   "diff_ci95": [
+    -1.0,
+    0.125
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-plus"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.9375,
+   "diff": 0.0625,
+   "diff_ci95_cluster_t": [
+    -0.7316,
+    0.8566
+   ],
+   "diff_ci95": [
+    0.0,
+    0.125
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-plus"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.75,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-plus"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.5,
+   "diff": 0.5,
+   "diff_ci95_cluster_t": [
+    0.5,
+    0.5
+   ],
+   "diff_ci95": [
+    0.5,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-plus"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.875,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -1.7132,
+    1.4632
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-plus"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.25,
+   "second": 0.2708,
+   "diff": -0.0208,
+   "diff_ci95_cluster_t": [
+    -0.2855,
+    0.2439
+   ],
+   "diff_ci95": [
+    -0.0417,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-plus"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-rerank"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-rerank"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.2812,
+   "second": 0.4375,
+   "diff": -0.1562,
+   "diff_ci95_cluster_t": [
+    -1.3474,
+    1.0349
+   ],
+   "diff_ci95": [
+    -0.25,
+    -0.0625
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-rerank"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1522,
+   "second": 0.2064,
+   "diff": -0.0541,
+   "diff_ci95_cluster_t": [
+    -0.8776,
+    0.7693
+   ],
+   "diff_ci95": [
+    -0.1189,
+    0.0107
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-rerank"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.4375,
+   "second": 0.625,
+   "diff": -0.1875,
+   "diff_ci95_cluster_t": [
+    -10.5111,
+    10.1361
+   ],
+   "diff_ci95": [
+    -1.0,
+    0.625
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-rerank"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-rerank"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.875,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-rerank"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-rerank"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.875,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -1.7132,
+    1.4632
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-rerank"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.25,
+   "second": 0.325,
+   "diff": -0.075,
+   "diff_ci95_cluster_t": [
+    -0.3926,
+    0.2427
+   ],
+   "diff_ci95": [
+    -0.1,
+    -0.05
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "everos",
+    "rag-rerank"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.75,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.75,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.1875,
+   "second": 0.625,
+   "diff": -0.4375,
+   "diff_ci95_cluster_t": [
+    -1.2316,
+    0.3566
+   ],
+   "diff_ci95": [
+    -0.5,
+    -0.375
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1788,
+   "second": 0.1599,
+   "diff": 0.0189,
+   "diff_ci95_cluster_t": [
+    -0.1853,
+    0.223
+   ],
+   "diff_ci95": [
+    0.0028,
+    0.0349
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.4167,
+   "second": 0.5,
+   "diff": -0.0833,
+   "diff_ci95_cluster_t": [
+    -2.201,
+    2.0343
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.0833
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.375,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -4.6397,
+    4.8897
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.75,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.3875,
+   "second": 0.1708,
+   "diff": 0.2167,
+   "diff_ci95_cluster_t": [
+    -0.2069,
+    0.6402
+   ],
+   "diff_ci95": [
+    0.1833,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.75,
+   "diff": -0.375,
+   "diff_ci95_cluster_t": [
+    -1.9632,
+    1.2132
+   ],
+   "diff_ci95": [
+    -0.5,
+    -0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-plus"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-plus"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.1875,
+   "second": 0.5625,
+   "diff": -0.375,
+   "diff_ci95_cluster_t": [
+    -0.375,
+    -0.375
+   ],
+   "diff_ci95": [
+    -0.375,
+    -0.375
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-plus"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1788,
+   "second": 0.3062,
+   "diff": -0.1274,
+   "diff_ci95_cluster_t": [
+    -1.7464,
+    1.4916
+   ],
+   "diff_ci95": [
+    -0.2548,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-plus"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.4167,
+   "second": 0.875,
+   "diff": -0.4583,
+   "diff_ci95_cluster_t": [
+    -7.3407,
+    6.4241
+   ],
+   "diff_ci95": [
+    -1.0,
+    0.0833
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-plus"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.9375,
+   "diff": 0.0625,
+   "diff_ci95_cluster_t": [
+    -0.7316,
+    0.8566
+   ],
+   "diff_ci95": [
+    0.0,
+    0.125
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-plus"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.75,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-plus"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    -6.353,
+    6.353
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-plus"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.875,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-plus"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.3875,
+   "second": 0.2708,
+   "diff": 0.1167,
+   "diff_ci95_cluster_t": [
+    -0.0951,
+    0.3284
+   ],
+   "diff_ci95": [
+    0.1,
+    0.1333
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-plus"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.5,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -4.8897,
+    4.6397
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-rerank"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-rerank"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.1875,
+   "second": 0.4375,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -0.25,
+    -0.25
+   ],
+   "diff_ci95": [
+    -0.25,
+    -0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-rerank"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1788,
+   "second": 0.2064,
+   "diff": -0.0276,
+   "diff_ci95_cluster_t": [
+    -1.1525,
+    1.0973
+   ],
+   "diff_ci95": [
+    -0.1162,
+    0.0609
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-rerank"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.4167,
+   "second": 0.625,
+   "diff": -0.2083,
+   "diff_ci95_cluster_t": [
+    -10.2672,
+    9.8506
+   ],
+   "diff_ci95": [
+    -1.0,
+    0.5833
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-rerank"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-rerank"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.875,
+   "diff": -0.375,
+   "diff_ci95_cluster_t": [
+    -5.1397,
+    4.3897
+   ],
+   "diff_ci95": [
+    -0.75,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-rerank"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 1.0,
+   "diff": -0.5,
+   "diff_ci95_cluster_t": [
+    -6.853,
+    5.853
+   ],
+   "diff_ci95": [
+    -1.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-rerank"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.875,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-rerank"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.3875,
+   "second": 0.325,
+   "diff": 0.0625,
+   "diff_ci95_cluster_t": [
+    -0.0963,
+    0.2213
+   ],
+   "diff_ci95": [
+    0.05,
+    0.075
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "falda",
+    "rag-rerank"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.75,
+   "diff": -0.375,
+   "diff_ci95_cluster_t": [
+    -8.3163,
+    7.5663
+   ],
+   "diff_ci95": [
+    -1.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-plus"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-plus"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.625,
+   "second": 0.5625,
+   "diff": 0.0625,
+   "diff_ci95_cluster_t": [
+    -0.7316,
+    0.8566
+   ],
+   "diff_ci95": [
+    0.0,
+    0.125
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-plus"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1599,
+   "second": 0.3062,
+   "diff": -0.1463,
+   "diff_ci95_cluster_t": [
+    -1.5611,
+    1.2686
+   ],
+   "diff_ci95": [
+    -0.2576,
+    -0.0349
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-plus"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.875,
+   "diff": -0.375,
+   "diff_ci95_cluster_t": [
+    -5.1397,
+    4.3897
+   ],
+   "diff_ci95": [
+    -0.75,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-plus"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.9375,
+   "diff": 0.0625,
+   "diff_ci95_cluster_t": [
+    -0.7316,
+    0.8566
+   ],
+   "diff_ci95": [
+    0.0,
+    0.125
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-plus"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.75,
+   "diff": -0.375,
+   "diff_ci95_cluster_t": [
+    -1.9632,
+    1.2132
+   ],
+   "diff_ci95": [
+    -0.5,
+    -0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-plus"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-plus"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.875,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-plus"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.1708,
+   "second": 0.2708,
+   "diff": -0.1,
+   "diff_ci95_cluster_t": [
+    -0.7353,
+    0.5353
+   ],
+   "diff_ci95": [
+    -0.15,
+    -0.05
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-plus"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-rerank"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.5,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-rerank"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.625,
+   "second": 0.4375,
+   "diff": 0.1875,
+   "diff_ci95_cluster_t": [
+    -0.6066,
+    0.9816
+   ],
+   "diff_ci95": [
+    0.125,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-rerank"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.1599,
+   "second": 0.2064,
+   "diff": -0.0465,
+   "diff_ci95_cluster_t": [
+    -0.9672,
+    0.8743
+   ],
+   "diff_ci95": [
+    -0.1189,
+    0.026
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-rerank"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.625,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -8.0663,
+    7.8163
+   ],
+   "diff_ci95": [
+    -0.75,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-rerank"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 1.0,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-rerank"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.375,
+   "second": 0.875,
+   "diff": -0.5,
+   "diff_ci95_cluster_t": [
+    -0.5,
+    -0.5
+   ],
+   "diff_ci95": [
+    -0.5,
+    -0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-rerank"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 1.0,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-rerank"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 1.0,
+   "second": 0.875,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    -1.4632,
+    1.7132
+   ],
+   "diff_ci95": [
+    0.0,
+    0.25
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-rerank"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.1708,
+   "second": 0.325,
+   "diff": -0.1542,
+   "diff_ci95_cluster_t": [
+    -0.7365,
+    0.4282
+   ],
+   "diff_ci95": [
+    -0.2,
+    -0.1083
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag",
+    "rag-rerank"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.75,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    -6.353,
+    6.353
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag-plus",
+    "rag-rerank"
+   ],
+   "outcome": "abstention",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.5,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag-plus",
+    "rag-rerank"
+   ],
+   "outcome": "contradiction_resolution",
+   "conversations": 2,
+   "first": 0.5625,
+   "second": 0.4375,
+   "diff": 0.125,
+   "diff_ci95_cluster_t": [
+    0.125,
+    0.125
+   ],
+   "diff_ci95": [
+    0.125,
+    0.125
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag-plus",
+    "rag-rerank"
+   ],
+   "outcome": "event_ordering",
+   "conversations": 2,
+   "first": 0.3062,
+   "second": 0.2064,
+   "diff": 0.0998,
+   "diff_ci95_cluster_t": [
+    -0.3943,
+    0.5939
+   ],
+   "diff_ci95": [
+    0.0609,
+    0.1387
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 2,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag-plus",
+    "rag-rerank"
+   ],
+   "outcome": "information_extraction",
+   "conversations": 2,
+   "first": 0.875,
+   "second": 0.625,
+   "diff": 0.25,
+   "diff_ci95_cluster_t": [
+    -2.9265,
+    3.4265
+   ],
+   "diff_ci95": [
+    0.0,
+    0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 1,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag-plus",
+    "rag-rerank"
+   ],
+   "outcome": "instruction_following",
+   "conversations": 2,
+   "first": 0.9375,
+   "second": 1.0,
+   "diff": -0.0625,
+   "diff_ci95_cluster_t": [
+    -0.8566,
+    0.7316
+   ],
+   "diff_ci95": [
+    -0.125,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag-plus",
+    "rag-rerank"
+   ],
+   "outcome": "knowledge_update",
+   "conversations": 2,
+   "first": 0.75,
+   "second": 0.875,
+   "diff": -0.125,
+   "diff_ci95_cluster_t": [
+    -1.7132,
+    1.4632
+   ],
+   "diff_ci95": [
+    -0.25,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag-plus",
+    "rag-rerank"
+   ],
+   "outcome": "multi_session_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 1.0,
+   "diff": -0.5,
+   "diff_ci95_cluster_t": [
+    -0.5,
+    -0.5
+   ],
+   "diff_ci95": [
+    -0.5,
+    -0.5
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag-plus",
+    "rag-rerank"
+   ],
+   "outcome": "preference_following",
+   "conversations": 2,
+   "first": 0.875,
+   "second": 0.875,
+   "diff": 0.0,
+   "diff_ci95_cluster_t": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95": [
+    0.0,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 0,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag-plus",
+    "rag-rerank"
+   ],
+   "outcome": "summarization",
+   "conversations": 2,
+   "first": 0.2708,
+   "second": 0.325,
+   "diff": -0.0542,
+   "diff_ci95_cluster_t": [
+    -0.1071,
+    -0.0012
+   ],
+   "diff_ci95": [
+    -0.0583,
+    -0.05
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 2,
+   "conv_signflip_p": 0.5,
+   "conv_signflip_p_holm": 1.0
+  },
+  {
+   "systems": [
+    "rag-plus",
+    "rag-rerank"
+   ],
+   "outcome": "temporal_reasoning",
+   "conversations": 2,
+   "first": 0.5,
+   "second": 0.75,
+   "diff": -0.25,
+   "diff_ci95_cluster_t": [
+    -3.4265,
+    2.9265
+   ],
+   "diff_ci95": [
+    -0.5,
+    0.0
+   ],
+   "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+   "convs_first_higher": 0,
+   "convs_second_higher": 1,
+   "conv_signflip_p": 1.0,
+   "conv_signflip_p_holm": 1.0
+  }
+ ],
+ "reference_family": {
+  "reference": "rag-rerank",
+  "members": [
+   "hindsight",
+   "mem0",
+   "openviking",
+   "everos",
+   "falda"
+  ],
+  "m": 5,
+  "tests": [
+   {
+    "systems": [
+     "hindsight",
+     "rag-rerank"
+    ],
+    "outcome": "overall",
+    "conversations": 2,
+    "first": 0.6785,
+    "second": 0.6594,
+    "diff": 0.0191,
+    "diff_ci95_cluster_t": [
+     -0.7556,
+     0.7937
+    ],
+    "diff_ci95": [
+     -0.0419,
+     0.08
+    ],
+    "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+    "convs_first_higher": 1,
+    "convs_second_higher": 1,
+    "conv_signflip_p": 1.0,
+    "conv_signflip_p_holm": 1.0
+   },
+   {
+    "systems": [
+     "mem0",
+     "rag-rerank"
+    ],
+    "outcome": "overall",
+    "conversations": 2,
+    "first": 0.5267,
+    "second": 0.6594,
+    "diff": -0.1327,
+    "diff_ci95_cluster_t": [
+     -1.3699,
+     1.1046
+    ],
+    "diff_ci95": [
+     -0.23,
+     -0.0353
+    ],
+    "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+    "convs_first_higher": 0,
+    "convs_second_higher": 2,
+    "conv_signflip_p": 0.5,
+    "conv_signflip_p_holm": 1.0
+   },
+   {
+    "systems": [
+     "openviking",
+     "rag-rerank"
+    ],
+    "outcome": "overall",
+    "conversations": 2,
+    "first": 0.4949,
+    "second": 0.6594,
+    "diff": -0.1645,
+    "diff_ci95_cluster_t": [
+     -2.082,
+     1.7531
+    ],
+    "diff_ci95": [
+     -0.3154,
+     -0.0136
+    ],
+    "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+    "convs_first_higher": 0,
+    "convs_second_higher": 2,
+    "conv_signflip_p": 0.5,
+    "conv_signflip_p_holm": 1.0
+   },
+   {
+    "systems": [
+     "everos",
+     "rag-rerank"
+    ],
+    "outcome": "overall",
+    "conversations": 2,
+    "first": 0.6121,
+    "second": 0.6594,
+    "diff": -0.0473,
+    "diff_ci95_cluster_t": [
+     -1.3923,
+     1.2977
+    ],
+    "diff_ci95": [
+     -0.1531,
+     0.0586
+    ],
+    "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+    "convs_first_higher": 1,
+    "convs_second_higher": 1,
+    "conv_signflip_p": 1.0,
+    "conv_signflip_p_holm": 1.0
+   },
+   {
+    "systems": [
+     "falda",
+     "rag-rerank"
+    ],
+    "outcome": "overall",
+    "conversations": 2,
+    "first": 0.5295,
+    "second": 0.6594,
+    "diff": -0.1298,
+    "diff_ci95_cluster_t": [
+     -0.7744,
+     0.5147
+    ],
+    "diff_ci95": [
+     -0.1806,
+     -0.0791
+    ],
+    "diff_ci95_method": "paired bootstrap over conversations (diff_ci95_cluster_t: cluster t, G - 1 df)",
+    "convs_first_higher": 0,
+    "convs_second_higher": 2,
+    "conv_signflip_p": 0.5,
+    "conv_signflip_p_holm": 1.0
+   }
+  ],
+  "note": "m is fixed at the family's size; untestable comparisons count as p = 1 (the analysis plan's rule R13)"
+ },
+ "clustering": {
+  "unit": "conversation",
+  "conversations": 2,
+  "note": "a conversation's 20 questions are answered from one store built by one ingest, so they are not independent; intervals and tests work on per-conversation values"
+ },
+ "significance": {
+  "test": "conv_signflip_p: exact two-sided sign-flip permutation over conversations (all 2^G sign assignments of the per-conversation difference; statistic = the mean difference)",
+  "holm_family": "`paired` (exploratory): overall, all 28 pairs of testable systems; `paired_by_ability`: 280 pair x ability tests; each family adjusted apart (conv_signflip_p_holm); `reference_family`: 5 tests against rag-rerank, m fixed",
+  "systems_in_tests": [
+   "hindsight",
+   "mem0",
+   "openviking",
+   "everos",
+   "falda",
+   "rag",
+   "rag-plus",
+   "rag-rerank"
+  ],
+  "left_out": {},
+  "min_attainable_p": 0.5,
+  "intervals": "ci95_cluster_t / diff_ci95_cluster_t: t over conversations, G - 1 df; ci95 / diff_ci95: percentile bootstrap over conversations (10000 resamples, seed 0); unadjusted; they can disagree with the sign-flip test"
+ }
+}

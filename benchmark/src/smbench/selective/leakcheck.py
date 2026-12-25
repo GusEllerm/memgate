@@ -181,7 +181,7 @@ class Checker:
             pieces.append(c.get("chunk_text", ""))
         for s in (resp.get("source_facts") or {}).values():
             pieces.append(s.get("text", ""))
-        return json.dumps(resp), [p for p in pieces if p]
+        return json.dumps(resp, ensure_ascii=False), [p for p in pieces if p]
 
     def _chat(self, model: str, prompt: str) -> str:
         return self.llm.chat.completions.create(model=model, temperature=0, max_tokens=4000,
