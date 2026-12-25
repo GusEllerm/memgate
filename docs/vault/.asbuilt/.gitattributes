@@ -1,0 +1,2 @@
+# One line per note. After a merge a note can have one from each branch, and asbuilt reads them together.
+stamps.jsonl merge=union

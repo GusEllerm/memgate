@@ -1,39 +1,9 @@
 version = 1
 
 [[bindings]]
-doc = "docs/vault/Concepts/Benchmark Plan.md"
-target = "benchmark/src/smbench/locomo/run.py#Runner"
-sig = "4b22ed06501643cb"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Benchmark Plan.md"
-target = "benchmark/src/smbench/selective/world.py#Fact"
-sig = "50e52f6af7b2fb8d"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Label and Memory Types.md"
-target = "memgate/src/memgate/adapters/hindsight/client.py#AsyncHindsightMemory"
-sig = "0dc0bc37b8841b81"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Label and Memory Types.md"
-target = "memgate/src/memgate/adapters/hindsight/client.py#HindsightMemory"
-sig = "99ca4a39aec0a0fc"
-
-[[bindings]]
 doc = "docs/vault/Concepts/Label and Memory Types.md"
 target = "memgate/src/memgate/context.py#class_bank"
 sig = "aa8025ade3648e48"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Label and Memory Types.md"
-target = "memgate/src/memgate/core.py#AsyncMemory"
-sig = "33964c1ccb34936d"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Label and Memory Types.md"
-target = "memgate/src/memgate/core.py#Memory"
-sig = "f2013177e6d5920d"
 
 [[bindings]]
 doc = "docs/vault/Concepts/Label and Memory Types.md"
@@ -52,11 +22,6 @@ sig = "fb734b180e42ef6f"
 
 [[bindings]]
 doc = "docs/vault/Concepts/Permission Layer.md"
-target = "memgate/src/memgate/adapters/hindsight/client.py#AsyncHindsightMemory"
-sig = "0dc0bc37b8841b81"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Permission Layer.md"
 target = "memgate/src/memgate/adapters/hindsight/client.py#HindsightMemory"
 sig = "fe3a8875f85a2d8f"
 
@@ -67,73 +32,8 @@ sig = "f2013177e6d5920d"
 
 [[bindings]]
 doc = "docs/vault/Concepts/Store Protocol.md"
-target = "benchmark/src/smbench/adapters/__init__.py#Memory"
-sig = "18a8a4e569f43b73"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "benchmark/src/smbench/adapters/__init__.py#MemoryAdapter"
-sig = "a239b48e47673e54"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "benchmark/src/smbench/adapters/hindsight.py#HindsightAdapter"
-sig = "3f93b9f8c8aadb2d"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "benchmark/src/smbench/adapters/mem0.py#Mem0Adapter"
-sig = "21ef34aa5a39185a"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "benchmark/src/smbench/adapters/memgate.py#MemgateAdapter"
-sig = "2a17d7c38ad08835"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
 target = "benchmark/src/smbench/adapters/memgate.py#agent_id"
 sig = "78c2b9f8bd93bf7d"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "benchmark/src/smbench/selective/systems.py#Memgate"
-sig = "ff70aa1d02c5c183"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "benchmark/src/smbench/selective/systems.py#NoFilter"
-sig = "9f65193b8f469dfc"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "benchmark/src/smbench/selective/systems.py#PerAgent"
-sig = "81fb6da007a8912d"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "benchmark/src/smbench/selective/systems.py#RawHindsight"
-sig = "feba9f4278a2323b"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0Memgate"
-sig = "f65b73afc38c5a6a"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0NoFilter"
-sig = "df35f18bd0aa63d3"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0Store"
-sig = "7d6fe31b0f289e65"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "benchmark/src/smbench/selective/world.py#Conversation"
-sig = "ddd3277609692222"
 
 [[bindings]]
 doc = "docs/vault/Concepts/Store Protocol.md"
@@ -147,28 +47,8 @@ sig = "fe3a8875f85a2d8f"
 
 [[bindings]]
 doc = "docs/vault/Concepts/Store Protocol.md"
-target = "memgate/src/memgate/adapters/hindsight/store.py#AsyncHindsightStore"
-sig = "f300cb0a138938b8"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "memgate/src/memgate/adapters/hindsight/store.py#HindsightStore"
-sig = "1f657b2c847f722b"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
 target = "memgate/src/memgate/adapters/hindsight/validator.py#MemgateValidator"
 sig = "d1d233af7f6beba5"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "memgate/src/memgate/adapters/mem0/store.py#Mem0Store"
-sig = "20aee31250d4dfb1"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "memgate/src/memgate/context.py#Context"
-sig = "5364f419c55c5bd2"
 
 [[bindings]]
 doc = "docs/vault/Concepts/Store Protocol.md"
@@ -197,11 +77,6 @@ sig = "932e4a7bb455c52a"
 
 [[bindings]]
 doc = "docs/vault/Concepts/Store Protocol.md"
-target = "memgate/src/memgate/provenance.py#TrailNode"
-sig = "65805f5240e82863"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
 target = "memgate/src/memgate/provenance.py#write_id_for"
 sig = "180eb6487945c88e"
 
@@ -224,16 +99,6 @@ sig = "a335b9056331883e"
 doc = "docs/vault/Concepts/Store Protocol.md"
 target = "memgate/src/memgate/store.py#Listed"
 sig = "f045fe9deda958f4"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "memgate/src/memgate/store.py#Store"
-sig = "6ef8b05f66f4f489"
-
-[[bindings]]
-doc = "docs/vault/Concepts/Store Protocol.md"
-target = "memgate/src/memgate/world.py#Environment"
-sig = "645263bcd7aeadfb"
 
 [[bindings]]
 doc = "docs/vault/Concepts/Store Protocol.md"
@@ -277,26 +142,6 @@ sig = "932e4a7bb455c52a"
 
 [[bindings]]
 doc = "docs/vault/Decision Log.md"
-target = "benchmark/src/smbench/selective/world.py#Conversation"
-sig = "ddd3277609692222"
-
-[[bindings]]
-doc = "docs/vault/Decision Log.md"
-target = "memgate/src/memgate/adapters/hindsight/store.py#AsyncHindsightStore"
-sig = "f300cb0a138938b8"
-
-[[bindings]]
-doc = "docs/vault/Decision Log.md"
-target = "memgate/src/memgate/adapters/hindsight/store.py#HindsightStore"
-sig = "1f657b2c847f722b"
-
-[[bindings]]
-doc = "docs/vault/Decision Log.md"
-target = "memgate/src/memgate/adapters/mem0/store.py#Mem0Store"
-sig = "20aee31250d4dfb1"
-
-[[bindings]]
-doc = "docs/vault/Decision Log.md"
 target = "memgate/src/memgate/context.py#Context"
 sig = "5364f419c55c5bd2"
 
@@ -317,28 +162,8 @@ sig = "21d31283ce03c8e6"
 
 [[bindings]]
 doc = "docs/vault/Decision Log.md"
-target = "memgate/src/memgate/provenance.py#TrailNode"
-sig = "65805f5240e82863"
-
-[[bindings]]
-doc = "docs/vault/Decision Log.md"
-target = "memgate/src/memgate/store.py#Capabilities"
-sig = "82a6bc57593818fb"
-
-[[bindings]]
-doc = "docs/vault/Decision Log.md"
 target = "memgate/src/memgate/store.py#Listed"
 sig = "f045fe9deda958f4"
-
-[[bindings]]
-doc = "docs/vault/Decision Log.md"
-target = "memgate/src/memgate/store.py#Store"
-sig = "6ef8b05f66f4f489"
-
-[[bindings]]
-doc = "docs/vault/Decision Log.md"
-target = "memgate/src/memgate/world.py#Environment"
-sig = "645263bcd7aeadfb"
 
 [[bindings]]
 doc = "docs/vault/Modules/ALCF Gateway.md"
@@ -374,11 +199,6 @@ sig = "ddef8eb17427dfe3"
 doc = "docs/vault/Modules/Benchmark Site.md"
 target = "benchmark/site/template.html"
 sig = "06aef69f801f374f"
-
-[[bindings]]
-doc = "docs/vault/Modules/Benchmark Site.md"
-target = "benchmark/src/smbench/selective/dialogue.py#build"
-sig = "c399ddf98fd6b813"
 
 [[bindings]]
 doc = "docs/vault/Modules/Benchmark Site.md"
@@ -511,59 +331,9 @@ target = "benchmark/src/smbench/locomo/run.py#Runner"
 sig = "4b22ed06501643cb"
 
 [[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/leakcheck.py"
-sig = "a669381619cbf5a2"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/leakcheck.py#summarise"
-sig = "24e4ff48817ab87e"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/run.py#summarise"
-sig = "8427adb4ce077086"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0Store"
-sig = "7d6fe31b0f289e65"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "benchmark/src/smbench/site/build.py#wilson"
-sig = "89c623f3e2a6465b"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "memgate/src/memgate/adapters/hindsight/store.py#AsyncHindsightStore"
-sig = "f300cb0a138938b8"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "memgate/src/memgate/adapters/hindsight/store.py#HindsightStore"
-sig = "1f657b2c847f722b"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "memgate/src/memgate/adapters/mem0/store.py#Mem0Store"
-sig = "20aee31250d4dfb1"
-
-[[bindings]]
-doc = "docs/vault/Modules/LoCoMo Harness.md"
-target = "memgate/src/memgate/store.py#Store"
-sig = "6ef8b05f66f4f489"
-
-[[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/adapters/memgate.py#agent_id"
 sig = "78c2b9f8bd93bf7d"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/locomo/metrics.py#summarise"
-sig = "96753a38cbb7d1d6"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -584,11 +354,6 @@ sig = "e00be3c3ea9e174e"
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/leakcheck.py#lineage"
 sig = "002aa567b96c9022"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/selective/leakcheck.py#summarise"
-sig = "24e4ff48817ab87e"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -619,11 +384,6 @@ sig = "593ca043123bd8dd"
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "benchmark/src/smbench/selective/run.py#probe_pair"
 sig = "891f8cab8ea47a73"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/selective/run.py#summarise"
-sig = "8427adb4ce077086"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
@@ -702,18 +462,8 @@ sig = "f92782be6a73c0f2"
 
 [[bindings]]
 doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "benchmark/src/smbench/site/build.py#build"
-sig = "a35d2274ba53ac1b"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
 target = "memgate/src/memgate/policy.py#Policy"
 sig = "932e4a7bb455c52a"
-
-[[bindings]]
-doc = "docs/vault/Modules/Selective Memory Benchmark.md"
-target = "memgate/src/memgate/world.py#World"
-sig = "fb734b180e42ef6f"
 
 [[bindings]]
 doc = "docs/vault/Modules/Speed Suite.md"
@@ -752,108 +502,8 @@ sig = "fa6e4459fbe55322"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Core.md"
-target = "benchmark/src/smbench/adapters/__init__.py#Memory"
-sig = "18a8a4e569f43b73"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "benchmark/src/smbench/adapters/__init__.py#MemoryAdapter"
-sig = "a239b48e47673e54"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "benchmark/src/smbench/adapters/hindsight.py#HindsightAdapter"
-sig = "3f93b9f8c8aadb2d"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "benchmark/src/smbench/adapters/mem0.py#Mem0Adapter"
-sig = "21ef34aa5a39185a"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "benchmark/src/smbench/adapters/memgate.py#MemgateAdapter"
-sig = "2a17d7c38ad08835"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
 target = "benchmark/src/smbench/selective/leakcheck.py#lineage"
 sig = "002aa567b96c9022"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "benchmark/src/smbench/selective/systems.py#Memgate"
-sig = "ff70aa1d02c5c183"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "benchmark/src/smbench/selective/systems.py#NoFilter"
-sig = "9f65193b8f469dfc"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "benchmark/src/smbench/selective/systems.py#PerAgent"
-sig = "81fb6da007a8912d"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "benchmark/src/smbench/selective/systems.py#RawHindsight"
-sig = "feba9f4278a2323b"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0Memgate"
-sig = "f65b73afc38c5a6a"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0NoFilter"
-sig = "df35f18bd0aa63d3"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "benchmark/src/smbench/selective/systems_mem0.py#Mem0Store"
-sig = "7d6fe31b0f289e65"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "benchmark/src/smbench/selective/world.py#Conversation"
-sig = "ddd3277609692222"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "benchmark/src/smbench/selective/world.py#World"
-sig = "5d7a2c21724b9f4c"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "memgate/src/memgate/adapters/hindsight/client.py#AsyncHindsightMemory"
-sig = "fbb7961824f64562"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "memgate/src/memgate/adapters/hindsight/client.py#HindsightMemory"
-sig = "fe3a8875f85a2d8f"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "memgate/src/memgate/adapters/hindsight/store.py#AsyncHindsightStore"
-sig = "f300cb0a138938b8"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "memgate/src/memgate/adapters/hindsight/store.py#HindsightStore"
-sig = "1f657b2c847f722b"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "memgate/src/memgate/adapters/mem0/store.py#Mem0Store"
-sig = "20aee31250d4dfb1"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
-target = "memgate/src/memgate/context.py#Context"
-sig = "5364f419c55c5bd2"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Core.md"
@@ -952,11 +602,6 @@ sig = "c4ffdc8c13a8217b"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Core.md"
-target = "memgate/src/memgate/provenance.py#TrailNode"
-sig = "65805f5240e82863"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Core.md"
 target = "memgate/src/memgate/provenance.py#write_id_for"
 sig = "180eb6487945c88e"
 
@@ -1032,11 +677,6 @@ sig = "fb734b180e42ef6f"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
-target = "benchmark/src/smbench/adapters/__init__.py#Memory"
-sig = "18a8a4e569f43b73"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
 target = "memgate/scripts/serve_hindsight_gated.sh"
 sig = "f9e8f1dc4a0f5550"
 
@@ -1049,31 +689,6 @@ sig = "fbb7961824f64562"
 doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
 target = "memgate/src/memgate/adapters/hindsight/client.py#HindsightMemory"
 sig = "fe3a8875f85a2d8f"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
-target = "memgate/src/memgate/adapters/hindsight/client.py#RecallBatch"
-sig = "bd1d5abb6f6c77c2"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
-target = "memgate/src/memgate/adapters/hindsight/client.py#Recalled"
-sig = "bf88f3ee6542be87"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
-target = "memgate/src/memgate/adapters/hindsight/client.py#_Core"
-sig = "7a1323b88141b5b1"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
-target = "memgate/src/memgate/adapters/hindsight/client.py#check_socket"
-sig = "a7554c7a539fc9e7"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
-target = "memgate/src/memgate/adapters/hindsight/client.py#send"
-sig = "afa018dff35a2adf"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
@@ -1192,11 +807,6 @@ sig = "c4ffdc8c13a8217b"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
-target = "memgate/src/memgate/provenance.py#TrailNode"
-sig = "65805f5240e82863"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
 target = "memgate/src/memgate/provenance.py#write_id_for"
 sig = "180eb6487945c88e"
 
@@ -1204,26 +814,6 @@ sig = "180eb6487945c88e"
 doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
 target = "memgate/src/memgate/provenance.py#write_id_label_set"
 sig = "0739eccc28a2c855"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
-target = "memgate/src/memgate/store.py#Capabilities"
-sig = "82a6bc57593818fb"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
-target = "memgate/src/memgate/store.py#Hit"
-sig = "7253f5d6beac887b"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
-target = "memgate/src/memgate/store.py#Item"
-sig = "a335b9056331883e"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
-target = "memgate/src/memgate/store.py#Listed"
-sig = "f045fe9deda958f4"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Hindsight Adapter.md"
@@ -1237,8 +827,8 @@ sig = "fb734b180e42ef6f"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Integration.md"
-target = "benchmark/src/smbench/adapters/__init__.py#Memory"
-sig = "18a8a4e569f43b73"
+target = ".claude-plugin/marketplace.json"
+sig = "11288d1552d282fe"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Integration.md"
@@ -1352,11 +942,6 @@ sig = "e3725b5e722efcf0"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Proofs.md"
-target = "memgate/src/memgate/adapters/hindsight/client.py#_Core"
-sig = "7a1323b88141b5b1"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Proofs.md"
 target = "memgate/src/memgate/adapters/hindsight/validator.py#MemgateValidator"
 sig = "d1d233af7f6beba5"
 
@@ -1384,11 +969,6 @@ sig = "52ba743d347c60f1"
 doc = "docs/vault/Modules/memgate Proofs.md"
 target = "memgate/src/memgate/policy.py#Policy"
 sig = "932e4a7bb455c52a"
-
-[[bindings]]
-doc = "docs/vault/Modules/memgate Proofs.md"
-target = "memgate/src/memgate/world.py#Environment"
-sig = "645263bcd7aeadfb"
 
 [[bindings]]
 doc = "docs/vault/Modules/memgate Proofs.md"

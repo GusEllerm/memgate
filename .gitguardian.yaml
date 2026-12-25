@@ -3,6 +3,8 @@
 version: 2
 secret:
   ignored_paths:
+    - '**/.asbuilt/stamps.jsonl'
+    - 'docs/vault/.asbuilt/stamps.jsonl'
     - 'drift.lock'
     - '**/.livedocs/stamps.jsonl'
     - 'docs/vault/.livedocs/stamps.jsonl'

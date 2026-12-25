@@ -1,9 +1,18 @@
 #!/bin/sh
-# livedocs: block the commit while a staged code change leaves a vault note unreconciled (D11/D14).
-# Versioned in .githooks/; activated per clone with `git config core.hooksPath .githooks`
-# (livedocs init does this). Skipping with --no-verify is caught by the same check in CI.
-if ! command -v livedocs >/dev/null 2>&1; then
-  echo "livedocs: not on PATH; install it (uv tool install livedocs) or commit with --no-verify." >&2
+# >>> asbuilt >>>
+# Blocks the commit while a staged code change leaves a vault note unreconciled. Managed by `asbuilt init`:
+# edit outside the markers. Skipping it with --no-verify is caught by `asbuilt verify` in CI.
+# Each clone switches it on with `git config core.hooksPath .githooks` (`asbuilt init` does this).
+# GUI apps (the Obsidian Git plugin, IDEs) run hooks with a minimal PATH, so after PATH this tries the
+# launcher this clone recorded at init (git config asbuilt.launcher, never versioned) and the usual
+# install directories, which also lets asbuilt find drift.
+L=$(command -v asbuilt 2>/dev/null)
+[ -n "$L" ] || { L=$(git config --get asbuilt.launcher 2>/dev/null); [ -x "$L" ] || L=""; }
+PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"; export PATH
+[ -n "$L" ] || L=$(command -v asbuilt 2>/dev/null)
+if [ -z "$L" ]; then
+  echo "asbuilt: not found (PATH, git config asbuilt.launcher, ~/.local/bin); install it (uv tool install asbuilt) and run asbuilt init, or commit with --no-verify." >&2
   exit 1
 fi
-exec livedocs hook pre-commit
+"$L" hook pre-commit || exit $?
+# <<< asbuilt <<<
