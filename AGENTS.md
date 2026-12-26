@@ -8,8 +8,9 @@ After editing `memgate/INTEGRATION.md`, copy it to `plugins/memgate/skills/integ
 <!-- >>> asbuilt >>> -->
 ## Live documentation (asbuilt)
 
-Before you start, run `asbuilt brief`: where the project stands and how old that is, what changed since, which
-notes to trust and which to read. `asbuilt brief <words or paths>` finds the notes about a task.
+Before you start, run `asbuilt brief` (unless a session hook already gave it to you): where the project stands
+and how old that is, what changed since, which notes to trust and which to read. `asbuilt brief <words or paths>`
+finds the notes about a task.
 
 Notes under `docs/vault/` are bound to the code they mention (names in backticks). A pre-commit gate blocks
 any commit that changes code a note mentions until the note is reconciled: edit the note and commit
